@@ -1,43 +1,23 @@
 "use client";
-
-import { FormEvent, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-
-export default function LoginPage() {
-  const supabase = useMemo(() => createClient(), []);
-  const router = useRouter();
-  const [email,setEmail]=useState("");
-  const [password,setPassword]=useState("");
-  const [mode,setMode]=useState<"login"|"signup">("login");
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState("");
-  const [message,setMessage]=useState("");
-
-  async function submit(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setError(""); setMessage("");
-    try {
-      if(mode==="login") {
-        const {error}=await supabase.auth.signInWithPassword({email,password});
-        if(error) throw error;
-        router.push("/stock-input"); router.refresh();
-      } else {
-        const {data,error}=await supabase.auth.signUp({email,password});
-        if(error) throw error;
-        if(data.session) { router.push("/stock-input"); router.refresh(); }
-        else setMessage("Pendaftaran diterima. Periksa email untuk konfirmasi sebelum login.");
-      }
-    } catch(err) { setError(err instanceof Error?err.message:"Autentikasi gagal."); }
-    finally { setBusy(false); }
-  }
-
-  return <main className="login-shell"><form className="login-card" onSubmit={submit}>
-    <div className="brand">ESSACELL</div><div className="brand-subtitle">Integrated ERP</div>
-    <h1>{mode==="login"?"Masuk ke EssaCell":"Buat akun EssaCell"}</h1>
-    <label className="field">Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label>
-    <label className="field">Password<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} /></label>
-    {error&&<p className="error-message">{error}</p>}{message&&<p className="success-message">{message}</p>}
-    <button className="primary-button" disabled={busy}>{busy?"Memproses...":mode==="login"?"Masuk":"Daftar"}</button>
-    <button className="link-button" type="button" onClick={()=>{setMode(mode==="login"?"signup":"login");setError("");setMessage("");}}>{mode==="login"?"Belum punya akun? Daftar":"Sudah punya akun? Masuk"}</button>
-  </form></main>;
+import {FormEvent,useMemo,useState} from "react";
+import {useRouter} from "next/navigation";
+import {createClient} from "@/lib/supabase/client";
+export default function LoginPage(){
+ const supabase=useMemo(()=>createClient(),[]);const router=useRouter();
+ const[roleId,setRoleId]=useState("");const[password,setPassword]=useState("");const[busy,setBusy]=useState(false);const[error,setError]=useState("");
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");try{
+  const{data,error}=await supabase.functions.invoke("role-login",{body:{role_id:roleId.trim().toUpperCase(),password}});
+  if(error)throw new Error(data?.error??"Role ID atau password tidak valid.");
+  if(!data?.access_token||!data?.refresh_token)throw new Error(data?.error??"Sesi login tidak diterima.");
+  const{error:sessionError}=await supabase.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+  if(sessionError)throw sessionError;router.replace("/");router.refresh();
+ }catch(err){setError(err instanceof Error?err.message:"Login gagal.");}finally{setBusy(false);}}
+ return <main className="login-shell"><form className="login-card" onSubmit={submit}>
+  <div className="login-brand-mark">E</div><div className="login-brand">ESSACELL</div><div className="login-brand-subtitle">Integrated ERP</div>
+  <div className="login-heading"><h1>Masuk ke sistem</h1><p>Gunakan Role ID dan password yang diberikan administrator.</p></div>
+  <label className="field">Role ID<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="Contoh: EC-ADMIN01"/></label>
+  <label className="field">Password<input type="password" autoComplete="current-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Masukkan password"/></label>
+  {error&&<p className="error-message" role="alert">{error}</p>}<button className="primary-button login-submit" disabled={busy}>{busy?"Memverifikasi...":"Login"}</button>
+  <p className="login-footnote">Akun dibuat dan Role ID ditetapkan oleh administrator. Pendaftaran mandiri tidak tersedia.</p>
+ </form></main>;
 }
