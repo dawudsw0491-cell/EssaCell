@@ -27,6 +27,21 @@ Updated: 2026-12-22
 - Each tracked physical unit requires a unique IMEI or serial number; SN is mandatory when no IMEI exists.
 - Complete and posted units become stock ledger entries and are reflected in Stock Balance.
 
+## Implemented in Stock Input foundation
+- Product and variant creation/selection within Stock Input (no separate Master Product menu)
+- Per-unit IMEI/SN and acquisition value capture
+- Receipt draft creation and atomic posting function
+- Individual inventory unit records and append-only Stock Ledger
+- Derived Stock Balance view
+- Camera barcode scan attempt using browser BarcodeDetector, with manual/scanner fallback
+- Supabase RLS enabled on all application tables; security advisor returned no findings after hardening
+
+## Verification notes
+- Supabase schema and migration history verified; all application tables currently contain zero business rows.
+- Stock Balance view query and posting RPC presence verified.
+- Posting transaction has not yet been end-to-end tested with a real authenticated account because no EssaCell auth user has been provisioned.
+- Performance advisor reports were checked; foreign-key indexes added in the latest migration. Unused-index notices are expected before real workloads.
+
 ## Not yet implemented
 - Authentication UI and role provisioning
 - Application database schema and migrations
