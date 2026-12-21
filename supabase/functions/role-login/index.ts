@@ -16,8 +16,8 @@ Deno.serve(async (req: Request) => {
   try {
     const { role_id, password } = await req.json();
     const normalizedRoleId = String(role_id ?? "").trim().toUpperCase();
-    if (!/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(normalizedRoleId) || typeof password !== "string" || password.length < 8 || password.length > 128) {
-      return new Response(JSON.stringify({ error: "Role ID atau password tidak valid." }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(normalizedRoleId) || typeof password !== "string" || password.length !== 4) {
+      return new Response(JSON.stringify({ error: "Role ID atau PIN tidak valid." }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
     }
 
     const url = Deno.env.get("SUPABASE_URL")!;
@@ -33,12 +33,12 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (profileError || !profile || !profile.is_active) {
-      return new Response(JSON.stringify({ error: "Role ID atau password salah, atau akun tidak aktif." }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Role ID atau PIN salah, atau akun tidak aktif." }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
     }
 
     const { data, error } = await auth.auth.signInWithPassword({ email: profile.auth_email, password });
     if (error || !data.session) {
-      return new Response(JSON.stringify({ error: "Role ID atau password salah, atau akun tidak aktif." }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Role ID atau PIN salah, atau akun tidak aktif." }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
     }
 
     return new Response(JSON.stringify({ access_token: data.session.access_token, refresh_token: data.session.refresh_token, expires_at: data.session.expires_at, token_type: data.session.token_type }), {
