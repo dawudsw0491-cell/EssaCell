@@ -119,7 +119,7 @@ export default function StockInputPage() {
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
       if (items.some(item => !item.units.length || item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || Number(unit.unit_cost) < 0))) {
-        throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga perolehan.");
+        throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal.");
       }
       if (new Set(allIdentifiers).size !== allIdentifiers.length) throw new Error("Ada IMEI/SN duplikat pada dokumen penerimaan.");
       if (items.some(item => item.create_product ? (!item.product_name.trim() || !item.brand.trim()) : !item.product_id)) {
@@ -205,7 +205,7 @@ export default function StockInputPage() {
     <main className="content">
       <div className="eyebrow">Inventory / Stock Input</div>
       <h1 className="page-title">Stock Input</h1>
-      <p className="page-description">Satu dokumen penerimaan dapat memuat banyak produk dan varian. Setiap unit tetap memiliki IMEI/SN dan harga perolehan sendiri.</p>
+      <p className="page-description">Satu dokumen penerimaan dapat memuat banyak produk dan varian. Setiap unit tetap memiliki IMEI/SN dan harga modal sendiri.</p>
 
       <form onSubmit={handleSubmit}>
         <section className="panel">
@@ -277,7 +277,7 @@ export default function StockInputPage() {
               )}
 
               <div className="panel-heading" style={{ marginTop: 22 }}>
-                <h3 className="panel-title">Identitas unit dan harga perolehan</h3>
+                <h3 className="panel-title">Identitas unit dan harga modal</h3>
                 <button className="secondary-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
               </div>
               <div className="unit-list">
@@ -288,7 +288,7 @@ export default function StockInputPage() {
                       <input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" />
                       <button className="secondary-button" type="button" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex })}>Buka kamera & scan</button>
                     </label>
-                    <label className="field">Harga perolehan (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value)} placeholder="0" /></label>
+                    <label className="field">Harga modal (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value)} placeholder="0" /></label>
                     <button className="remove-button" type="button" disabled={item.units.length === 1} onClick={() => updateItem(item.key, { units: item.units.filter((_unit, index) => index !== unitIndex) })}>Hapus unit</button>
                   </div>
                 ))}
