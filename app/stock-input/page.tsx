@@ -138,29 +138,69 @@ export default function StockInputPage() {
       receiptId = receipt.id;
 
       const receiptRows: Array<Record<string, string | number>> = [];
+      const productIdsByIdentity = new Map<string, string>();
+      const variantIdsByIdentity = new Map<string, string>();
       for (const item of items) {
         let productId = item.product_id;
         if (item.create_product) {
-          const { data, error } = await supabase.from("products").insert({
-            name: item.product_name.trim().toLocaleUpperCase("id-ID"),
-            brand: item.brand.trim().toLocaleUpperCase("id-ID"),
-            category: item.category, condition: item.condition, created_by: userId
-          }).select("id").single();
-          if (error) throw error;
-          productId = data.id;
+          const productIdentity = [
+            item.product_name.trim().toLocaleUpperCase("id-ID"),
+            item.brand.trim().toLocaleUpperCase("id-ID"),
+            item.category,
+            item.condition
+          ].join("|");
+          const existingProductId = productIdsByIdentity.get(productIdentity);
+          if (existingProductId) {
+            productId = existingProductId;
+          } else {
+            const { data, error } = await supabase.from("products").insert({
+              name: item.product_name.trim().toLocaleUpperCase("id-ID"),
+              brand: item.brand.trim().toLocaleUpperCase("id-ID"),
+              category: item.category, condition: item.condition, created_by: userId
+            }).select("id").single();
+            if (error) throw error;
+            productId = data.id;
+            productIdsByIdentity.set(productIdentity, productId);
+          }
         }
 
         let variantId = item.variant_id;
         if (item.create_variant) {
-          const { data, error } = await supabase.from("product_variants").insert({
-            product_id: productId, network: item.network || null,
-            ram: item.ram.trim().toLocaleUpperCase("id-ID") || null,
-            rom: item.rom.trim().toLocaleUpperCase("id-ID") || null,
-            color: item.color.trim().toLocaleUpperCase("id-ID") || null,
-            warranty_type: item.warranty || null, created_by: userId
-          }).select("id").single();
-          if (error) throw error;
-          variantId = data.id;
+          const variantIdentityParts = [
+            productId, item.network || "",
+            item.ram.trim().toLocaleUpperCase("id-ID"),
+            item.rom.trim().toLocaleUpperCase("id-ID"),
+            item.color.trim().toLocaleUpperCase("id-ID"),
+            item.warranty || ""
+          ];
+          const variantIdentity = variantIdentityParts.join("|");
+          const cachedVariantId = variantIdsByIdentity.get(variantIdentity);
+          if (cachedVariantId) {
+            variantId = cachedVariantId;
+          } else {
+            const matchingVariant = variants.find(variant =>
+              variant.product_id === productId &&
+              (variant.network ?? "") === (item.network || "") &&
+              (variant.ram ?? "") === (item.ram.trim().toLocaleUpperCase("id-ID") || "") &&
+              (variant.rom ?? "") === (item.rom.trim().toLocaleUpperCase("id-ID") || "") &&
+              (variant.color ?? "") === (item.color.trim().toLocaleUpperCase("id-ID") || "") &&
+              (variant.warranty_type ?? "") === (item.warranty || "")
+            );
+            if (matchingVariant) {
+              variantId = matchingVariant.id;
+            } else {
+              const { data, error } = await supabase.from("product_variants").insert({
+                product_id: productId, network: item.network || null,
+                ram: item.ram.trim().toLocaleUpperCase("id-ID") || null,
+                rom: item.rom.trim().toLocaleUpperCase("id-ID") || null,
+                color: item.color.trim().toLocaleUpperCase("id-ID") || null,
+                warranty_type: item.warranty || null, created_by: userId
+              }).select("id").single();
+              if (error) throw error;
+              variantId = data.id;
+            }
+            variantIdsByIdentity.set(variantIdentity, variantId);
+          }
         }
         if (!productId || !variantId) throw new Error("Produk atau varian item tidak valid.");
         for (const unit of item.units) {
@@ -205,7 +245,7 @@ export default function StockInputPage() {
     <main className="content">
       <div className="eyebrow">Inventory / Stock Input</div>
       <h1 className="page-title">Stock Input</h1>
-      <p className="page-description">Satu dokumen penerimaan dapat memuat banyak produk dan varian. Setiap unit tetap memiliki IMEI/SN dan harga modal sendiri.</p>
+      <p className="page-description">Satu dokumen penerimaan dapat memuat banyak SKU. Setiap panel item mewakili satu kombinasi RAM, ROM, dan warna; beberapa panel dengan identitas Product yang sama akan menggunakan satu master Product yang sama. Setiap unit tetap memiliki IMEI/SN dan harga modal sendiri.</p>
 
       <form onSubmit={handleSubmit}>
         <section className="panel">
@@ -237,6 +277,7 @@ export default function StockInputPage() {
                 <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked })} />
                 Buat produk baru
               </label>
+              {item.create_product && <p className="panel-copy">Untuk beberapa SKU dari model yang sama dalam satu penerimaan, gunakan nama, Brand, kategori, dan kondisi Product yang sama persis pada setiap panel. Sistem akan menggunakan satu master Product dan membuat SKU berbeda berdasarkan kombinasi spesifikasi.</p>}
               {item.create_product ? (
                 <div className="form-grid">
                   <label className="field">Nama produk<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUK" /></label>
