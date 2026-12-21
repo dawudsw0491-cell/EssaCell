@@ -66,6 +66,44 @@ export default function StockInputPage() {
     return () => { alive = false; };
   }, [selectedProduct, supabase]);
 
+  async function scanIdentifier(index: number) {
+    const detectorApi = (window as unknown as { BarcodeDetector?: new (options?: { formats?: string[] }) => { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
+    if (!detectorApi) {
+      setError("Browser ini belum mendukung pemindaian barcode melalui kamera. Gunakan scanner barcode USB/Bluetooth atau input manual.");
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError("Akses kamera tidak tersedia. Pastikan halaman dibuka melalui HTTPS dan izin kamera diaktifkan.");
+      return;
+    }
+    let stream: MediaStream | null = null;
+    const video = document.createElement("video");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      video.srcObject = stream;
+      video.setAttribute("playsinline", "true");
+      await video.play();
+      const detector = new detectorApi({ formats: ["code_128", "code_39", "ean_13", "ean_8", "qr_code", "data_matrix", "itf", "upc_a", "upc_e"] });
+      setMessage("Kamera aktif. Arahkan barcode IMEI/SN ke kamera.");
+      const deadline = Date.now() + 30000;
+      while (Date.now() < deadline) {
+        const codes = await detector.detect(video);
+        if (codes.length && codes[0].rawValue) {
+          updateUnit(index, "identifier", codes[0].rawValue.trim());
+          setMessage("Barcode berhasil dibaca. Periksa kembali identitas sebelum posting.");
+          return;
+        }
+        await new Promise(resolve => window.setTimeout(resolve, 180));
+      }
+      setError("Barcode tidak terbaca dalam 30 detik. Coba ulangi atau gunakan scanner eksternal.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Kamera gagal diakses.");
+    } finally {
+      stream?.getTracks().forEach(track => track.stop());
+      video.srcObject = null;
+    }
+  }
+
   function updateUnit(index: number, field: keyof UnitRow, value: string) {
     setUnits(current => current.map((unit, i) => i === index ? { ...unit, [field]: value } : unit));
   }
@@ -202,7 +240,7 @@ export default function StockInputPage() {
             {units.map((unit, index) => (
               <div className="unit-row" key={index}>
                 <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(index,"identifier_type",e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
-                <label className="field">IMEI / Serial Number<input required value={unit.identifier} onChange={e => updateUnit(index,"identifier",e.target.value)} placeholder="Scan barcode atau ketik identitas" /></label>
+                <label className="field">IMEI / Serial Number<input required value={unit.identifier} onChange={e => updateUnit(index,"identifier",e.target.value)} placeholder="Scan barcode atau ketik identitas" /><button className="secondary-button" type="button" onClick={() => void scanIdentifier(index)}>Scan dengan kamera</button></label>
                 <label className="field">Harga perolehan (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(index,"unit_cost",e.target.value)} placeholder="0" /></label>
                 <button className="remove-button" type="button" onClick={() => setUnits(current => current.filter((_,i) => i !== index))} disabled={units.length === 1}>Hapus</button>
               </div>
