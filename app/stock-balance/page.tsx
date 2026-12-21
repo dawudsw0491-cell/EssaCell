@@ -121,11 +121,11 @@ export default function StockBalancePage() {
         <button className="secondary-button" type="button" onClick={() => void loadBalance(true)} disabled={loading || refreshing}>{refreshing ? "Memuat..." : "Refresh"}</button>
       </div>
       <section className="balance-stats">
-        <article className="stat-card"><div className="stat-label">Unit tersedia</div><div className="stat-value">{totals.availableQty.toLocaleString("id-ID")}</div></article>
-        <article className="stat-card"><div className="stat-label">Nilai modal tersedia</div><div className="stat-value balance-money">{money(totals.availableValue)}</div></article>
-        <article className="stat-card"><div className="stat-label">SKU terdaftar</div><div className="stat-value">{totals.skuCount.toLocaleString("id-ID")}</div></article>
-        <article className="stat-card"><div className="stat-label">Unit terjual</div><div className="stat-value">{totals.soldQty.toLocaleString("id-ID")}</div></article>
-        <article className="stat-card"><div className="stat-label">Unit dibatalkan</div><div className="stat-value">{totals.voidedQty.toLocaleString("id-ID")}</div></article>
+        <article className="stat-card balance-stat-card"><div className="stat-label">Unit tersedia</div><div className="stat-value">{totals.availableQty.toLocaleString("id-ID")}</div></article>
+        <article className="stat-card balance-stat-card"><div className="stat-label">Nilai modal tersedia</div><div className="stat-value balance-money">{money(totals.availableValue)}</div></article>
+        <article className="stat-card balance-stat-card"><div className="stat-label">SKU terdaftar</div><div className="stat-value">{totals.skuCount.toLocaleString("id-ID")}</div></article>
+        <article className="stat-card balance-stat-card"><div className="stat-label">Unit terjual</div><div className="stat-value">{totals.soldQty.toLocaleString("id-ID")}</div></article>
+        <article className="stat-card balance-stat-card"><div className="stat-label">Unit dibatalkan</div><div className="stat-value">{totals.voidedQty.toLocaleString("id-ID")}</div></article>
       </section>
       <section className="panel">
         <div className="panel-heading"><div><h2 className="panel-title">Daftar saldo per SKU</h2><p className="panel-copy">SKU tanpa unit tetap ditampilkan dengan saldo 0.</p></div><span className="balance-result-count">{filteredRows.length} / {rows.length} SKU</span></div>
