@@ -102,6 +102,17 @@ export default function StockInputPage() {
     setItems(current => current.map(item => item.key === key ? { ...item, ...patch } : item));
   }
 
+  async function refreshCatalog() {
+    const [productResult, variantResult] = await Promise.all([
+      supabase.from("products").select("id,name,brand,category,condition").order("name"),
+      supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
+    ]);
+    if (productResult.error) throw productResult.error;
+    if (variantResult.error) throw variantResult.error;
+    setProducts((productResult.data ?? []) as Product[]);
+    setVariants((variantResult.data ?? []) as Variant[]);
+  }
+
   function updateUnit(key: string, index: number, field: keyof UnitRow, value: string) {
     const normalized = field === "identifier" ? value.toLocaleUpperCase("id-ID") : value;
     setItems(current => current.map(item => item.key === key
@@ -220,11 +231,17 @@ export default function StockInputPage() {
 
       setMessage("Penerimaan berhasil diposting. " + String(posted?.units_posted ?? receiptRows.length) + " unit dari " + items.length + " kelompok produk masuk Stock Balance.");
       setItems([blankItem()]);
-      setProducts(current => current);
-      setVariants(current => current);
+      try {
+        await refreshCatalog();
+      } catch (catalogError) {
+        setError("Posting stok berhasil, tetapi daftar Product/SKU belum berhasil diperbarui. Muat ulang halaman. " + (catalogError instanceof Error ? catalogError.message : ""));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Terjadi kesalahan saat menyimpan penerimaan.");
-      if (receiptId) setError(prev => prev + " Dokumen penerimaan masih berstatus draft; periksa sebelum mencoba ulang.");
+      if (receiptId) {
+        setError(prev => prev + " Dokumen penerimaan mungkin masih berstatus draft; periksa sebelum mencoba ulang.");
+        try { await refreshCatalog(); } catch { /* Keep the original receipt error visible. */ }
+      }
     } finally {
       setBusy(false);
     }
