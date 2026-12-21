@@ -22,6 +22,7 @@ export default function StockBalancePage() {
   const [stockFilter, setStockFilter] = useState("ALL");
   const [activeAction, setActiveAction] = useState<{ unit: Unit; action: "EDIT" | "VOID" } | null>(null);
   const [identifierDraft, setIdentifierDraft] = useState("");
+  const [costDraft, setCostDraft] = useState("");
   const [reasonDraft, setReasonDraft] = useState("");
   const [savingUnit, setSavingUnit] = useState(false);
 
@@ -76,11 +77,12 @@ export default function StockBalancePage() {
     setError("");
     try {
       const result = activeAction.action === "EDIT"
-        ? await supabase.rpc("edit_inventory_unit_identifier", { p_unit_id: activeAction.unit.id, p_identifier: identifierDraft, p_reason: reasonDraft })
+        ? await supabase.rpc("edit_inventory_unit_identifier", { p_unit_id: activeAction.unit.id, p_identifier: identifierDraft, p_acquisition_cost: Number(costDraft), p_reason: reasonDraft })
         : await supabase.rpc("void_inventory_unit", { p_unit_id: activeAction.unit.id, p_reason: reasonDraft });
       if (result.error) throw result.error;
       setActiveAction(null);
       setIdentifierDraft("");
+      setCostDraft("");
       setReasonDraft("");
       await loadBalance(true);
     } catch (e) {
@@ -149,12 +151,16 @@ export default function StockBalancePage() {
                       <div>{money(Number(unit.acquisition_cost))}</div>
                       <span className={"balance-status status-" + unit.status.toLowerCase()}>{unit.status === "RETURNED_OUT" ? "RETURNED OUT" : unit.status === "VOIDED" ? "DIBATALKAN" : unit.status}</span>
                       {unit.status === "AVAILABLE" && <div className="balance-unit-actions">
-                        <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setIdentifierDraft(unit.identifier); setReasonDraft(""); }}>Edit</button>
+                        <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setIdentifierDraft(unit.identifier); setCostDraft(String(unit.acquisition_cost)); setReasonDraft(""); }}>Edit</button>
                         <button type="button" className="remove-button" onClick={() => { setActiveAction({unit,action:"VOID"}); setIdentifierDraft(unit.identifier); setReasonDraft(""); }}>Hapus unit</button>
                       </div>}
                       {activeAction?.unit.id === unit.id && <div className="balance-unit-editor">
-                        <strong>{activeAction.action === "EDIT" ? "Koreksi IMEI / Serial Number" : "Batalkan unit dari stok"}</strong>
-                        {activeAction.action === "EDIT" && <label className="field">IMEI / Serial Number<input value={identifierDraft} onChange={e => setIdentifierDraft(e.target.value.toUpperCase())} maxLength={100}/></label>}
+                        <strong>{activeAction.action === "EDIT" ? "Koreksi Detail Unit" : "Batalkan unit dari stok"}</strong>
+                        {activeAction.action === "EDIT" && <>
+                          <label className="field">IMEI / Serial Number<input value={identifierDraft} onChange={e => setIdentifierDraft(e.target.value.toUpperCase())} maxLength={100}/></label>
+                          <label className="field">Harga modal terbaru (Rp)<input type="number" min="0" step="1" value={costDraft} onChange={e => setCostDraft(e.target.value)} placeholder="Masukkan harga modal terbaru"/></label>
+                          <p className="panel-copy">Harga modal dapat dinaikkan atau diturunkan sesuai koreksi owner. Selisih perubahan akan dicatat dalam audit dan memengaruhi nilai modal stok tersedia, bukan jumlah unit.</p>
+                        </>}
                         {activeAction.action === "VOID" && <p className="panel-copy">Unit ini tidak dihapus permanen. Status akan menjadi VOIDED, stok berkurang satu, dan riwayat tetap tersimpan.</p>}
                         <label className="field">Alasan wajib<input value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} placeholder="Masukkan alasan koreksi"/></label>
                         <div className="balance-unit-actions"><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan koreksi" : "Konfirmasi hapus"}</button><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button></div>
