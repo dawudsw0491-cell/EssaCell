@@ -119,7 +119,7 @@ export default function StockInputPage() {
       );
       if (itemsError) throw itemsError;
 
-      const { data: posted, error: postError } = await supabase.schema("private").rpc("post_stock_receipt", { p_receipt_id: receipt.id });
+      const { data: posted, error: postError } = await supabase.rpc("post_stock_receipt", { p_receipt_id: receipt.id });
       if (postError) throw postError;
 
       setMessage("Penerimaan berhasil diposting. " + String(posted?.units_posted ?? units.length) + " unit masuk Stock Balance.");
