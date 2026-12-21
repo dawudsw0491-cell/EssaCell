@@ -73,6 +73,7 @@ export default function StockBalancePage() {
 
   async function submitUnitAction() {
     if (!activeAction) return;
+    if (activeAction.action === "EDIT" && !variantDraft) { setError("Variant tujuan wajib dipilih."); return; }
     if (reasonDraft.trim().length < 3) { setError("Alasan wajib diisi minimal 3 karakter."); return; }
     setSavingUnit(true);
     setError("");
