@@ -43,10 +43,10 @@ Updated: 2026-12-22
 - Performance advisor reports were checked; foreign-key indexes added in the latest migration. Unused-index notices are expected before real workloads.
 
 ## Not yet implemented
-- Authentication UI and role provisioning
-- Application database schema and migrations
-- Stock Input product/variant/unit workflow
-- Stock ledger and Stock Balance projection
+- Role ID login UI and Edge Function authentication bridge (admin user provisioning still pending)
+- Role ID profile schema (applied; initial user provisioning pending)
+
+
 - Purchasing and returns posting
 - Stock opname and reconciliation
 - Sales, cash/bank, expenses
@@ -56,3 +56,11 @@ Updated: 2026-12-22
 
 ## Change control
 No application database schema should be changed until the initial domain model and authorization design are reviewed. Every approved schema change must be committed as a migration in this repository and verified against the Supabase project.
+
+## Authentication and navigation update
+- Login is a standalone page without the ERP sidebar.
+- ERP pages use one persistent sidebar in the root application shell.
+- Login form accepts Role ID + password only; no email field or public signup.
+- Role ID is unique and mandatory in `user_profiles`; access role is stored separately.
+- Supabase Edge Function `role-login` is active and resolves Role ID to the internal Supabase Auth identity.
+- Initial Super Admin account and role-based user provisioning UI are still pending.
