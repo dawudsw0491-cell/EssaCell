@@ -154,17 +154,7 @@ export default function StockBalancePage() {
                         <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setIdentifierDraft(unit.identifier); setCostDraft(String(unit.acquisition_cost)); setReasonDraft(""); }}>Edit</button>
                         <button type="button" className="remove-button" onClick={() => { setActiveAction({unit,action:"VOID"}); setIdentifierDraft(unit.identifier); setReasonDraft(""); }}>Hapus unit</button>
                       </div>}
-                      {activeAction?.unit.id === unit.id && <div className="balance-unit-editor">
-                        <strong>{activeAction.action === "EDIT" ? "Koreksi Detail Unit" : "Batalkan unit dari stok"}</strong>
-                        {activeAction.action === "EDIT" && <>
-                          <label className="field">IMEI / Serial Number<input value={identifierDraft} onChange={e => setIdentifierDraft(e.target.value.toUpperCase())} maxLength={100}/></label>
-                          <label className="field">Harga modal terbaru (Rp)<input type="number" min="0" step="1" value={costDraft} onChange={e => setCostDraft(e.target.value)} placeholder="Masukkan harga modal terbaru"/></label>
-                          <p className="panel-copy">Harga modal dapat dinaikkan atau diturunkan sesuai koreksi owner. Selisih perubahan akan dicatat dalam audit dan memengaruhi nilai modal stok tersedia, bukan jumlah unit.</p>
-                        </>}
-                        {activeAction.action === "VOID" && <p className="panel-copy">Unit ini tidak dihapus permanen. Status akan menjadi VOIDED, stok berkurang satu, dan riwayat tetap tersimpan.</p>}
-                        <label className="field">Alasan wajib<input value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} placeholder="Masukkan alasan koreksi"/></label>
-                        <div className="balance-unit-actions"><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan koreksi" : "Konfirmasi hapus"}</button><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button></div>
-                      </div>}
+
                     </div>
                   ))}</div>}
                 </details></td>
@@ -173,6 +163,45 @@ export default function StockBalancePage() {
           </table></div>
         )}
       </section>
+      {activeAction && (() => {
+        const context = rows.find(row => row.variant.id === activeAction.unit.variant_id);
+        const oldCost = Number(activeAction.unit.acquisition_cost || 0);
+        const newCost = Number(costDraft || 0);
+        const delta = newCost - oldCost;
+        return <div className="balance-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingUnit) setActiveAction(null); }}>
+          <section className="balance-edit-modal" role="dialog" aria-modal="true" aria-labelledby="balance-edit-title">
+            <div className="balance-modal-heading">
+              <div><span className="eyebrow">Inventory / Stock Balance / Unit</span><h2 id="balance-edit-title">{activeAction.action === "EDIT" ? "Form Edit Detail Unit" : "Konfirmasi Pembatalan Unit"}</h2><p className="panel-copy">Periksa identitas unit dan nilai sebelum menyimpan perubahan.</p></div>
+              <button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Tutup</button>
+            </div>
+            {context && <div className="balance-edit-context">
+              <div><span>Product</span><strong>{context.product.name}</strong></div>
+              <div><span>Brand / Kondisi</span><strong>{context.product.brand} · {context.product.condition === "NEW" ? "Baru" : "Second"}</strong></div>
+              <div><span>SKU</span><strong>{context.variant.sku}</strong></div>
+              <div><span>Spesifikasi varian</span><strong>{[context.variant.network,context.variant.ram,context.variant.rom,context.variant.color,context.variant.warranty_type].filter(Boolean).join(" / ") || "—"}</strong></div>
+              <div><span>Tanggal diterima</span><strong>{date(activeAction.unit.received_at)}</strong></div>
+              <div><span>Status unit</span><strong>{activeAction.unit.status}</strong></div>
+            </div>}
+            {activeAction.action === "EDIT" ? <div className="balance-edit-fields">
+              <div className="balance-edit-section-title">Identitas unit</div>
+              <div className="form-grid">
+                <label className="field">Jenis identitas<input value={activeAction.unit.identifier_type} readOnly /></label>
+                <label className="field">IMEI / Serial Number baru<input value={identifierDraft} onChange={e => setIdentifierDraft(e.target.value.toUpperCase())} maxLength={100} /></label>
+              </div>
+              <div className="balance-edit-section-title">Koreksi harga modal</div>
+              <div className="form-grid">
+                <label className="field">Harga modal saat ini<input value={money(oldCost)} readOnly /></label>
+                <label className="field">Harga modal terbaru (Rp)<input type="number" min="0" step="1" value={costDraft} onChange={e => setCostDraft(e.target.value)} placeholder="Masukkan harga modal terbaru" /></label>
+              </div>
+              <div className="balance-cost-delta"><span>Perubahan nilai modal</span><strong className={delta > 0 ? "balance-delta-up" : delta < 0 ? "balance-delta-down" : ""}>{delta > 0 ? "+" : ""}{money(Number.isFinite(delta) ? delta : 0)}</strong><small>{delta > 0 ? "Nilai modal bertambah" : delta < 0 ? "Nilai modal berkurang" : "Tidak ada perubahan nilai modal"}</small></div>
+              <p className="panel-copy">Perubahan harga modal mengubah nilai persediaan unit AVAILABLE, bukan kuantitas stok. Nilai sebelum dan sesudah serta alasannya dicatat dalam audit.</p>
+            </div> : <div className="balance-edit-fields"><p className="panel-copy">Unit ini tidak dihapus permanen. Status akan menjadi VOIDED, stok tersedia berkurang satu, dan riwayat tetap tersimpan.</p></div>}
+            <label className="field balance-reason-field">Alasan perubahan (wajib)<textarea value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} rows={3} placeholder="Jelaskan alasan koreksi atau pembatalan unit..." /></label>
+            {error && <p className="error-message" role="alert">{error}</p>}
+            <div className="balance-modal-actions"><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan perubahan" : "Konfirmasi pembatalan"}</button></div>
+          </section>
+        </div>;
+      })()}
       <p className="panel-copy balance-footnote">Sumber data: products, product_variants, inventory_units, stock_ledger. Nilai modal hanya menjumlahkan unit AVAILABLE. Penghapusan unit merupakan pembatalan (VOIDED), bukan DELETE permanen; koreksi dan pembatalan tercatat dalam audit log.</p>
     </main>
   );
