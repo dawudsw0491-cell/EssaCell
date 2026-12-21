@@ -13,7 +13,7 @@ export default function AppFrame({children}:{children:ReactNode}){
  const pathname=usePathname();const router=useRouter();const supabase=useMemo(()=>createClient(),[]);
  const [authChecked,setAuthChecked]=useState(false);const [signedIn,setSignedIn]=useState(false);const [identity,setIdentity]=useState("Pengguna");const [signingOut,setSigningOut]=useState(false);
  useEffect(()=>{
-  if(pathname==="/login"){setAuthChecked(true);return;}
+  if(pathname==="/login"||pathname==="/setup"){setAuthChecked(true);return;}
   let active=true;
   async function load(){const{data,error}=await supabase.auth.getUser();if(!active)return;const valid=!error&&Boolean(data.user);setSignedIn(valid);setIdentity(data.user?.user_metadata?.role_id??"Pengguna");setAuthChecked(true);if(!valid)router.replace("/login");}
   setAuthChecked(false);void load();
