@@ -1,8 +1,7 @@
 const modules = [
-  ["Master Product", "Master produk, kategori, merek, varian, dan SKU."],
-  ["Stock Input", "Penerimaan unit dengan pencatatan IMEI atau serial number."],
-  ["Stock Balance", "Saldo persediaan yang dihitung dari Stock Ledger."],
-  ["Purchasing", "Pembelian barang dari supplier."],
+  ["Stock Input", "Pusat pembentukan produk, varian, SKU, identitas IMEI/SN, dan penerimaan unit menjadi stok."],
+  ["Stock Balance", "Saldo persediaan yang dihitung dari seluruh pergerakan Stock Ledger."],
+  ["Purchasing", "Pembelian barang dari supplier dan penerimaan ke persediaan."],
   ["Retur", "Barang yang diterima kembali dan langsung menambah stok Available."],
   ["Stock Opname", "Sesi hitung fisik, rekonsiliasi, dan penyesuaian terotorisasi."],
   ["Sales", "Penjualan unit dan pengakuan omzet serta HPP."],
@@ -19,7 +18,6 @@ export default function HomePage() {
           <div className="nav-label">Workspace</div>
           <a className="nav-item active" href="/">Dashboard</a>
           <div className="nav-label">Inventory</div>
-          <a className="nav-item" href="#modules">Master Product</a>
           <a className="nav-item" href="#modules">Stock Input</a>
           <a className="nav-item" href="#modules">Stock Balance</a>
           <a className="nav-item" href="#modules">Purchasing</a>
