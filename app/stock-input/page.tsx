@@ -240,7 +240,7 @@ export default function StockInputPage() {
               {item.create_product ? (
                 <div className="form-grid">
                   <label className="field">Nama produk<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUK" /></label>
-                  <label className="field">Merek<input required value={item.brand} onChange={e => updateItem(item.key, { brand: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="MEREK" /></label>
+                  <label className="field">Brand<input required value={item.brand} onChange={e => updateItem(item.key, { brand: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="BRAND" /></label>
                   <label className="field">Kategori<select value={item.category} onChange={e => updateItem(item.key, { category: e.target.value })}>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
                   <label className="field">Kondisi<select value={item.condition} onChange={e => updateItem(item.key, { condition: e.target.value as "NEW" | "SECOND" })}><option value="NEW">Baru</option><option value="SECOND">Second</option></select></label>
                 </div>
