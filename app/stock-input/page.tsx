@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { BrowserMultiFormatReader } from "@zxing/browser";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
@@ -35,6 +36,9 @@ export default function StockInputPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [scanningIndex, setScanningIndex] = useState<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -66,43 +70,43 @@ export default function StockInputPage() {
     return () => { alive = false; };
   }, [selectedProduct, supabase]);
 
-  async function scanIdentifier(index: number) {
-    const detectorApi = (window as unknown as { BarcodeDetector?: new (options?: { formats?: string[] }) => { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
-    if (!detectorApi) {
-      setError("Browser ini belum mendukung pemindaian barcode melalui kamera. Gunakan scanner barcode USB/Bluetooth atau input manual.");
-      return;
-    }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Akses kamera tidak tersedia. Pastikan halaman dibuka melalui HTTPS dan izin kamera diaktifkan.");
-      return;
-    }
-    let stream: MediaStream | null = null;
-    const video = document.createElement("video");
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-      video.srcObject = stream;
-      video.setAttribute("playsinline", "true");
-      await video.play();
-      const detector = new detectorApi({ formats: ["code_128", "code_39", "ean_13", "ean_8", "qr_code", "data_matrix", "itf", "upc_a", "upc_e"] });
-      setMessage("Kamera aktif. Arahkan barcode IMEI/SN ke kamera.");
-      const deadline = Date.now() + 30000;
-      while (Date.now() < deadline) {
-        const codes = await detector.detect(video);
-        if (codes.length && codes[0].rawValue) {
-          updateUnit(index, "identifier", codes[0].rawValue.trim());
-          setMessage("Barcode berhasil dibaca. Periksa kembali identitas sebelum posting.");
-          return;
+  useEffect(() => {
+    if (scanningIndex === null || !videoRef.current) return;
+    let cancelled = false;
+    const reader = new BrowserMultiFormatReader();
+    setError("");
+    setMessage("Mengaktifkan kamera. Izinkan akses kamera jika diminta.");
+    reader.decodeFromConstraints(
+      { video: { facingMode: { ideal: "environment" } }, audio: false },
+      videoRef.current,
+      (result, _scanError, controls) => {
+        scannerControlsRef.current = controls;
+        if (result && !cancelled) {
+          const value = result.getText().trim();
+          if (value) {
+            updateUnit(scanningIndex, "identifier", value);
+            setMessage("Barcode berhasil dibaca. Periksa kembali IMEI/SN sebelum posting.");
+            setScanningIndex(null);
+          }
         }
-        await new Promise(resolve => window.setTimeout(resolve, 180));
       }
-      setError("Barcode tidak terbaca dalam 30 detik. Coba ulangi atau gunakan scanner eksternal.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Kamera gagal diakses.");
-    } finally {
-      stream?.getTracks().forEach(track => track.stop());
-      video.srcObject = null;
-    }
-  }
+    ).then(controls => {
+      scannerControlsRef.current = controls;
+      if (cancelled) controls.stop();
+      else setMessage("Kamera aktif. Posisikan barcode IMEI/SN di dalam bingkai.");
+    }).catch(e => {
+      if (!cancelled) {
+        setError(e instanceof Error ? e.message : "Kamera gagal diakses. Periksa izin kamera browser.");
+        setScanningIndex(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+      scannerControlsRef.current?.stop();
+      scannerControlsRef.current = null;
+    };
+  }, [scanningIndex]);
+
 
   function updateUnit(index: number, field: keyof UnitRow, value: string) {
     setUnits(current => current.map((unit, i) => i === index ? { ...unit, [field]: value } : unit));
@@ -220,8 +224,8 @@ export default function StockInputPage() {
           ) : (
             <div className="form-grid">
               <label className="field">Network<select value={network} onChange={e => setNetwork(e.target.value)}><option>2G</option><option>3G</option><option>4G</option><option>5G</option><option>Wi-Fi</option><option>LTE</option><option>Other</option></select></label>
-              <label className="field">RAM<input value={ram} onChange={e => setRam(e.target.value)} placeholder="8GB" /></label>
-              <label className="field">ROM<input value={rom} onChange={e => setRom(e.target.value)} placeholder="256GB" /></label>
+              <label className="field">RAM<input list="ram-options" value={ram} onChange={e => setRam(e.target.value)} placeholder="Pilih atau ketik RAM, contoh 8GB" /><datalist id="ram-options">{["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","32GB","64GB"].map(value => <option key={value} value={value} />)}</datalist></label>
+              <label className="field">ROM / Penyimpanan<input list="rom-options" value={rom} onChange={e => setRom(e.target.value)} placeholder="Pilih atau ketik ROM, contoh 256GB" /><datalist id="rom-options">{["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"].map(value => <option key={value} value={value} />)}</datalist></label>
               <label className="field">Warna<input value={color} onChange={e => setColor(e.target.value)} placeholder="Black" /></label>
               <label className="field">Garansi<select value={warranty} onChange={e => setWarranty(e.target.value)}><option>Distributor</option><option>Resmi</option><option>Personal</option><option>Tanpa Garansi</option></select></label>
             </div>
@@ -240,7 +244,7 @@ export default function StockInputPage() {
             {units.map((unit, index) => (
               <div className="unit-row" key={index}>
                 <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(index,"identifier_type",e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
-                <label className="field">IMEI / Serial Number<input required value={unit.identifier} onChange={e => updateUnit(index,"identifier",e.target.value)} placeholder="Scan barcode atau ketik identitas" /><button className="secondary-button" type="button" onClick={() => void scanIdentifier(index)}>Scan dengan kamera</button></label>
+                <label className="field">IMEI / Serial Number<input required value={unit.identifier} onChange={e => updateUnit(index,"identifier",e.target.value)} placeholder="Scan barcode atau ketik identitas" /><button className="secondary-button" type="button" onClick={() => setScanningIndex(index)}>Buka kamera & scan</button></label>
                 <label className="field">Harga perolehan (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(index,"unit_cost",e.target.value)} placeholder="0" /></label>
                 <button className="remove-button" type="button" onClick={() => setUnits(current => current.filter((_,i) => i !== index))} disabled={units.length === 1}>Hapus</button>
               </div>
@@ -249,6 +253,18 @@ export default function StockInputPage() {
           <button className="secondary-button" type="button" onClick={() => setUnits(current => [...current,{identifier:"",identifier_type:"IMEI",unit_cost:""}])}>+ Tambah unit</button>
         </section>
 
+        {scanningIndex !== null && (
+          <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label="Pemindai barcode">
+            <div className="scanner-dialog">
+              <div className="scanner-heading">
+                <div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Arahkan barcode ke bingkai kamera. Kamera belakang diprioritaskan.</p></div>
+                <button className="remove-button" type="button" onClick={() => setScanningIndex(null)}>Tutup</button>
+              </div>
+              <video ref={videoRef} className="scanner-video" autoPlay muted playsInline />
+              <p className="panel-copy">Pastikan browser mendapat izin kamera dan halaman dibuka melalui HTTPS.</p>
+            </div>
+          </div>
+        )}
         {error && <p className="error-message" role="alert">{error}</p>}
         {message && <p className="success-message" role="status">{message}</p>}
         <div className="submit-row">
