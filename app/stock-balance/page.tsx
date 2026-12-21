@@ -22,6 +22,7 @@ export default function StockBalancePage() {
   const [stockFilter, setStockFilter] = useState("ALL");
   const [activeAction, setActiveAction] = useState<{ unit: Unit; action: "EDIT" | "VOID" } | null>(null);
   const [identifierDraft, setIdentifierDraft] = useState("");
+  const [variantDraft, setVariantDraft] = useState("");
   const [costDraft, setCostDraft] = useState("");
   const [reasonDraft, setReasonDraft] = useState("");
   const [savingUnit, setSavingUnit] = useState(false);
@@ -77,11 +78,12 @@ export default function StockBalancePage() {
     setError("");
     try {
       const result = activeAction.action === "EDIT"
-        ? await supabase.rpc("edit_inventory_unit_identifier", { p_unit_id: activeAction.unit.id, p_identifier: identifierDraft, p_acquisition_cost: Number(costDraft), p_reason: reasonDraft })
+        ? await supabase.rpc("edit_inventory_unit_detail", { p_unit_id: activeAction.unit.id, p_variant_id: variantDraft, p_identifier: identifierDraft, p_acquisition_cost: Number(costDraft), p_reason: reasonDraft })
         : await supabase.rpc("void_inventory_unit", { p_unit_id: activeAction.unit.id, p_reason: reasonDraft });
       if (result.error) throw result.error;
       setActiveAction(null);
       setIdentifierDraft("");
+      setVariantDraft("");
       setCostDraft("");
       setReasonDraft("");
       await loadBalance(true);
@@ -151,8 +153,8 @@ export default function StockBalancePage() {
                       <div>{money(Number(unit.acquisition_cost))}</div>
                       <span className={"balance-status status-" + unit.status.toLowerCase()}>{unit.status === "RETURNED_OUT" ? "RETURNED OUT" : unit.status === "VOIDED" ? "DIBATALKAN" : unit.status}</span>
                       {unit.status === "AVAILABLE" && <div className="balance-unit-actions">
-                        <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setIdentifierDraft(unit.identifier); setCostDraft(String(unit.acquisition_cost)); setReasonDraft(""); }}>Edit</button>
-                        <button type="button" className="remove-button" onClick={() => { setActiveAction({unit,action:"VOID"}); setIdentifierDraft(unit.identifier); setReasonDraft(""); }}>Hapus unit</button>
+                        <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setIdentifierDraft(unit.identifier); setVariantDraft(unit.variant_id); setCostDraft(String(unit.acquisition_cost)); setReasonDraft(""); }}>Edit</button>
+                        <button type="button" className="remove-button" onClick={() => { setActiveAction({unit,action:"VOID"}); setIdentifierDraft(unit.identifier); setVariantDraft(unit.variant_id); setReasonDraft(""); }}>Hapus unit</button>
                       </div>}
 
                     </div>
@@ -175,26 +177,42 @@ export default function StockBalancePage() {
               <button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Tutup</button>
             </div>
             {context && <div className="balance-edit-context">
-              <div><span>Product</span><strong>{context.product.name}</strong></div>
+              <div><span>Nama Product (tetap)</span><strong>{context.product.name}</strong></div>
               <div><span>Brand / Kondisi</span><strong>{context.product.brand} · {context.product.condition === "NEW" ? "Baru" : "Second"}</strong></div>
-              <div><span>SKU</span><strong>{context.variant.sku}</strong></div>
-              <div><span>Spesifikasi varian</span><strong>{[context.variant.network,context.variant.ram,context.variant.rom,context.variant.color,context.variant.warranty_type].filter(Boolean).join(" / ") || "—"}</strong></div>
               <div><span>Tanggal diterima</span><strong>{date(activeAction.unit.received_at)}</strong></div>
               <div><span>Status unit</span><strong>{activeAction.unit.status}</strong></div>
             </div>}
             {activeAction.action === "EDIT" ? <div className="balance-edit-fields">
-              <div className="balance-edit-section-title">Identitas unit</div>
+              <div className="balance-edit-section-title">Product</div>
               <div className="form-grid">
-                <label className="field">Jenis identitas<input value={activeAction.unit.identifier_type} readOnly /></label>
-                <label className="field">IMEI / Serial Number baru<input value={identifierDraft} onChange={e => setIdentifierDraft(e.target.value.toUpperCase())} maxLength={100} /></label>
+                <label className="field">Nama Product<input value={context?.product.name ?? ""} readOnly /></label>
+                <label className="field">Perubahan Product<input value="Tidak diubah" readOnly /></label>
               </div>
-              <div className="balance-edit-section-title">Koreksi harga modal</div>
+              <div className="balance-edit-section-title">Variant / SKU — unit ini saja</div>
               <div className="form-grid">
-                <label className="field">Harga modal saat ini<input value={money(oldCost)} readOnly /></label>
-                <label className="field">Harga modal terbaru (Rp)<input type="number" min="0" step="1" value={costDraft} onChange={e => setCostDraft(e.target.value)} placeholder="Masukkan harga modal terbaru" /></label>
+                <label className="field">Variant saat ini<input value={context?.variant.sku ?? "—"} readOnly /></label>
+                <label className="field">Variant baru
+                  <select value={variantDraft} onChange={e => setVariantDraft(e.target.value)}>
+                    {(rows.filter(row => row.product.id === activeAction.unit.product_id)).map(row => <option key={row.variant.id} value={row.variant.id}>{row.variant.sku} · {[row.variant.network,row.variant.ram,row.variant.rom,row.variant.color,row.variant.warranty_type].filter(Boolean).join(" / ")}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="balance-edit-comparison">
+                <div><span>Spesifikasi sebelumnya</span><strong>{[context?.variant.network,context?.variant.ram,context?.variant.rom,context?.variant.color,context?.variant.warranty_type].filter(Boolean).join(" / ") || "—"}</strong></div>
+                <div><span>Spesifikasi setelah edit</span><strong>{(() => { const v=rows.find(row=>row.variant.id===variantDraft)?.variant; return v ? [v.network,v.ram,v.rom,v.color,v.warranty_type].filter(Boolean).join(" / ") || "—" : "—"; })()}</strong></div>
+              </div>
+              <div className="balance-edit-section-title">Harga modal</div>
+              <div className="form-grid">
+                <label className="field">Harga modal sebelumnya<input value={money(oldCost)} readOnly /></label>
+                <label className="field">Harga modal baru (Rp)<input type="number" min="0" step="1" value={costDraft} onChange={e => setCostDraft(e.target.value)} placeholder="Masukkan harga modal baru" /></label>
               </div>
               <div className="balance-cost-delta"><span>Perubahan nilai modal</span><strong className={delta > 0 ? "balance-delta-up" : delta < 0 ? "balance-delta-down" : ""}>{delta > 0 ? "+" : ""}{money(Number.isFinite(delta) ? delta : 0)}</strong><small>{delta > 0 ? "Nilai modal bertambah" : delta < 0 ? "Nilai modal berkurang" : "Tidak ada perubahan nilai modal"}</small></div>
-              <p className="panel-copy">Perubahan harga modal mengubah nilai persediaan unit AVAILABLE, bukan kuantitas stok. Nilai sebelum dan sesudah serta alasannya dicatat dalam audit.</p>
+              <div className="balance-edit-section-title">IMEI / Serial Number</div>
+              <div className="form-grid">
+                <label className="field">IMEI / SN sebelumnya<input value={activeAction.unit.identifier} readOnly /></label>
+                <label className="field">IMEI / SN baru<input value={identifierDraft} onChange={e => setIdentifierDraft(e.target.value.toUpperCase())} maxLength={100} /></label>
+              </div>
+              <p className="panel-copy">Perubahan Variant memindahkan unit terpilih ke SKU tujuan dalam Product yang sama. Saldo SKU asal dan tujuan dihitung ulang dari unit fisik. Riwayat ledger penerimaan tetap menyimpan SKU saat transaksi asal.</p>
             </div> : <div className="balance-edit-fields"><p className="panel-copy">Unit ini tidak dihapus permanen. Status akan menjadi VOIDED, stok tersedia berkurang satu, dan riwayat tetap tersimpan.</p></div>}
             <label className="field balance-reason-field">Alasan perubahan (wajib)<textarea value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} rows={3} placeholder="Jelaskan alasan koreksi atau pembatalan unit..." /></label>
             {error && <p className="error-message" role="alert">{error}</p>}
