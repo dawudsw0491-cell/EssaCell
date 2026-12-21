@@ -82,7 +82,7 @@ export default function StockInputPage() {
       (result, _scanError, controls) => {
         scannerControlsRef.current = controls;
         if (result && !cancelled) {
-          const value = result.getText().trim();
+          const value = result.getText().trim().toLocaleUpperCase("id-ID");
           if (value) {
             updateUnit(scanningIndex, "identifier", value);
             setMessage("Barcode berhasil dibaca. Periksa kembali IMEI/SN sebelum posting.");
@@ -109,7 +109,8 @@ export default function StockInputPage() {
 
 
   function updateUnit(index: number, field: keyof UnitRow, value: string) {
-    setUnits(current => current.map((unit, i) => i === index ? { ...unit, [field]: value } : unit));
+    const normalizedValue = field === "identifier" ? value.toLocaleUpperCase("id-ID") : value;
+    setUnits(current => current.map((unit, i) => i === index ? { ...unit, [field]: normalizedValue } : unit));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -128,7 +129,7 @@ export default function StockInputPage() {
       if (newProduct || !productId) {
         if (!productName.trim() || !brand.trim()) throw new Error("Nama produk dan merek wajib diisi.");
         const { data, error } = await supabase.from("products").insert({
-          name: productName.trim(), brand: brand.trim(), category, condition, created_by: userId
+          name: productName.trim().toLocaleUpperCase("id-ID"), brand: brand.trim().toLocaleUpperCase("id-ID"), category, condition, created_by: userId
         }).select("id").single();
         if (error) throw error;
         productId = data.id;
@@ -138,7 +139,7 @@ export default function StockInputPage() {
       if (newVariant || !variantId) {
         const { data, error } = await supabase.from("product_variants").insert({
           product_id: productId, network: network || null, ram: ram || null,
-          rom: rom || null, color: color || null, warranty_type: warranty || null, created_by: userId
+          rom: rom.trim().toLocaleUpperCase("id-ID") || null, color: color.trim().toLocaleUpperCase("id-ID") || null, warranty_type: warranty || null, created_by: userId
         }).select("id").single();
         if (error) throw error;
         variantId = data.id;
@@ -147,7 +148,7 @@ export default function StockInputPage() {
 
       const { data: receipt, error: receiptError } = await supabase.from("stock_receipts").insert({
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
-        source_type: sourceType, source_name: sourceName.trim(),
+        source_type: sourceType, source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
         received_at: new Date(receivedAt + "T00:00:00").toISOString(), created_by: userId
       }).select("id").single();
       if (receiptError) throw receiptError;
@@ -203,8 +204,8 @@ export default function StockInputPage() {
             </label>
           ) : (
             <div className="form-grid">
-              <label className="field">Nama produk<input required value={productName} onChange={e => setProductName(e.target.value)} placeholder="Contoh: Samsung Galaxy A56" /></label>
-              <label className="field">Merek<input required value={brand} onChange={e => setBrand(e.target.value)} placeholder="Samsung" /></label>
+              <label className="field">Nama produk<input required value={productName} onChange={e => setProductName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="Contoh: Samsung Galaxy A56" /></label>
+              <label className="field">Merek<input required value={brand} onChange={e => setBrand(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="Samsung" /></label>
               <label className="field">Kategori<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select></label>
               <label className="field">Kondisi<select value={condition} onChange={e => setCondition(e.target.value as "NEW" | "SECOND")}><option value="NEW">Baru</option><option value="SECOND">Second</option></select></label>
             </div>
@@ -224,9 +225,9 @@ export default function StockInputPage() {
           ) : (
             <div className="form-grid">
               <label className="field">Network<select value={network} onChange={e => setNetwork(e.target.value)}><option>2G</option><option>3G</option><option>4G</option><option>5G</option><option>Wi-Fi</option><option>LTE</option><option>Other</option></select></label>
-              <label className="field">RAM<input list="ram-options" value={ram} onChange={e => setRam(e.target.value)} placeholder="Pilih atau ketik RAM, contoh 8GB" /><datalist id="ram-options">{["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","32GB","64GB"].map(value => <option key={value} value={value} />)}</datalist></label>
-              <label className="field">ROM / Penyimpanan<input list="rom-options" value={rom} onChange={e => setRom(e.target.value)} placeholder="Pilih atau ketik ROM, contoh 256GB" /><datalist id="rom-options">{["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"].map(value => <option key={value} value={value} />)}</datalist></label>
-              <label className="field">Warna<input value={color} onChange={e => setColor(e.target.value)} placeholder="Black" /></label>
+              <label className="field">RAM<input list="ram-options" value={ram} onChange={e => setRam(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="Pilih atau ketik RAM, contoh 8GB" /><datalist id="ram-options">{["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","32GB","64GB"].map(value => <option key={value} value={value} />)}</datalist></label>
+              <label className="field">ROM / Penyimpanan<input list="rom-options" value={rom} onChange={e => setRom(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="Pilih atau ketik ROM, contoh 256GB" /><datalist id="rom-options">{["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"].map(value => <option key={value} value={value} />)}</datalist></label>
+              <label className="field">Warna<input value={color} onChange={e => setColor(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="Black" /></label>
               <label className="field">Garansi<select value={warranty} onChange={e => setWarranty(e.target.value)}><option>Distributor</option><option>Resmi</option><option>Personal</option><option>Tanpa Garansi</option></select></label>
             </div>
           )}
@@ -237,7 +238,7 @@ export default function StockInputPage() {
           <h2 className="panel-title">3–4. Sumber barang dan identitas unit</h2>
           <div className="form-grid">
             <label className="field">Sumber barang<select value={sourceType} onChange={e => setSourceType(e.target.value as typeof sourceType)}><option value="SUPPLIER">Supplier</option><option value="CUSTOMER_BUYBACK">Pembelian dari pelanggan</option><option value="OTHER">Lainnya</option></select></label>
-            <label className="field">Nama sumber / supplier<input required value={sourceName} onChange={e => setSourceName(e.target.value)} placeholder="Nama supplier / pelanggan" /></label>
+            <label className="field">Nama sumber / supplier<input required value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="Nama supplier / pelanggan" /></label>
             <label className="field">Tanggal penerimaan<input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} /></label>
           </div>
           <div className="unit-list">
