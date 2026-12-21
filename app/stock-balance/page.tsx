@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 type Product = { id: string; name: string; brand: string; category: string; condition: "NEW" | "SECOND" };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type Unit = { id: string; product_id: string; variant_id: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD" | "RETURNED_OUT" | "VOIDED"; received_at: string };
-type BalanceRow = { product: Product; variant: Variant; units: Unit[]; availableQty: number; availableValue: number; soldQty: number; returnedOutQty: number };
+type BalanceRow = { product: Product; variant: Variant; units: Unit[]; availableQty: number; availableValue: number; soldQty: number; returnedOutQty: number; voidedQty: number };
 
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
