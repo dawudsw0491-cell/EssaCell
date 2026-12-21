@@ -6,7 +6,7 @@ Integrated ERP for electronics retail operations.
 - Next.js 16 App Router
 - TypeScript
 - Supabase PostgreSQL, Auth, RLS and Realtime
-- Vercel deployment (not configured until deployment is authorized)
+- Vercel deployment
 
 ## Repository responsibilities
 - GitHub is the source of application code, SQL migrations, and technical documentation.
@@ -15,17 +15,19 @@ Integrated ERP for electronics retail operations.
 - Never maintain a second inventory balance source. Stock Balance is derived from the stock ledger.
 
 ## Business invariants
-- IMEI/serial numbers identify physical units and must be unique.
-- Product/SKU master data is distinct from individual inventory units.
-- Stock Input, Purchasing, Returns, Sales, and Stock Opname must converge on one inventory ledger.
+- Stock Input replaces a standalone Master Product module. Product and variant identities are created or selected inline in Stock Input.
+- One product can have multiple variants; each variant has its own SKU.
+- Each tracked physical unit must have a unique IMEI or serial number. If a device has no IMEI, its serial number is mandatory.
+- Stock Input is the product/variant registration and stock intake workflow. A posted complete unit becomes inventory and is reflected in Stock Balance.
+- Stock Input, Purchasing, Returns, Sales, and Stock Opname converge on one inventory ledger.
 - Posted inventory and accounting transactions are corrected by traceable reversal/adjustment entries, not silent overwrites.
 - Returns posted into stock become Available immediately. There is no quarantine or QC stage in the return workflow.
 - Return acquisition value and inventory capitalization value are stored separately; accounting treatment of differences must be configured before posting.
 - Accounting uses balanced double-entry journals.
 - Dekadal closing periods are 1–10, 11–20, and 21–month-end, subject to final approval of closing policy.
 
-## Initial modules
-Dashboard, Master Product, Stock Input, Stock Balance, Purchasing, Returns, Stock Opname, Sales, Expenses/Cash, Accounting, Period Closing, Notifications, and Audit Trail.
+## Modules
+Dashboard, Stock Input (product + variant + unit identity + stock intake), Stock Balance, Purchasing, Returns, Stock Opname, Sales, Expenses/Cash, Accounting, Period Closing, Notifications, and Audit Trail.
 
 ## Development status
 Foundation phase. No application schema or production transactions have been created yet. See `docs/PROJECT_STATUS.md` and `docs/ARCHITECTURE.md`.
