@@ -11,30 +11,33 @@ Updated: 2026-12-22
 - Supabase migration history: none
 - GitHub repository: `dawudsw0491-cell/EssaCell`
 - Default branch: `main`
-- Repository was empty before foundation commits.
 
 ## Completed in foundation phase
-- Initial Next.js 16 App Router + TypeScript structure (Next.js 16.5.3)
-- Responsive dashboard shell and navigation placeholder
-- Supabase SDK baseline updated to @supabase/ssr 0.12.7 and @supabase/supabase-js 2.120.1
-- Vercel project created as deployment target; no deployment has been produced yet
+- Next.js 16 App Router + TypeScript scaffold
 - Responsive dashboard shell
-- Supabase browser/server client utilities
-- Next.js 16 proxy session refresh wiring
+- Supabase browser/server client utilities and proxy session refresh wiring
 - Environment variable example
 - Initial architecture and project status documents
+- Vercel project and initial preview deployment request
+
+## Current product requirement
+- No standalone Master Product module.
+- Stock Input is the only workflow for creating/selecting product and variants and receiving stock.
+- Product -> multiple variants -> individually identified physical units.
+- Each tracked physical unit requires a unique IMEI or serial number; SN is mandatory when no IMEI exists.
+- Complete and posted units become stock ledger entries and are reflected in Stock Balance.
 
 ## Not yet implemented
 - Authentication UI and role provisioning
 - Application database schema and migrations
-- Master data workflows
-- Inventory units and stock ledger
+- Stock Input product/variant/unit workflow
+- Stock ledger and Stock Balance projection
 - Purchasing and returns posting
 - Stock opname and reconciliation
 - Sales, cash/bank, expenses
 - Accounting and dekadal closing
 - Notifications and audit trail
-- Automated tests and deployment
+- Automated tests and verified deployment
 
 ## Change control
 No application database schema should be changed until the initial domain model and authorization design are reviewed. Every approved schema change must be committed as a migration in this repository and verified against the Supabase project.
