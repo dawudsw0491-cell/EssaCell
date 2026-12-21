@@ -20,7 +20,7 @@ export default function AppFrame({children}:{children:ReactNode}){
   const{data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(!active)return;const valid=Boolean(session?.user);setSignedIn(valid);setIdentity(session?.user?.user_metadata?.role_id??"Pengguna");if(!valid)router.replace("/login");});
   return()=>{active=false;listener.subscription.unsubscribe();};
  },[pathname,router,supabase]);
- if(pathname==="/login")return <>{children}</>;
+ if(pathname==="/login"||pathname==="/setup")return <>{children}</>;
  if(!authChecked||!signedIn)return <main className="login-shell"><div className="login-card" role="status">Memeriksa akses akun...</div></main>;
  async function logout(){setSigningOut(true);await supabase.auth.signOut();setSigningOut(false);router.replace("/login");router.refresh();}
  return <div className="app-shell"><aside className="sidebar">
