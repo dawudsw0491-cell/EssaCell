@@ -16,9 +16,9 @@ export default function HomePage() {
         <div className="brand-subtitle">Integrated ERP</div>
         <nav className="sidebar-nav" aria-label="Navigasi utama">
           <div className="nav-label">Workspace</div>
-          <a className="nav-item active" href="/">Dashboard</a>
+          <a className="nav-item active" href="/">Dashboard</a>\n          <a className="nav-item" href="/login">Login</a>
           <div className="nav-label">Inventory</div>
-          <a className="nav-item" href="#modules">Stock Input</a>
+          <a className="nav-item" href="/stock-input">Stock Input</a>
           <a className="nav-item" href="#modules">Stock Balance</a>
           <a className="nav-item" href="#modules">Purchasing</a>
           <a className="nav-item" href="#modules">Retur</a>
