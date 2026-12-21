@@ -14,7 +14,10 @@ Updated: 2026-12-22
 - Repository was empty before foundation commits.
 
 ## Completed in foundation phase
-- Initial Next.js 16 App Router + TypeScript structure
+- Initial Next.js 16 App Router + TypeScript structure (Next.js 16.5.3)
+- Responsive dashboard shell and navigation placeholder
+- Supabase SDK baseline updated to @supabase/ssr 0.12.7 and @supabase/supabase-js 2.120.1
+- Vercel project created as deployment target; no deployment has been produced yet
 - Responsive dashboard shell
 - Supabase browser/server client utilities
 - Next.js 16 proxy session refresh wiring
