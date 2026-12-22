@@ -68,7 +68,15 @@ export default function StockInputPage() {
     setError("");
     setMessage("Mengaktifkan kamera. Izinkan akses kamera jika diminta.");
     reader.decodeFromConstraints(
-      { video: { facingMode: { ideal: "environment" } }, audio: false },
+      {
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet]
+        },
+        audio: false
+      },
       videoRef.current,
       (result, _scanError, controls) => {
         scannerControlsRef.current = controls;
@@ -83,8 +91,21 @@ export default function StockInputPage() {
       }
     ).then(controls => {
       scannerControlsRef.current = controls;
-      if (cancelled) controls.stop();
-      else setMessage("Kamera aktif. Posisikan barcode IMEI/SN di dalam bingkai.");
+      if (cancelled) {
+        controls.stop();
+      } else {
+        const stream = videoRef.current?.srcObject as MediaStream | null;
+        const videoTrack = stream?.getVideoTracks()[0];
+        if (videoTrack) {
+          const capabilities = videoTrack.getCapabilities() as MediaTrackCapabilities & { focusMode?: string[] };
+          if (capabilities.focusMode?.includes("continuous")) {
+            void videoTrack.applyConstraints({
+              advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet]
+            }).catch(() => undefined);
+          }
+        }
+        setMessage("Autofokus kontinu diminta. Arahkan satu barcode ke kotak bidik dan tunggu fokus stabil.");
+      }
     }).catch(e => {
       if (!cancelled) {
         setError(e instanceof Error ? e.message : "Kamera gagal diakses. Periksa izin kamera browser.");
@@ -316,8 +337,8 @@ export default function StockInputPage() {
         {scannerTarget && (
           <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label="Pemindai barcode">
             <div className="scanner-dialog">
-              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Arahkan barcode ke bingkai kamera. Kamera belakang diprioritaskan.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
-              <video ref={videoRef} className="scanner-video" autoPlay muted playsInline />
+              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Arahkan satu barcode IMEI/SN ke kotak bidik. Autofokus kontinu akan diminta jika didukung kamera dan browser.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
+              <div className="scanner-viewfinder"><video ref={videoRef} className="scanner-video" autoPlay muted playsInline /><div className="scanner-target-frame" aria-hidden="true"><span /></div></div>
               <p className="panel-copy">Pastikan browser mendapat izin kamera dan halaman dibuka melalui HTTPS.</p>
             </div>
           </div>
