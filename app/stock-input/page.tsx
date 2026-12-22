@@ -63,6 +63,7 @@ export default function StockInputPage() {
 
   useEffect(() => {
     if (!scannerTarget || !videoRef.current) return;
+    const target = scannerTarget;
     let stopped = false;
     let stream: MediaStream | null = null;
     let scanTimer: ReturnType<typeof setTimeout> | null = null;
@@ -100,7 +101,7 @@ export default function StockInputPage() {
         }
       }
 
-      setMessage(scannerTarget.identifierType === "IMEI"
+      setMessage(target.identifierType === "IMEI"
         ? "Bidik satu barcode IMEI. Scanner hanya menerima angka 15 digit dari area garis bidik."
         : "Bidik satu barcode Serial Number tepat pada area garis bidik.");
 
@@ -121,17 +122,17 @@ export default function StockInputPage() {
         try {
           const result = reader.decodeFromCanvas(canvas);
           const value = result.getText().trim().toLocaleUpperCase("id-ID");
-          const validIdentifier = scannerTarget.identifierType === "IMEI"
+          const validIdentifier = target.identifierType === "IMEI"
             ? /^\d{15}$/.test(value)
             : value.length >= 4 && value.length <= 64;
 
           if (validIdentifier && !stopped) {
-            updateUnit(scannerTarget.itemKey, scannerTarget.unitIndex, "identifier", value);
+            updateUnit(target.itemKey, target.unitIndex, "identifier", value);
             setMessage("Barcode sesuai jenis identitas berhasil dibaca. Periksa kembali sebelum menyimpan.");
             setScannerTarget(null);
             return;
           }
-          if (!stopped) setMessage("Barcode terdeteksi, tetapi bukan format " + scannerTarget.identifierType + " yang dipilih. Arahkan ulang ke barcode yang benar.");
+          if (!stopped) setMessage("Barcode terdeteksi, tetapi bukan format " + target.identifierType + " yang dipilih. Arahkan ulang ke barcode yang benar.");
         } catch {
           // Tidak ada barcode pada potongan frame ini; lanjutkan pemindaian.
         }
