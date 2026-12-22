@@ -79,8 +79,8 @@ export default function StockInputPage() {
     const normalize = (raw: string) => {
       const value = raw.trim().toLocaleUpperCase("id-ID");
       if (target.identifierType === "IMEI") {
-        const digits = value.replace(/\\D/g, "");
-        return /^\\d{15}$/.test(digits) ? digits : "";
+        const digits = value.replace(/\D/g, "");
+        return /^\d{15}$/.test(digits) ? digits : "";
       }
       return value.length >= 4 && value.length <= 64 ? value : "";
     };
@@ -241,6 +241,12 @@ export default function StockInputPage() {
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
       if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0))) {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
+      }
+      if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\d{15}$/.test(unit.identifier.trim())))) {
+        throw new Error("IMEI wajib terdiri dari tepat 15 digit angka.");
+      }
+      if (items.some(item => item.units.some(unit => unit.identifier_type === "SN" && (unit.identifier.trim().length < 3 || unit.identifier.trim().length > 100)))) {
+        throw new Error("Serial Number harus berisi 3 sampai 100 karakter.");
       }
       if (new Set(allIdentifiers).size !== allIdentifiers.length) throw new Error("Ada IMEI/SN duplikat pada input ini.");
       if (items.some(item => item.create_product ? (!item.product_name.trim() || !item.brand.trim()) : !item.product_id)) {
