@@ -77,7 +77,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 - Database reset: completed and verified.
 - GitHub migration baseline and security migration: committed to the working branch and aligned with the live Supabase migration ledger (38 versions/files).
 - Database security RPC correction: applied and verified against PostgreSQL metadata and Supabase Security Advisor.
-- Local Next.js build and authenticated UI workflow tests: not run; intentionally waiting for the user's separate test instruction.
+- Point 1 database security tests: completed; see `docs/POINT1_DATABASE_SECURITY_TEST.md`. The nine RPC authorization paths and anon/authenticated execute grants were verified in Supabase. This is not an end-to-end UI or full business-workflow test.
 - Other database logic blockers above remain open; UI validation does not replace database-side validation.
 
 ## Change control
