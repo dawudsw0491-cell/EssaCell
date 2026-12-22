@@ -230,13 +230,14 @@ export default function StockInputPage() {
           </div>
         </section>
 
+        <div className="items-toolbar"><span className="items-toolbar-label">2. Item produk</span><button className="secondary-button add-item-button" type="button" onClick={() => setItems(current => [...current, blankItem()])}>+ Tambah item produk</button></div>
         {items.map((item, itemIndex) => {
           const itemVariants = variants.filter(variant => variant.product_id === item.product_id);
           return (
             <section className="panel" key={item.key}>
               <div className="panel-heading">
-                <h2 className="panel-title">{itemIndex + 2}. Item produk</h2>
-                <button className="remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
+                <h2 className="panel-title">Item produk {itemIndex + 1}</h2>
+                <button className="remove-button compact-remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
               </div>
               <label className="field-label">
                 <input type="checkbox" checked={item.master_only} disabled={!item.create_product && !item.create_variant}
@@ -301,7 +302,7 @@ export default function StockInputPage() {
                       <button className="secondary-button" type="button" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex })}>Buka kamera & scan</button>
                     </label>
                     <label className="field">Harga modal (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value)} placeholder="0" /></label>
-                    <button className="remove-button" type="button" disabled={item.units.length === 1} onClick={() => updateItem(item.key, { units: item.units.filter((_unit, index) => index !== unitIndex) })}>Hapus unit</button>
+                    <button className="remove-button compact-remove-button unit-remove-button" type="button" disabled={item.units.length === 1} onClick={() => updateItem(item.key, { units: item.units.filter((_unit, index) => index !== unitIndex) })}>Hapus unit</button>
                   </div>
                 ))}
               </div>
@@ -312,7 +313,6 @@ export default function StockInputPage() {
           );
         })}
 
-        <button className="secondary-button" type="button" onClick={() => setItems(current => [...current, blankItem()])}>+ Tambah item produk</button>
         {scannerTarget && (
           <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label="Pemindai barcode">
             <div className="scanner-dialog">
