@@ -71,6 +71,7 @@ export default function StockInputPage() {
     let scanFrameId = 0;
     let frameCounter = 0;
     let lastStatusAt = 0;
+    let lastScanAt = 0;
     const video = videoRef.current!;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });
@@ -146,6 +147,12 @@ export default function StockInputPage() {
 
       const scan = async () => {
         if (stopped) return;
+        const scanNow = performance.now();
+        if (scanNow - lastScanAt < 120) {
+          scanFrameId = window.requestAnimationFrame(() => { void scan(); });
+          return;
+        }
+        lastScanAt = scanNow;
         if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth && video.videoHeight) {
           frameCounter += 1;
           const cropWidth = Math.round(video.videoWidth * 0.94);
@@ -170,7 +177,21 @@ export default function StockInputPage() {
                 const fallbackResult = zxing.decodeFromCanvas(canvas);
                 if (accept(fallbackResult.getText())) return;
               } catch {
-                // Native and fallback decoders did not find a barcode in this frame.
+                if (frameCounter % 3 === 0) {
+                  for (const heightRatio of [0.22, 0.30]) {
+                    const h = Math.round(video.videoHeight * heightRatio);
+                    const y = Math.max(0, Math.min(video.videoHeight - h, Math.round((video.videoHeight - h) / 2)));
+                    canvas.width = cropWidth * 2;
+                    canvas.height = h * 2;
+                    context.drawImage(video, cropX, y, cropWidth, h, 0, 0, canvas.width, canvas.height);
+                    try {
+                      const fallbackWide = zxing.decodeFromCanvas(canvas);
+                      if (accept(fallbackWide.getText())) return;
+                    } catch {
+                      // Wider crop also had no barcode; continue the live scan.
+                    }
+                  }
+                }
               }
             } else {
               const result = zxing.decodeFromCanvas(canvas);
