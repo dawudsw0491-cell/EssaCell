@@ -18,7 +18,7 @@ export default function SalesInvoices(){
  async function load(){
   setLoading(true);setError("");
   const [a,b]=await Promise.all([
-   db.from("sales_invoices").select("id,invoice_number,transaction_id,created_at,sales_transactions(transaction_number,customer_name,total_amount)").order("created_at",{ascending:false}),
+   db.from("sales_invoices").select("id,invoice_number,transaction_id,created_at,sales_transactions(transaction_number,customer_name,total_amount,sales_payment_lines(amount))").order("created_at",{ascending:false}),
    db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,sales_invoices(id)").order("created_at",{ascending:false}).limit(500)
   ]);
   if(a.error)setError(a.error.message);else setRows(a.data??[]);
@@ -47,7 +47,7 @@ export default function SalesInvoices(){
   <section className="invoice-list-section">
    <div className="invoice-list-heading"><strong>Daftar invoice</strong><span>{rows.length} dokumen</span></div>
    {loading?<p className="panel-copy">Memuat invoice...</p>:!rows.length?<p className="panel-copy">Belum ada invoice.</p>:
-    <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
+    <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th>STATUS</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td><span className="sales-available">LUNAS</span></td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
   </section>
  </main>;
 }
