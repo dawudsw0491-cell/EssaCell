@@ -91,7 +91,6 @@ export default function StockBalancePage() {
 
   async function submitUnitAction() {
     if (!activeAction) return;
-    if (activeAction.action === "EDIT" && !variantDraft) { setError("Variant tujuan wajib dipilih."); return; }
     if (activeAction.action === "EDIT" && reasonDraft.trim().length < 3) { setError("Alasan wajib diisi minimal 3 karakter."); return; }
     setSavingUnit(true);
     setError("");
@@ -195,13 +194,10 @@ export default function StockBalancePage() {
       </section>
       {activeAction && (() => {
         const context = rows.find(row => row.variant.id === activeAction.unit.variant_id);
-        const oldCost = Number(activeAction.unit.acquisition_cost || 0);
-        const newCost = Number(costDraft || 0);
-        const delta = newCost - oldCost;
         return <div className="balance-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingUnit) setActiveAction(null); }}>
           <section className="balance-edit-modal" role="dialog" aria-modal="true" aria-labelledby="balance-edit-title">
             <div className="balance-modal-heading">
-              <div><span className="eyebrow">Inventory / Stock Balance / Unit</span><h2 id="balance-edit-title">{activeAction.action === "EDIT" ? "Form Edit SKU" : "Hapus Unit dari Stock Balance"}</h2><p className="panel-copy">{activeAction.action === "EDIT" ? "Periksa identitas unit dan nilai sebelum menyimpan perubahan." : "Unit akan langsung dibatalkan dari stok tersedia. Tidak ada approval atau PIN tambahan."}</p></div>
+              <div><span className="eyebrow">Inventory / Stock Balance / SKU</span><h2 id="balance-edit-title">{activeAction.action === "EDIT" ? "Form Edit SKU" : "Hapus Unit dari Stock Balance"}</h2><p className="panel-copy">{activeAction.action === "EDIT" ? "Ubah spesifikasi SKU dan harga modal unit tersedia." : "Unit akan langsung dibatalkan dari stok tersedia. Tidak ada approval atau PIN tambahan."}</p></div>
               <button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Tutup</button>
             </div>
             {context && <div className="balance-edit-context">
