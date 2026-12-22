@@ -1,0 +1,34 @@
+"use client";
+import {useCallback,useEffect,useMemo,useState} from "react";
+import {createClient} from "@/lib/supabase/client";
+const dbMoney=(n:number)=>new Intl.NumberFormat("id-ID",{style:"decimal",maximumFractionDigits:0}).format(n);
+type Session={id:string;opname_number:string;opname_date:string;status:string;expected_units:number;counted_units:number;missing_units:number;created_at:string;notes:string|null};
+type Line={id:string;inventory_unit_id:string;product_id:string;variant_id:string;identifier:string;is_counted:boolean;products:{name:string;brand:string}|null;product_variants:{sku:string;ram:string|null;rom:string|null;color:string|null}|null};
+export default function StockOpnamePage(){
+ const db=useMemo(()=>createClient(),[]);
+ const [sessions,setSessions]=useState<Session[]>([]),[selected,setSelected]=useState(""),[lines,setLines]=useState<Line[]>([]);
+ const [notes,setNotes]=useState(""),[search,setSearch]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
+ const load=useCallback(async()=>{
+  setLoading(true);setError("");
+  const {data,error}=await db.from("stock_opname_sessions").select("*").order("created_at",{ascending:false}).limit(50);
+  if(error)setError(error.message);else{setSessions((data??[]) as Session[]);if(selected){const found=(data??[]).find((x:any)=>x.id===selected);if(!found||found.status!=="DRAFT")setSelected("");}}
+  setLoading(false);
+ },[db,selected]);
+ const loadLines=useCallback(async(id:string)=>{
+  if(!id){setLines([]);return;}
+  const {data,error}=await db.from("stock_opname_lines").select("id,inventory_unit_id,product_id,variant_id,identifier,is_counted,products(name,brand),product_variants(sku,ram,rom,color)").eq("session_id",id).order("identifier");
+  if(error)setError(error.message);else setLines((data??[]) as unknown as Line[]);
+ },[db]);
+ useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void loadLines(selected);},[selected,loadLines]);
+ async function create(){setSaving(true);setError("");setMessage("");const {data,error}=await db.rpc("create_stock_opname",{p_notes:notes});if(error)setError(error.message);else{setNotes("");setSelected(data);setMessage("Sesi opname dibuat. Scan dan tandai unit yang ditemukan secara fisik.");await load();}setSaving(false);}
+ async function toggle(line:Line,checked:boolean){setSaving(true);setError("");const {error}=await db.rpc("set_stock_opname_count",{p_session_id:selected,p_inventory_unit_id:line.inventory_unit_id,p_counted:checked});if(error)setError(error.message);else setLines(v=>v.map(x=>x.id===line.id?{...x,is_counted:checked}:x));setSaving(false);}
+ async function post(){if(!selected||!confirm("Posting hasil Stock Opname? Unit yang tidak ditemukan akan dikeluarkan dari saldo AVAILABLE dan dicatat pada Stock Ledger."))return;setSaving(true);setError("");const {data,error}=await db.rpc("post_stock_opname",{p_session_id:selected});if(error)setError(error.message);else{setMessage("Opname diposting: "+data.counted_units+" ditemukan, "+data.missing_units+" tidak ditemukan.");setSelected("");await load();}setSaving(false);}
+ const active=sessions.find(x=>x.id===selected),visible=lines.filter(x=>[x.identifier,x.products?.name,x.products?.brand,x.product_variants?.sku].join(" ").toLowerCase().includes(search.toLowerCase()));
+ return <main className="content"><div className="eyebrow">Inventory / Stock Opname</div><h1 className="page-title">Stock Opname</h1><p className="page-description">Pencocokan unit fisik dengan daftar unit AVAILABLE. Identitas IMEI/SN menjadi dasar pemeriksaan, bukan input saldo manual.</p>
+ <section className="panel"><div className="panel-heading"><div><h2 className="panel-title">Buat sesi opname</h2><p className="panel-copy">Sistem mengambil snapshot seluruh unit AVAILABLE yang tercatat.</p></div></div><label className="field">Catatan sesi (opsional)<input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Contoh: opname akhir periode"/></label><button className="primary-button" disabled={saving} onClick={()=>void create()}>{saving?"Membuat...":"Buat Sesi Opname"}</button></section>
+ <section className="panel"><div className="panel-heading"><h2 className="panel-title">Riwayat sesi</h2><button className="secondary-button" onClick={()=>void load()}>Refresh</button></div>{loading?<p className="panel-copy">Memuat sesi...</p>:!sessions.length?<p className="panel-copy">Belum ada sesi opname.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Ekspektasi</th><th>Ditemukan</th><th>Hilang</th><th>Status</th><th></th></tr></thead><tbody>{sessions.map(s=><tr key={s.id}><td>{s.opname_number}</td><td>{new Date(s.opname_date+"T00:00:00").toLocaleDateString("id-ID")}</td><td>{s.expected_units}</td><td>{s.counted_units}</td><td>{s.missing_units}</td><td>{s.status}</td><td>{s.status==="DRAFT"&&<button className="secondary-button" onClick={()=>setSelected(s.id)}>Lanjutkan</button>}</td></tr>)}</tbody></table></div>}</section>
+ {active&&<section className="panel"><div className="panel-heading"><div><h2 className="panel-title">{active.opname_number}</h2><p className="panel-copy">Tandai ditemukan hanya setelah unit fisik dan IMEI/SN diverifikasi.</p></div><span>{lines.filter(x=>x.is_counted).length}/{lines.length} ditemukan</span></div><label className="field">Cari produk / SKU / IMEI<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Scan atau ketik IMEI/SN"/></label><div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Produk / SKU</th><th>Varian</th><th>IMEI / SN</th><th>Fisik ditemukan</th></tr></thead><tbody>{visible.map(x=><tr key={x.id}><td>{x.products?.name}<span className="balance-subtext">{x.products?.brand} · {x.product_variants?.sku}</span></td><td>{[x.product_variants?.ram,x.product_variants?.rom,x.product_variants?.color].filter(Boolean).join(" / ")}</td><td>{x.identifier}</td><td><input type="checkbox" checked={x.is_counted} disabled={saving} onChange={e=>void toggle(x,e.target.checked)}/></td></tr>)}</tbody></table></div><div className="sales-totals"><div><span>Unit ekspektasi</span><strong>{active.expected_units}</strong></div><div><span>Ditemukan</span><strong>{lines.filter(x=>x.is_counted).length}</strong></div><div><span>Tidak ditemukan</span><strong>{lines.filter(x=>!x.is_counted).length}</strong></div></div><button className="primary-button" disabled={saving||!lines.length} onClick={()=>void post()}>{saving?"Memproses...":"Posting Hasil Opname"}</button></section>}
+ {error&&<p className="error-message" role="alert">{error}</p>}{message&&<p className="success-message" role="status">{message}</p>}
+ </main>;
+}
