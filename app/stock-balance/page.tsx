@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type Product = { id: string; name: string; brand: string; category: string; condition: "NEW" | "SECOND" };
@@ -13,6 +14,7 @@ const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "m
 
 export default function StockBalancePage() {
   const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
   const [rows, setRows] = useState<BalanceRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -31,17 +33,34 @@ export default function StockBalancePage() {
     if (quiet) setRefreshing(true); else setLoading(true);
     setError("");
     try {
-      const [productResult, variantResult, unitResult] = await Promise.all([
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) { router.replace("/login"); return; }
+      const [productResult, variantResult] = await Promise.all([
         supabase.from("products").select("id,name,brand,category,condition").order("name"),
-        supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku"),
-        supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,status,received_at").order("received_at", { ascending: false })
+        supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
       ]);
       if (productResult.error) throw productResult.error;
       if (variantResult.error) throw variantResult.error;
-      if (unitResult.error) throw unitResult.error;
+
+      const allUnits: Unit[] = [];
+      const pageSize = 1000;
+      for (let from = 0; ; from += pageSize) {
+        const { data, error: unitError } = await supabase
+          .from("inventory_units")
+          .select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,status,received_at")
+          .order("received_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, from + pageSize - 1);
+        if (unitError) throw unitError;
+        const page = (data ?? []) as Unit[];
+        allUnits.push(...page);
+        if (page.length < pageSize) break;
+      }
+
       const productMap = new Map((productResult.data ?? []).map((p: Product) => [p.id, p]));
       const unitsByVariant = new Map<string, Unit[]>();
-      for (const unit of (unitResult.data ?? []) as Unit[]) {
+      for (const unit of allUnits) {
         const list = unitsByVariant.get(unit.variant_id) ?? [];
         list.push(unit);
         unitsByVariant.set(unit.variant_id, list);
@@ -67,7 +86,7 @@ export default function StockBalancePage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [supabase]);
+  }, [router, supabase]);
 
   useEffect(() => { void loadBalance(); }, [loadBalance]);
 
@@ -141,14 +160,16 @@ export default function StockBalancePage() {
         {loading ? <p className="panel-copy">Memuat saldo persediaan...</p> : filteredRows.length === 0 ? <p className="balance-empty">Tidak ada SKU yang sesuai dengan filter.</p> : (
           <div className="balance-table-wrap"><table className="balance-table">
             <thead><tr><th>Product</th><th>SKU / Variant</th><th>Available</th><th>Nilai modal</th><th>Sold</th><th>Returned Out</th><th>Detail unit</th></tr></thead>
-            <tbody>{filteredRows.map(row => (
+            <tbody>{filteredRows.map(row => {
+              const visibleUnits = statusFilter === "ALL" ? row.units : row.units.filter(unit => unit.status === statusFilter);
+              return (
               <tr key={row.variant.id}>
                 <td><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand} · {row.product.condition === "NEW" ? "Baru" : "Second"}</span></td>
                 <td><strong>{row.variant.sku}</strong><span className="balance-subtext">{[row.variant.network,row.variant.ram,row.variant.rom,row.variant.color,row.variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan"}</span></td>
                 <td><span className={row.availableQty > 0 ? "balance-qty-positive" : "balance-qty-zero"}>{row.availableQty}</span></td>
                 <td>{money(row.availableValue)}</td><td>{row.soldQty}</td><td>{row.returnedOutQty}</td>
-                <td><details className="balance-details"><summary>Lihat {row.units.length} unit</summary>
-                  {row.units.length === 0 ? <p className="panel-copy">Belum ada unit fisik.</p> : <div className="balance-unit-list">{row.units.map(unit => (
+                <td><details className="balance-details"><summary>Lihat {visibleUnits.length} unit</summary>
+                  {visibleUnits.length === 0 ? <p className="panel-copy">Belum ada unit fisik sesuai filter.</p> : <div className="balance-unit-list">{visibleUnits.map(unit => (
                     <div className="balance-unit" key={unit.id}>
                       <div><strong>{unit.identifier_type}: {unit.identifier}</strong><span className="balance-subtext">Diterima {date(unit.received_at)}</span></div>
                       <div>{money(Number(unit.acquisition_cost))}</div>
@@ -162,7 +183,7 @@ export default function StockBalancePage() {
                   ))}</div>}
                 </details></td>
               </tr>
-            ))}</tbody>
+            );})}</tbody>
           </table></div>
         )}
       </section>
