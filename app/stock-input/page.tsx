@@ -9,7 +9,7 @@ type Variant = { id: string; product_id: string; sku: string; network: string | 
 type UnitRow = { identifier: string; identifier_type: "IMEI" | "SN"; unit_cost: string };
 type ReceiptItem = {
   key: string; product_id: string; create_product: boolean; product_name: string; brand: string;
-  category: string; condition: "NEW" | "SECOND"; variant_id: string; create_variant: boolean; master_only: boolean;
+  category: string; condition: "NEW" | "SECOND"; variant_id: string; create_variant: boolean;
   network: string; ram: string; rom: string; color: string; warranty: string; units: UnitRow[];
 };
 
@@ -19,7 +19,7 @@ const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4T
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
 const blankItem = (): ReceiptItem => ({
   key: crypto.randomUUID(), product_id: "", create_product: false, product_name: "", brand: "",
-  category: "Smartphone", condition: "NEW", variant_id: "", create_variant: false, master_only: false,
+  category: "Smartphone", condition: "NEW", variant_id: "", create_variant: false,
   network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()]
 });
 
@@ -236,18 +236,17 @@ export default function StockInputPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
-      const hasPhysicalUnits = items.some(item => !item.master_only && item.units.length > 0);
+      const hasPhysicalUnits = items.some(item => item.units.length > 0);
       if (hasPhysicalUnits && !sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
-      if (items.some(item => !item.master_only && (!item.units.length || item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0)))) {
+      if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0))) {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
       if (new Set(allIdentifiers).size !== allIdentifiers.length) throw new Error("Ada IMEI/SN duplikat pada input ini.");
       if (items.some(item => item.create_product ? (!item.product_name.trim() || !item.brand.trim()) : !item.product_id)) {
         throw new Error("Setiap item harus memiliki Product terdaftar atau identitas Product baru yang lengkap.");
       }
-      if (items.some(item => item.master_only && !item.create_product && !item.create_variant)) throw new Error("Pendaftaran tanpa stok harus membuat Product atau SKU baru.");
       if (items.some(item => !item.create_product && !item.create_variant && !item.variant_id)) {
         throw new Error("Pilih SKU terdaftar atau buat Variant baru.");
       }
@@ -278,7 +277,7 @@ export default function StockInputPage() {
             color: item.color.trim().toLocaleUpperCase("id-ID") || null,
             warranty_type: item.warranty || null
           } : null,
-          units: item.master_only ? [] : item.units.map(unit => ({
+          units: item.units.map(unit => ({
             identifier_type: unit.identifier_type,
             identifier: unit.identifier.trim().toLocaleUpperCase("id-ID"),
             unit_cost: Number(unit.unit_cost)
@@ -324,7 +323,7 @@ export default function StockInputPage() {
       <p className="page-description">Daftarkan satu Product beserta Variant pertamanya, simpan tanpa unit fisik, lalu cari Product yang sama untuk menambahkan Variant lain atau memasukkan unit. Product dan Variant yang sudah terdaftar akan digunakan kembali, bukan dibuat sebagai identitas duplikat.</p>
 
       <form onSubmit={handleSubmit}>
-        {items.some(item => !item.master_only) && <section className="panel">
+        {items.some(item => item.units.length > 0) && <section className="panel">
           <h2 className="panel-title">1. Informasi unit fisik</h2>
           <div className="form-grid">
             <label className="field">Sumber barang
@@ -351,12 +350,7 @@ export default function StockInputPage() {
                 <button className="remove-button compact-remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
               </div>
               <label className="field-label">
-                <input type="checkbox" checked={item.master_only} disabled={!item.create_product && !item.create_variant}
-                  onChange={e => updateItem(item.key, { master_only: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
-                Daftarkan Product / Variant saja — tanpa unit fisik (stok tetap 0)
-              </label>
-              <label className="field-label">
-                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, master_only: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
+                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
                 Buat produk baru
               </label>
               {item.create_product && <p className="panel-copy">Product dibuat satu kali. Setelah disimpan, pilih Product ini kembali pada Stock Input untuk memakai Variant yang sudah ada atau mendaftarkan Variant lain. Jangan mengulang identitas Product untuk setiap kombinasi RAM, ROM, dan warna.</p>}
@@ -378,7 +372,7 @@ export default function StockInputPage() {
 
               {!item.create_product && (
                 <label className="field-label">
-                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", master_only: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
+                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", units: e.target.checked ? [] : [blankUnit()] })} />
                   Buat varian baru untuk produk ini
                 </label>
               )}
@@ -399,7 +393,7 @@ export default function StockInputPage() {
                 </label>
               )}
 
-              {!item.master_only && <>
+              {item.units.length > 0 && <>
               <div className="panel-heading" style={{ marginTop: 22 }}>
                 <h3 className="panel-title">Identitas unit dan harga modal</h3>
                 <button className="secondary-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
@@ -419,7 +413,6 @@ export default function StockInputPage() {
               </div>
               <p className="panel-copy">{item.units.length} unit · Nilai item Rp {item.units.reduce((sum, unit) => sum + (Number(unit.unit_cost) || 0), 0).toLocaleString("id-ID")}</p>
               </>}
-              {item.master_only && <p className="panel-copy">Mode pendaftaran master aktif: Product dan Variant disimpan saja. Tidak dibuat penerimaan unit, IMEI/SN, nilai stok, atau penambahan saldo. Stock Balance tetap 0.</p>}
             </section>
           );
         })}
