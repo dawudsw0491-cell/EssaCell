@@ -40,9 +40,9 @@ There are no Purchasing or Returns application routes in the current branch tree
 - Payment methods are Cash, Transfer, and Paylater. Multiple payment methods may split one transaction.
 - Invoice payment status is derived from Paylater allocation; a Paylater balance is not displayed as fully paid.
 
-## Known reconciliation and logic blockers
-1. Supabase migration history contains 37 versions; the GitHub branch contains 36 migration files. The version lists do not match. Do not replay migrations, reset the migration ledger, or apply further schema changes until the live schema and repository migrations are reconciled.
-2. The live `private.save_stock_input(jsonb)` function still permits zero-unit Product/Variant registration. The Stock Input UI now blocks this, but the database function must be hardened after migration-baseline reconciliation.
+## Known logic blockers (not yet corrected)
+1. The live `private.save_stock_input(jsonb)` function still permits zero-unit Product/Variant registration. The Stock Input UI now blocks this, but the database function must also reject it.
+
 3. The live `private.create_sales_transaction(jsonb)` function checks `status = 'AVAILABLE'` but does not require `is_present = true`. A unit marked missing by Stock Opname remains AVAILABLE with `is_present = false`; server-side sale validation must reject it.
 4. Accounting account `1020` is named `Penerimaan Paylater` although it is an asset used for Paylater allocation. Its accounting label and settlement treatment require review.
 5. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`.
@@ -52,7 +52,16 @@ There are no Purchasing or Returns application routes in the current branch tree
 9. Stock Opname and Accounting RPCs generally check active profile but do not enforce specific `access_role` values. Confirm whether module-level role restrictions are required before changing authorization.
 10. `post_profit_withdrawal` does not reject a withdrawal date inside an already closed accounting period. Add the same closed-period guard used by operating expenses.
 11. Document numbering is not isolated: Stock Opname consumes `sales_transaction_number_seq`, while accounting journals consume `sales_invoice_number_seq`. This creates interleaved number series for different document types; separate sequences should be considered during the next database-baseline migration.
-12. Supabase security checks report Leaked Password Protection disabled and 9 SECURITY DEFINER RPCs executable by authenticated users. These RPCs are expected to be exposed for application workflows, but each must enforce the intended active-profile and role checks; the current role-specific enforcement is incomplete.
+10. Supabase Auth Leaked Password Protection remains disabled. The current Supabase connector does not expose the Auth security setting; it must be enabled in Supabase Dashboard under Authentication password security. The `user_profiles` table intentionally has RLS enabled with no client policy, so direct authenticated table access remains denied; authorization lookups are performed inside protected database functions.
+
+## Database security correction — 2026-12-23
+- Reconciled GitHub migration filenames to the exact 37 migration versions recorded in the live database. The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
+- Added migration `20261222184824_secure_sensitive_rpc_invoker_wrappers.sql` and applied it to Supabase.
+- Converted the nine exposed Stock Opname/Accounting/Inventory correction RPCs into `SECURITY INVOKER` public wrappers that delegate to private `SECURITY DEFINER` implementations.
+- The private implementations require an authenticated user with an active `user_profiles` row. `set_stock_opname_count` was corrected to enforce the same active-profile check.
+- Revoked direct `PUBLIC`/`anon` execution on the public wrappers; retained execution for `authenticated` and `service_role`. Private function execution is granted only to those application roles and the schema usage is explicit.
+- Post-change verification: all nine public wrappers report `prosecdef=false`; all nine private implementations report `prosecdef=true` and contain active-profile checks. Supabase Security Advisor no longer reports the nine authenticated SECURITY DEFINER function warnings.
+- Remaining security findings: Auth Leaked Password Protection is still disabled; `user_profiles` has RLS with no policy (intentional deny-by-default and not a client access defect).
 
 ## Recent code corrections
 - ESA CELL branding applied to application metadata, dashboard, login, setup, sidebar, and footer.
@@ -64,13 +73,14 @@ There are no Purchasing or Returns application routes in the current branch tree
 
 ## Verification status
 - Database reset: completed and verified.
-- GitHub source updates: committed to the working branch.
-- Local Next.js build, end-to-end authenticated workflow tests, and deployment preview: not run in this session.
-- Database logic blockers above remain open; UI validation does not replace database-side validation.
+- GitHub migration baseline and security migration: committed to the working branch and aligned with the live Supabase migration ledger (38 versions/files).
+- Database security RPC correction: applied and verified against PostgreSQL metadata and Supabase Security Advisor.
+- Local Next.js build and authenticated UI workflow tests: not run; intentionally waiting for the user's separate test instruction.
+- Other database logic blockers above remain open; UI validation does not replace database-side validation.
 
 ## Change control
 - Supabase is the source of live database state.
 - GitHub is the source of application implementation and migration files.
-- Do not apply or replay migrations while the migration history and repository file set diverge.
+- Keep future schema changes represented by reviewed migration files whose version IDs match the live Supabase ledger.
 - Do not create duplicate workflows or additional forms when one authoritative workflow already exists.
 - Test business workflows through the application using an authenticated account after the database baseline is reconciled.
