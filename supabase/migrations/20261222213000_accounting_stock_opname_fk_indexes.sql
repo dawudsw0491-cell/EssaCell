@@ -1,0 +1,15 @@
+create index if not exists accounting_closebooks_closed_by_idx on public.accounting_closebooks(closed_by);
+create index if not exists accounting_expenses_created_by_idx on public.accounting_expenses(created_by);
+create index if not exists accounting_expenses_journal_id_idx on public.accounting_expenses(journal_id);
+create index if not exists accounting_expenses_payment_account_idx on public.accounting_expenses(payment_account);
+create index if not exists accounting_journal_lines_account_code_idx on public.accounting_journal_lines(account_code);
+create index if not exists accounting_journal_lines_journal_id_idx on public.accounting_journal_lines(journal_id);
+create index if not exists accounting_journals_created_by_idx on public.accounting_journals(created_by);
+create index if not exists accounting_profit_withdrawals_created_by_idx on public.accounting_profit_withdrawals(created_by);
+create index if not exists accounting_profit_withdrawals_journal_id_idx on public.accounting_profit_withdrawals(journal_id);
+create index if not exists inventory_unit_audit_changed_by_idx on public.inventory_unit_audit(changed_by);
+create index if not exists stock_opname_lines_inventory_unit_id_idx on public.stock_opname_lines(inventory_unit_id);
+create index if not exists stock_opname_lines_product_id_idx on public.stock_opname_lines(product_id);
+create index if not exists stock_opname_lines_variant_id_idx on public.stock_opname_lines(variant_id);
+create index if not exists stock_opname_sessions_created_by_idx on public.stock_opname_sessions(created_by);
+create index if not exists stock_opname_sessions_posted_by_idx on public.stock_opname_sessions(posted_by);
