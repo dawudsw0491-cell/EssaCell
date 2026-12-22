@@ -366,7 +366,7 @@ export default function StockInputPage() {
 
               {!item.create_product && (
                 <label className="field-label">
-                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", units: e.target.checked ? [] : [blankUnit()] })} />
+                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", units: [blankUnit()] })} />
                   Buat varian baru untuk produk ini
                 </label>
               )}
