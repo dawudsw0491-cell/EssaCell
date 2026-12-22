@@ -52,6 +52,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 9. Stock Opname and Accounting RPCs generally check active profile but do not enforce specific `access_role` values. Confirm whether module-level role restrictions are required before changing authorization.
 10. `post_profit_withdrawal` does not reject a withdrawal date inside an already closed accounting period. Add the same closed-period guard used by operating expenses.
 11. Document numbering is not isolated: Stock Opname consumes `sales_transaction_number_seq`, while accounting journals consume `sales_invoice_number_seq`. This creates interleaved number series for different document types; separate sequences should be considered during the next database-baseline migration.
+12. Supabase security checks report Leaked Password Protection disabled and 9 SECURITY DEFINER RPCs executable by authenticated users. These RPCs are expected to be exposed for application workflows, but each must enforce the intended active-profile and role checks; the current role-specific enforcement is incomplete.
 
 ## Recent code corrections
 - ESA CELL branding applied to application metadata, dashboard, login, setup, sidebar, and footer.
