@@ -12,6 +12,7 @@ Updated: 2026-12-23
 
 ## Verified database reset
 - 18 operational tables were truncated and verified at zero rows.
+- Business numbering sequences for invoices, sales transactions, and SKU generation were reset so the next generated numbers restart at 1.
 - The single `auth.users` login account was preserved.
 - The single `public.user_profiles` profile and its `SUPER_ADMIN` role were preserved.
 - 10 system `accounting_accounts` records were preserved.
