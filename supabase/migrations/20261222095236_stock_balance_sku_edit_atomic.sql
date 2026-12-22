@@ -17,7 +17,7 @@ begin
  return jsonb_build_object('product_id',v_old.product_id,'previous_variant_id',v_old.id,'previous_sku',v_old.sku,'variant_id',v_target.id,'sku',v_target.sku,'available_units_moved',v_count,'available_units_cost_updated',v_count,'historical_units_preserved',true);
 end; $$;
 create or replace function public.edit_stock_balance_sku(p_variant_id uuid,p_network text,p_ram text,p_rom text,p_color text,p_warranty_type text,p_acquisition_cost numeric,p_reason text)
-returns jsonb language sql set search_path = '' as $$ select private.edit_stock_balance_sku(p_variant_id,p_network,p_ram,p_rom,p_color,p_warranty_type,p_acquisition_cost,p_reason); $$;
+returns jsonb language sql security definer set search_path = '' as $ select private.edit_stock_balance_sku(p_variant_id,p_network,p_ram,p_rom,p_color,p_warranty_type,p_acquisition_cost,p_reason); $$;
 revoke all on function private.edit_stock_balance_sku(uuid,text,text,text,text,text,numeric,text) from public,anon,authenticated;
 grant execute on function private.edit_stock_balance_sku(uuid,text,text,text,text,text,numeric,text) to authenticated;
 revoke all on function public.edit_stock_balance_sku(uuid,text,text,text,text,text,numeric,text) from public,anon;
