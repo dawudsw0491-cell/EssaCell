@@ -13,7 +13,7 @@ export default function LoginPage(){
   if(sessionError)throw sessionError;router.replace("/");router.refresh();
  }catch(err){setError(err instanceof Error?err.message:"Login gagal.");}finally{setBusy(false);}}
  return <main className="login-shell"><form className="login-card" onSubmit={submit}>
-  <div className="login-brand-mark">E</div><div className="login-brand">ERP KASIR DAN INVENTORY</div><div className="login-brand-subtitle">Powered by HexaCore</div>
+  <div className="login-brand-mark">E</div><div className="login-brand">ESA CELL</div><div className="login-brand-subtitle">Powered by HexaCore</div>
   <div className="login-heading"><h1>Masuk ke sistem</h1><p>Gunakan Role ID dan PIN 4 karakter yang sudah dibuat.</p></div>
   <label className="field">Role ID<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="Contoh: EC-ADMIN01"/></label>
   <label className="field">PIN<input type="password" inputMode="text" autoComplete="current-password" minLength={4} maxLength={4} required value={password} onChange={e=>setPassword(e.target.value.slice(0,4))} placeholder="4 karakter"/></label>
