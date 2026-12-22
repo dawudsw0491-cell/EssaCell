@@ -80,8 +80,8 @@
 /* Stock Input scanner: centered barcode aiming guide */
 .scanner-viewfinder{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#071426}
 .scanner-viewfinder .scanner-video{max-height:62vh;min-height:260px;object-fit:cover}
-.scanner-target-frame{position:absolute;left:50%;top:50%;width:min(76%,420px);height:112px;transform:translate(-50%,-50%);border:2px solid #39d5ff;border-radius:12px;box-shadow:0 0 0 9999px #06142635,0 0 16px #39d5ff55;pointer-events:none}
+.scanner-target-frame{position:absolute;left:50%;top:50%;width:90%;height:7.5%;min-height:38px;max-height:64px;transform:translate(-50%,-50%);border:2px solid #39d5ff;border-radius:12px;box-shadow:0 0 0 9999px #06142635,0 0 16px #39d5ff55;pointer-events:none}
 .scanner-target-frame:before,.scanner-target-frame:after{content:"";position:absolute;left:50%;width:22px;height:2px;transform:translateX(-50%);background:#fff}
 .scanner-target-frame:before{top:-2px}.scanner-target-frame:after{bottom:-2px}
 .scanner-target-frame span{position:absolute;left:8px;right:8px;top:50%;height:1px;background:#ff5d5d;opacity:.9}
-@media(max-width:600px){.scanner-viewfinder .scanner-video{min-height:280px}.scanner-target-frame{width:82%;height:100px}}
+@media(max-width:600px){.scanner-viewfinder .scanner-video{min-height:280px}.scanner-target-frame{width:90%;height:7.5%;min-height:38px;max-height:58px}}
