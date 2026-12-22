@@ -24,9 +24,9 @@ export default function AppFrame({children}:{children:ReactNode}){
  if(!authChecked||!signedIn)return <main className="login-shell"><div className="login-card" role="status">Memeriksa akses akun...</div></main>;
  async function logout(){setSigningOut(true);await supabase.auth.signOut();setSigningOut(false);router.replace("/login");router.refresh();}
  return <div className="app-shell"><aside className="sidebar">
-  <Link className="brand-lockup" href="/"><span className="brand-mark">E</span><span><span className="brand">ERP KASIR &amp; INVENTORY</span><span className="brand-subtitle">Powered by HexaCore</span></span></Link>
+  <Link className="brand-lockup" href="/"><span className="brand-mark">E</span><span><span className="brand">ESA CELL</span><span className="brand-subtitle">Powered by HexaCore</span></span></Link>
   <div className="sidebar-divider"/>
   <nav className="sidebar-nav" aria-label="Navigasi utama">{navGroups.map(group=><div className="nav-group" key={group.label}><div className="nav-label">{group.label}</div>{group.items.map(item=>item.disabled?<span className="nav-item nav-disabled" key={item.href} aria-disabled="true"><span>{item.label}</span><small>Segera</small></span>:<Link className={"nav-item"+(pathname===item.href?" active":"")} href={item.href} key={item.href}><span>{item.label}</span>{pathname===item.href&&<span className="nav-active-dot"/>}</Link>)}</div>)}</nav>
-  <div className="sidebar-footer"><span className="sidebar-footer-label">ERP KASIR &amp; INVENTORY</span><span className="sidebar-footer-copy">Powered by HexaCore</span></div>
+  <div className="sidebar-footer"><span className="sidebar-footer-label">ESA CELL</span><span className="sidebar-footer-copy">Powered by HexaCore</span></div>
  </aside><div className="main-area"><header className="topbar"><div><div className="eyebrow">ESA CELL / Workspace</div><strong>{pageTitle(pathname)}</strong></div><div className="topbar-user"><span className="user-identity">{identity}</span><button className="topbar-action" disabled={signingOut} onClick={()=>void logout()}>{signingOut?"Keluar...":"Logout"}</button></div></header>{children}</div></div>;
 }
