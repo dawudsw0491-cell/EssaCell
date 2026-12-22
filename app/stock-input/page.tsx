@@ -36,7 +36,7 @@ export default function StockInputPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [scannerTarget, setScannerTarget] = useState<{ itemKey: string; unitIndex: number } | null>(null);
+  const [scannerTarget, setScannerTarget] = useState<{ itemKey: string; unitIndex: number; identifierType: "IMEI" | "SN" } | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
 
@@ -63,69 +63,107 @@ export default function StockInputPage() {
 
   useEffect(() => {
     if (!scannerTarget || !videoRef.current) return;
-    let cancelled = false;
+    let stopped = false;
+    let stream: MediaStream | null = null;
+    let scanTimer: ReturnType<typeof setTimeout> | null = null;
+    const video = videoRef.current;
     const reader = new BrowserMultiFormatReader();
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+
     setError("");
-    setMessage("Mengaktifkan kamera. Izinkan akses kamera jika diminta.");
-    reader.decodeFromConstraints(
-      {
+    setMessage("Mengaktifkan kamera. Arahkan hanya satu barcode ke garis bidik.");
+
+    async function startScanner() {
+      if (!context) throw new Error("Browser tidak dapat membuat area pemindaian.");
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
         video: {
           facingMode: { ideal: "environment" },
           width: { ideal: 1920 },
           height: { ideal: 1080 },
           advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet]
-        },
-        audio: false
-      },
-      videoRef.current,
-      (result, _scanError, controls) => {
-        scannerControlsRef.current = controls;
-        if (result && !cancelled) {
-          const video = videoRef.current;
-          const points = result.getResultPoints();
-          if (!video || !video.videoWidth || !video.videoHeight || points.length === 0) return;
-          const centerX = points.reduce((sum, point) => sum + point.getX(), 0) / points.length;
-          const centerY = points.reduce((sum, point) => sum + point.getY(), 0) / points.length;
-          const insideAimFrame =
-            centerX >= video.videoWidth * 0.12 &&
-            centerX <= video.videoWidth * 0.88 &&
-            centerY >= video.videoHeight * 0.34 &&
-            centerY <= video.videoHeight * 0.66;
-          if (!insideAimFrame) return;
+        }
+      });
+      if (stopped) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      video.srcObject = stream;
+      await video.play();
+
+      const track = stream.getVideoTracks()[0];
+      if (track) {
+        const capabilities = track.getCapabilities() as MediaTrackCapabilities & { focusMode?: string[] };
+        if (capabilities.focusMode?.includes("continuous")) {
+          void track.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
+        }
+      }
+
+      setMessage(scannerTarget.identifierType === "IMEI"
+        ? "Bidik satu barcode IMEI. Scanner hanya menerima angka 15 digit dari area garis bidik."
+        : "Bidik satu barcode Serial Number tepat pada area garis bidik.");
+
+      const scanFrame = () => {
+        if (stopped || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) {
+          if (!stopped) scanTimer = setTimeout(scanFrame, 160);
+          return;
+        }
+
+        const cropWidth = Math.round(video.videoWidth * 0.90);
+        const cropHeight = Math.max(48, Math.round(video.videoHeight * 0.055));
+        const cropX = Math.round((video.videoWidth - cropWidth) / 2);
+        const cropY = Math.round((video.videoHeight - cropHeight) / 2);
+        canvas.width = cropWidth;
+        canvas.height = cropHeight;
+        context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+
+        try {
+          const result = reader.decodeFromCanvas(canvas);
           const value = result.getText().trim().toLocaleUpperCase("id-ID");
-          if (value) {
+          const validIdentifier = scannerTarget.identifierType === "IMEI"
+            ? /^\d{15}$/.test(value)
+            : value.length >= 4 && value.length <= 64;
+
+          if (validIdentifier && !stopped) {
             updateUnit(scannerTarget.itemKey, scannerTarget.unitIndex, "identifier", value);
-            setMessage("Barcode berhasil dibaca. Periksa kembali IMEI/SN sebelum menyimpan.");
+            setMessage("Barcode sesuai jenis identitas berhasil dibaca. Periksa kembali sebelum menyimpan.");
             setScannerTarget(null);
+            return;
           }
+          if (!stopped) setMessage("Barcode terdeteksi, tetapi bukan format " + scannerTarget.identifierType + " yang dipilih. Arahkan ulang ke barcode yang benar.");
+        } catch {
+          // Tidak ada barcode pada potongan frame ini; lanjutkan pemindaian.
         }
-      }
-    ).then(controls => {
-      scannerControlsRef.current = controls;
-      if (cancelled) {
-        controls.stop();
-      } else {
-        const stream = videoRef.current?.srcObject as MediaStream | null;
-        const videoTrack = stream?.getVideoTracks()[0];
-        if (videoTrack) {
-          const capabilities = videoTrack.getCapabilities() as MediaTrackCapabilities & { focusMode?: string[] };
-          if (capabilities.focusMode?.includes("continuous")) {
-            void videoTrack.applyConstraints({
-              advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet]
-            }).catch(() => undefined);
-          }
-        }
-        setMessage("Autofokus kontinu diminta. Arahkan satu barcode ke kotak bidik dan tunggu fokus stabil.");
-      }
-    }).catch(e => {
-      if (!cancelled) {
+        if (!stopped) scanTimer = setTimeout(scanFrame, 180);
+      };
+
+      scanFrame();
+    }
+
+    void startScanner().catch(e => {
+      if (!stopped) {
         setError(e instanceof Error ? e.message : "Kamera gagal diakses. Periksa izin kamera browser.");
         setScannerTarget(null);
       }
     });
+
+    scannerControlsRef.current = {
+      stop: () => {
+        stopped = true;
+        if (scanTimer) clearTimeout(scanTimer);
+        stream?.getTracks().forEach(track => track.stop());
+        video.pause();
+        video.srcObject = null;
+      }
+    };
+
     return () => {
-      cancelled = true;
-      scannerControlsRef.current?.stop();
+      stopped = true;
+      if (scanTimer) clearTimeout(scanTimer);
+      stream?.getTracks().forEach(track => track.stop());
+      video.pause();
+      video.srcObject = null;
       scannerControlsRef.current = null;
     };
   }, [scannerTarget]);
@@ -331,7 +369,7 @@ export default function StockInputPage() {
                     <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(item.key, unitIndex, "identifier_type", e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
                     <label className="field">IMEI / Serial Number
                       <input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" />
-                      <button className="secondary-button" type="button" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex })}>Buka kamera & scan</button>
+                      <button className="secondary-button" type="button" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}>Buka kamera & scan</button>
                     </label>
                     <label className="field">Harga modal (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value)} placeholder="0" /></label>
                     <button className="remove-button compact-remove-button unit-remove-button" type="button" disabled={item.units.length === 1} onClick={() => updateItem(item.key, { units: item.units.filter((_unit, index) => index !== unitIndex) })}>Hapus unit</button>
@@ -348,7 +386,7 @@ export default function StockInputPage() {
         {scannerTarget && (
           <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label="Pemindai barcode">
             <div className="scanner-dialog">
-              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Arahkan satu barcode IMEI/SN ke kotak bidik. Autofokus kontinu akan diminta jika didukung kamera dan browser.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
+              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Pembacaan dibatasi ke pita sempit di tengah gambar. Untuk IMEI, hanya angka 15 digit yang diterima; barcode lain di luar pita diabaikan.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
               <div className="scanner-viewfinder"><video ref={videoRef} className="scanner-video" autoPlay muted playsInline /><div className="scanner-target-frame" aria-hidden="true"><span /></div></div>
               <p className="panel-copy">Pastikan browser mendapat izin kamera dan halaman dibuka melalui HTTPS.</p>
             </div>
