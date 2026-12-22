@@ -42,7 +42,7 @@ export default function InvoiceDetail(){
  const tx=invoice.sales_transactions;
  return <main className="content invoice-page">
   <div className="balance-title-row invoice-actions">
-   <div><div className="eyebrow">SALES / DOKUMEN PENJUALAN</div><h1 className="page-title">Invoice</h1><p className="page-description">Dokumen transaksi penjualan EssaCell.</p></div>
+   <div><div className="eyebrow">SALES / DOKUMEN PENJUALAN</div><h1 className="page-title">Invoice</h1><p className="page-description">Dokumen transaksi penjualan ESA CELL.</p></div>
    <div className="invoice-toolbar"><button className="primary-button" onClick={()=>window.print()}>Cetak / PDF</button><Link className="secondary-button" href="/sales/invoices">Kembali</Link></div>
   </div>
   <article className="invoice-sheet">
