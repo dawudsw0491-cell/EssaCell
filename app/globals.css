@@ -85,3 +85,10 @@
 .scanner-target-frame:before{top:-2px}.scanner-target-frame:after{bottom:-2px}
 .scanner-target-frame span{position:absolute;left:8px;right:8px;top:50%;height:1px;background:#ff5d5d;opacity:.9}
 @media(max-width:600px){.scanner-viewfinder .scanner-video{min-height:280px}.scanner-target-frame{width:90%;height:7.5%;min-height:38px;max-height:58px}}
+
+
+/* Live barcode scanner feedback and wider aiming target */
+.scanner-target-frame{height:16%;min-height:76px;max-height:150px;border:2px solid #22c55e;box-shadow:0 0 0 9999px #06142635,0 0 18px #22c55e55}
+.scanner-target-frame span{height:2px;background:#22c55e;opacity:1}
+.scanner-live-status{margin-top:10px;padding:11px 13px;border:1px solid #bfdbfe;border-radius:9px;background:#eff6ff;color:#173967;font-size:12px;font-weight:650;line-height:1.5}
+@media(max-width:600px){.scanner-target-frame{height:16%;min-height:72px;max-height:125px}.scanner-live-status{font-size:11px}}
