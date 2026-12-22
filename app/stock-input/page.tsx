@@ -125,7 +125,8 @@ export default function StockInputPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
-      const hasPhysicalUnits = items.some(item => !item.master_only && item.units.length > 0);\n      if (hasPhysicalUnits && !sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
+      const hasPhysicalUnits = items.some(item => !item.master_only && item.units.length > 0);
+      if (hasPhysicalUnits && !sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
       if (items.some(item => !item.master_only && (!item.units.length || item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0)))) {
@@ -135,7 +136,8 @@ export default function StockInputPage() {
       if (items.some(item => item.create_product ? (!item.product_name.trim() || !item.brand.trim()) : !item.product_id)) {
         throw new Error("Setiap item harus memiliki Product terdaftar atau identitas Product baru yang lengkap.");
       }
-      if (items.some(item => item.master_only && !item.create_product && !item.create_variant)) throw new Error("Pendaftaran tanpa stok harus membuat Product atau SKU baru.");\n      if (items.some(item => !item.create_product && !item.create_variant && !item.variant_id)) {
+      if (items.some(item => item.master_only && !item.create_product && !item.create_variant)) throw new Error("Pendaftaran tanpa stok harus membuat Product atau SKU baru.");
+      if (items.some(item => !item.create_product && !item.create_variant && !item.variant_id)) {
         throw new Error("Pilih SKU terdaftar atau buat Variant baru.");
       }
       if (items.some(item => (item.create_product || item.create_variant) && !item.ram.trim() && !item.rom.trim() && !item.color.trim())) {
@@ -242,7 +244,7 @@ export default function StockInputPage() {
                 Daftarkan Product & SKU saja (stok tetap 0)
               </label>
               <label className="field-label">
-                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked })} />
+                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, master_only: e.target.checked ? item.master_only : false })} />
                 Buat produk baru
               </label>
               {item.create_product && <p className="panel-copy">Untuk beberapa SKU dari model yang sama dalam satu penerimaan, gunakan nama, Brand, kategori, dan kondisi Product yang sama persis pada setiap panel. Sistem akan menggunakan satu master Product dan membuat SKU berbeda berdasarkan kombinasi spesifikasi.</p>}
@@ -264,7 +266,7 @@ export default function StockInputPage() {
 
               {!item.create_product && (
                 <label className="field-label">
-                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "" })} />
+                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", master_only: e.target.checked ? item.master_only : false })} />
                   Buat varian baru untuk produk ini
                 </label>
               )}
