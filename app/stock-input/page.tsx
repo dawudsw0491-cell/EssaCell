@@ -332,7 +332,7 @@ export default function StockInputPage() {
               </select>
             </label>
             <label className="field">Nama sumber / supplier
-              <input required={items.some(item => !item.master_only)} value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
+              <input required={items.some(item => item.units.length > 0)} value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
             </label>
             <label className="field">Tanggal penerimaan
               <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
