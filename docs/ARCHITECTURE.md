@@ -1,4 +1,4 @@
-# EssaCell ERP — Architecture Baseline
+# ESA CELL ERP — Architecture Baseline
 
 ## Application stack
 - Next.js 16 App Router + TypeScript
