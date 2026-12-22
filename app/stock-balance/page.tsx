@@ -201,7 +201,7 @@ export default function StockBalancePage() {
             </div>
             {context && <div className="balance-edit-context">
               <div><span>Nama Product (tetap)</span><strong>{context.product.name}</strong></div>
-              <div><span>Brand / Kondisi</span><strong>{context.product.brand} · {context.product.condition === "NEW" ? "Baru" : "Second"}</strong></div>
+              <div><span>Brand</span><strong>{context.product.brand}</strong></div>
               <div><span>Tanggal diterima</span><strong>{date(activeAction.unit.received_at)}</strong></div>
               <div><span>Status unit</span><strong>{activeAction.unit.status}</strong></div>
             </div>}
