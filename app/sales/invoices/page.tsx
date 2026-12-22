@@ -18,7 +18,7 @@ export default function SalesInvoices(){
  async function load(){
   setLoading(true);setError("");
   const [a,b]=await Promise.all([
-   db.from("sales_invoices").select("id,invoice_number,transaction_id,created_at,sales_transactions(transaction_number,customer_name,total_amount,sales_payment_lines(amount))").order("created_at",{ascending:false}),
+   db.from("sales_invoices").select("id,invoice_number,transaction_id,created_at,sales_transactions(transaction_number,customer_name,total_amount)").order("created_at",{ascending:false}),
    db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,sales_invoices(id)").order("created_at",{ascending:false}).limit(500)
   ]);
   if(a.error)setError(a.error.message);else setRows(a.data??[]);
