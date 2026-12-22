@@ -76,7 +76,7 @@ export default function StockInputPage() {
           const value = result.getText().trim().toLocaleUpperCase("id-ID");
           if (value) {
             updateUnit(scannerTarget.itemKey, scannerTarget.unitIndex, "identifier", value);
-            setMessage("Barcode berhasil dibaca. Periksa kembali IMEI/SN sebelum posting.");
+            setMessage("Barcode berhasil dibaca. Periksa kembali IMEI/SN sebelum menyimpan.");
             setScannerTarget(null);
           }
         }
@@ -123,125 +123,68 @@ export default function StockInputPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
-    let receiptId: string | null = null;
     try {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
       if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
-      if (items.some(item => !item.units.length || item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || Number(unit.unit_cost) < 0))) {
-        throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal.");
+      if (items.some(item => !item.units.length || item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0))) {
+        throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
-      if (new Set(allIdentifiers).size !== allIdentifiers.length) throw new Error("Ada IMEI/SN duplikat pada dokumen penerimaan.");
+      if (new Set(allIdentifiers).size !== allIdentifiers.length) throw new Error("Ada IMEI/SN duplikat pada input ini.");
       if (items.some(item => item.create_product ? (!item.product_name.trim() || !item.brand.trim()) : !item.product_id)) {
-        throw new Error("Setiap item harus memiliki produk terdaftar atau identitas produk baru yang lengkap.");
+        throw new Error("Setiap item harus memiliki Product terdaftar atau identitas Product baru yang lengkap.");
       }
-      if (items.some(item => item.create_variant ? !item.create_product && !item.product_id : !item.variant_id)) {
-        throw new Error("Pilih varian terdaftar atau lengkapi pembuatan varian baru pada setiap item.");
+      if (items.some(item => !item.create_product && !item.create_variant && !item.variant_id)) {
+        throw new Error("Pilih SKU terdaftar atau buat Variant baru.");
+      }
+      if (items.some(item => (item.create_product || item.create_variant) && !item.ram.trim() && !item.rom.trim() && !item.color.trim())) {
+        throw new Error("Isi minimal satu spesifikasi Variant: RAM, ROM, atau warna.");
       }
 
-      const { data: receipt, error: receiptError } = await supabase.from("stock_receipts").insert({
+      const payload = {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
-        source_type: sourceType, source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
-        received_at: new Date(receivedAt + "T00:00:00").toISOString(), created_by: userId
-      }).select("id").single();
-      if (receiptError) throw receiptError;
-      receiptId = receipt.id;
-
-      const receiptRows: Array<Record<string, string | number>> = [];
-      const productIdsByIdentity = new Map<string, string>();
-      const variantIdsByIdentity = new Map<string, string>();
-      for (const item of items) {
-        let productId = item.product_id;
-        if (item.create_product) {
-          const productIdentity = [
-            item.product_name.trim().toLocaleUpperCase("id-ID"),
-            item.brand.trim().toLocaleUpperCase("id-ID"),
-            item.category,
-            item.condition
-          ].join("|");
-          const existingProductId = productIdsByIdentity.get(productIdentity);
-          if (existingProductId) {
-            productId = existingProductId;
-          } else {
-            const { data, error } = await supabase.from("products").insert({
-              name: item.product_name.trim().toLocaleUpperCase("id-ID"),
-              brand: item.brand.trim().toLocaleUpperCase("id-ID"),
-              category: item.category, condition: item.condition, created_by: userId
-            }).select("id").single();
-            if (error) throw error;
-            productId = data.id;
-            productIdsByIdentity.set(productIdentity, productId);
-          }
-        }
-
-        let variantId = item.variant_id;
-        if (item.create_variant) {
-          const variantIdentityParts = [
-            productId, item.network || "",
-            item.ram.trim().toLocaleUpperCase("id-ID"),
-            item.rom.trim().toLocaleUpperCase("id-ID"),
-            item.color.trim().toLocaleUpperCase("id-ID"),
-            item.warranty || ""
-          ];
-          const variantIdentity = variantIdentityParts.join("|");
-          const cachedVariantId = variantIdsByIdentity.get(variantIdentity);
-          if (cachedVariantId) {
-            variantId = cachedVariantId;
-          } else {
-            const matchingVariant = variants.find(variant =>
-              variant.product_id === productId &&
-              (variant.network ?? "") === (item.network || "") &&
-              (variant.ram ?? "") === (item.ram.trim().toLocaleUpperCase("id-ID") || "") &&
-              (variant.rom ?? "") === (item.rom.trim().toLocaleUpperCase("id-ID") || "") &&
-              (variant.color ?? "") === (item.color.trim().toLocaleUpperCase("id-ID") || "") &&
-              (variant.warranty_type ?? "") === (item.warranty || "")
-            );
-            if (matchingVariant) {
-              variantId = matchingVariant.id;
-            } else {
-              const { data, error } = await supabase.from("product_variants").insert({
-                product_id: productId, network: item.network || null,
-                ram: item.ram.trim().toLocaleUpperCase("id-ID") || null,
-                rom: item.rom.trim().toLocaleUpperCase("id-ID") || null,
-                color: item.color.trim().toLocaleUpperCase("id-ID") || null,
-                warranty_type: item.warranty || null, created_by: userId
-              }).select("id").single();
-              if (error) throw error;
-              variantId = data.id;
-            }
-            variantIdsByIdentity.set(variantIdentity, variantId);
-          }
-        }
-        if (!productId || !variantId) throw new Error("Produk atau varian item tidak valid.");
-        for (const unit of item.units) {
-          receiptRows.push({
-            receipt_id: receipt.id, product_id: productId, variant_id: variantId,
+        source_type: sourceType,
+        source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
+        received_at: new Date(receivedAt + "T00:00:00").toISOString(),
+        items: items.map(item => ({
+          product_id: item.create_product ? null : item.product_id,
+          create_product: item.create_product,
+          product: item.create_product ? {
+            name: item.product_name.trim().toLocaleUpperCase("id-ID"),
+            brand: item.brand.trim().toLocaleUpperCase("id-ID"),
+            category: item.category,
+            condition: item.condition
+          } : null,
+          create_variant: item.create_product || item.create_variant,
+          variant_id: item.create_product || item.create_variant ? null : item.variant_id,
+          variant: item.create_product || item.create_variant ? {
+            network: item.network || null,
+            ram: item.ram.trim().toLocaleUpperCase("id-ID") || null,
+            rom: item.rom.trim().toLocaleUpperCase("id-ID") || null,
+            color: item.color.trim().toLocaleUpperCase("id-ID") || null,
+            warranty_type: item.warranty || null
+          } : null,
+          units: item.units.map(unit => ({
             identifier_type: unit.identifier_type,
             identifier: unit.identifier.trim().toLocaleUpperCase("id-ID"),
             unit_cost: Number(unit.unit_cost)
-          });
-        }
-      }
+          }))
+        }))
+      };
 
-      const { error: itemsError } = await supabase.from("stock_receipt_items").insert(receiptRows);
-      if (itemsError) throw itemsError;
-      const { data: posted, error: postError } = await supabase.rpc("post_stock_receipt", { p_receipt_id: receipt.id });
-      if (postError) throw postError;
-
-      setMessage("Penerimaan berhasil diposting. " + String(posted?.units_posted ?? receiptRows.length) + " unit dari " + items.length + " kelompok produk masuk Stock Balance.");
+      const { data, error: saveError } = await supabase.rpc("save_stock_input", { p_payload: payload });
+      if (saveError) throw saveError;
+      const savedUnits = Number(data?.units_saved ?? totalUnits);
+      setMessage("Data berhasil disimpan. " + savedUnits + " unit langsung tercatat pada Stock Balance.");
       setItems([blankItem()]);
       try {
         await refreshCatalog();
       } catch (catalogError) {
-        setError("Posting stok berhasil, tetapi daftar Product/SKU belum berhasil diperbarui. Muat ulang halaman. " + (catalogError instanceof Error ? catalogError.message : ""));
+        setError("Transaksi berhasil disimpan, tetapi katalog belum diperbarui. Muat ulang halaman. " + (catalogError instanceof Error ? catalogError.message : ""));
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Terjadi kesalahan saat menyimpan penerimaan.");
-      if (receiptId) {
-        setError(prev => prev + " Dokumen penerimaan mungkin masih berstatus draft; periksa sebelum mencoba ulang.");
-        try { await refreshCatalog(); } catch { /* Keep the original receipt error visible. */ }
-      }
+      setError(e instanceof Error ? e.message : "Data gagal disimpan. Tidak ada transaksi parsial yang dibuat.");
     } finally {
       setBusy(false);
     }
@@ -370,7 +313,7 @@ export default function StockInputPage() {
         {message && <p className="success-message" role="status">{message}</p>}
         <div className="submit-row">
           <span className="panel-copy">{items.length} item · {totalUnits} unit · Total nilai Rp {totalValue.toLocaleString("id-ID")}</span>
-          <button className="primary-button" disabled={busy} type="submit">{busy ? "Memproses..." : "Simpan & Posting Stok"}</button>
+          <button className="primary-button" disabled={busy} type="submit">{busy ? "Memproses..." : "Simpan Data"}</button>
         </div>
       </form>
     </main>
