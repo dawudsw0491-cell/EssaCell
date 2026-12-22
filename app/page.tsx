@@ -13,29 +13,29 @@ function ProductList({title,caption,items,kind}:{title:string;caption:string;ite
 }
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
- const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockValue:0,stockUnits:0});
+ const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockValue:0,stockUnits:0,capital:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  useEffect(()=>{let active=true;async function load(){
   setLoading(true);setError("");
   const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);
   const asOf=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-  const [today,total,stock,monitoring]=await Promise.all([
+  const [today,total,stock,monitoring,accounting]=await Promise.all([
    db.rpc("get_sales_daily_summary",{p_start:start.toISOString(),p_end:end.toISOString()}),
    db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
    db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
    db.rpc("get_inventory_product_monitoring",{p_as_of:asOf})
   ]);
   if(!active)return;
-  const failures=[today.error,total.error,stock.error,monitoring.error].filter(Boolean);
+  const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
   if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[];
-  setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockValue:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0),stockUnits:units.length});
+  setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockValue:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0),stockUnits:units.length,capital:Number((accounting.data as any)?.capital??0)});
   if(monitoring.data)setMonitor(monitoring.data as Monitoring);
   setLoading(false);
  }void load();return()=>{active=false;};},[db]);
  return <main className="content"><div className="eyebrow">ERP Kasir &amp; Inventory</div><h1 className="page-title">Dashboard Operasional</h1><p className="page-description">Ringkasan penjualan, nilai persediaan berdasarkan HPP, dan pemantauan pergerakan produk.</p>{error&&<p className="error-message" role="alert">{error}</p>}
- <div className="stat-grid">{[["Modal","Belum diatur"],["Nilai Stok (HPP)",loading?"Memuat...":money(stats.stockValue)],["Unit Available",loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")],["Omzet Keseluruhan",loading?"Memuat...":money(stats.totalRevenue)],["Omzet Hari Ini",loading?"Memuat...":money(stats.todayRevenue)],["Laba Keseluruhan",loading?"Memuat...":money(stats.totalProfit)],["Laba Hari Ini",loading?"Memuat...":money(stats.todayProfit)]].map(([label,value])=><article className="stat-card" key={label}><div className="stat-label">{label}</div><div className="stat-value">{value}</div></article>)}</div>
+ <div className="stat-grid">{[["Modal",loading?"Memuat...":money(stats.capital)],["Nilai Stok (HPP)",loading?"Memuat...":money(stats.stockValue)],["Unit Available",loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")],["Omzet Keseluruhan",loading?"Memuat...":money(stats.totalRevenue)],["Omzet Hari Ini",loading?"Memuat...":money(stats.todayRevenue)],["Laba Keseluruhan",loading?"Memuat...":money(stats.totalProfit)],["Laba Hari Ini",loading?"Memuat...":money(stats.todayProfit)]].map(([label,value])=><article className="stat-card" key={label}><div className="stat-label">{label}</div><div className="stat-value">{value}</div></article>)}</div>
  <section className="panel module-panel"><div className="panel-heading"><div><h2 className="panel-title">Modul operasional</h2><p className="panel-copy">Akses modul aktif.</p></div></div><div className="module-grid">{modules.map(([name,description,href],index)=><article className="module-card" key={name}><div className="module-index">{String(index+1).padStart(2,"0")}</div><h3>{name}</h3><p>{description}</p><Link href={href} className="module-link">Buka modul <span>→</span></Link></article>)}</div></section>
  <div className="panel-heading"><div><div className="eyebrow">Inventory Intelligence</div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
  <ProductList title="Fast Moving" caption="SKU yang sama terjual pada dua hari kalender berturut-turut." items={monitor.fast_moving??[]} kind="fast"/>
