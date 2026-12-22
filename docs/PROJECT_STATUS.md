@@ -45,9 +45,12 @@ There are no Purchasing or Returns application routes in the current branch tree
 2. The live `private.save_stock_input(jsonb)` function still permits zero-unit Product/Variant registration. The Stock Input UI now blocks this, but the database function must be hardened after migration-baseline reconciliation.
 3. The live `private.create_sales_transaction(jsonb)` function checks `status = 'AVAILABLE'` but does not require `is_present = true`. A unit marked missing by Stock Opname remains AVAILABLE with `is_present = false`; server-side sale validation must reject it.
 4. Accounting account `1020` is named `Penerimaan Paylater` although it is an asset used for Paylater allocation. Its accounting label and settlement treatment require review.
-5. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`. It must be hardened to require an active profile and move only physically present AVAILABLE units.
-6. Stock Input UI validates IMEI as 15 digits, but the live `private.save_stock_input(jsonb)` only validates identifier length. Database-side IMEI validation is still required.
-7. Stock Opname and Accounting RPCs generally check active profile but do not enforce specific `access_role` values. Confirm whether module-level role restrictions are required before changing authorization.
+5. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`.
+6. The live `inventory_unit_audit_action_check` allows `IDENTIFIER_UPDATED`, `UNIT_VOIDED`, and `UNIT_MARKED_MISSING`, but `private.edit_stock_balance_sku(...)` inserts `UNIT_DETAILS_UPDATED`. SKU correction will fail when it tries to write the audit row. The constraint and function must be reconciled.
+7. `private.edit_stock_balance_sku(...)` always inserts a new Variant, even when the specification is unchanged. The unique Product/specification index means a price-only/no-op edit can fail with a duplicate-key error. The function must separate specification correction from unit-cost-only correction.
+8. Stock Input UI validates IMEI as 15 digits, but the live `private.save_stock_input(jsonb)` only validates identifier length. Database-side IMEI validation is still required.
+9. Stock Opname and Accounting RPCs generally check active profile but do not enforce specific `access_role` values. Confirm whether module-level role restrictions are required before changing authorization.
+10. `post_profit_withdrawal` does not reject a withdrawal date inside an already closed accounting period. Add the same closed-period guard used by operating expenses.
 
 ## Recent code corrections
 - ESA CELL branding applied to application metadata, dashboard, login, setup, sidebar, and footer.
