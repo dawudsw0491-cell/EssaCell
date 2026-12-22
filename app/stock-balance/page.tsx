@@ -179,8 +179,8 @@ export default function StockBalancePage() {
                       <div>{money(Number(unit.acquisition_cost))}</div>
                       <span className={"balance-status status-" + unit.status.toLowerCase()}>{unit.status}</span>
                       {unit.status === "AVAILABLE" && <div className="balance-unit-actions">
-                        {unit.id === row.units.find(item => item.status === "AVAILABLE")?.id && <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setCostDraft(String(unit.acquisition_cost)); setSkuDraft({ network: row.variant.network ?? "", ram: row.variant.ram ?? "", rom: row.variant.rom ?? "", color: row.variant.color ?? "", warranty_type: row.variant.warranty_type ?? "" }); setReasonDraft(""); }}>Edit SKU</button>}
-                        <button type="button" className="remove-button" onClick={() => { setActiveAction({unit,action:"VOID"}); setReasonDraft(""); }}>Hapus unit</button>
+                        {unit.id === row.units.find(item => item.status === "AVAILABLE" && item.is_present)?.id && <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setCostDraft(String(unit.acquisition_cost)); setSkuDraft({ network: row.variant.network ?? "", ram: row.variant.ram ?? "", rom: row.variant.rom ?? "", color: row.variant.color ?? "", warranty_type: row.variant.warranty_type ?? "" }); setReasonDraft(""); }}>Edit SKU</button>}
+                        <button type="button" className="remove-button" onClick={() => { setActiveAction({unit,action:"VOID"}); setReasonDraft(""); }}>Tandai tidak ditemukan</button>
                       </div>}
 
                     </div>
@@ -219,10 +219,10 @@ export default function StockBalancePage() {
                 <label className="field">Qty Available<input value={context?.availableQty ?? 0} readOnly /></label>
               </div>
               <p className="panel-copy">Perubahan spesifikasi membuat SKU baru dengan nomor otomatis ESC. Unit AVAILABLE pada SKU ini dipindahkan secara atomik; harga modal diterapkan ke seluruh unit AVAILABLE. Unit SOLD serta histori penerimaan tetap terikat ke SKU lama. Qty dihitung dari unit fisik, bukan saldo manual.</p>
-            </div> : <div className="balance-edit-fields"><p className="panel-copy">Unit ini ditandai tidak hadir secara fisik tanpa menambah status inventory. Perubahan dicatat di Stock Ledger.</p></div>}
+            </div> : <div className="balance-edit-fields"><p className="panel-copy">Unit ini akan dikeluarkan dari jumlah stok hadir. Status inventory tetap AVAILABLE atau SOLD; koreksi dicatat pada Stock Ledger dan audit.</p></div>}
             {activeAction.action === "EDIT" && <label className="field balance-reason-field">Alasan perubahan (wajib)<textarea value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} rows={3} placeholder="Jelaskan alasan perubahan SKU..." /></label>}
             {error && <p className="error-message" role="alert">{error}</p>}
-            <div className="balance-modal-actions"><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan perubahan" : "Hapus unit"}</button></div>
+            <div className="balance-modal-actions"><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan perubahan" : "Tandai tidak ditemukan"}</button></div>
           </section>
         </div>;
       })()}
