@@ -42,26 +42,28 @@ There are no Purchasing or Returns application routes in the current branch tree
 
 ## Known logic blockers (not yet corrected)
 1. The live `private.save_stock_input(jsonb)` function still permits zero-unit Product/Variant registration. The Stock Input UI now blocks this, but the database function must also reject it.
-
-3. The live `private.create_sales_transaction(jsonb)` function checks `status = 'AVAILABLE'` but does not require `is_present = true`. A unit marked missing by Stock Opname remains AVAILABLE with `is_present = false`; server-side sale validation must reject it.
-4. Accounting account `1020` is named `Penerimaan Paylater` although it is an asset used for Paylater allocation. Its accounting label and settlement treatment require review.
-5. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`.
-6. The live `inventory_unit_audit_action_check` allows `IDENTIFIER_UPDATED`, `UNIT_VOIDED`, and `UNIT_MARKED_MISSING`, but `private.edit_stock_balance_sku(...)` inserts `UNIT_DETAILS_UPDATED`. SKU correction will fail when it tries to write the audit row. The constraint and function must be reconciled.
-7. `private.edit_stock_balance_sku(...)` always inserts a new Variant, even when the specification is unchanged. The unique Product/specification index means a price-only/no-op edit can fail with a duplicate-key error. The function must separate specification correction from unit-cost-only correction.
-8. Stock Input UI validates IMEI as 15 digits, but the live `private.save_stock_input(jsonb)` only validates identifier length. Database-side IMEI validation is still required.
-9. Stock Opname and Accounting RPCs generally check active profile but do not enforce specific `access_role` values. Confirm whether module-level role restrictions are required before changing authorization.
-10. `post_profit_withdrawal` does not reject a withdrawal date inside an already closed accounting period. Add the same closed-period guard used by operating expenses.
-11. Document numbering is not isolated: Stock Opname consumes `sales_transaction_number_seq`, while accounting journals consume `sales_invoice_number_seq`. This creates interleaved number series for different document types; separate sequences should be considered during the next database-baseline migration.
-10. Supabase Auth Leaked Password Protection remains disabled. The current Supabase connector does not expose the Auth security setting; it must be enabled in Supabase Dashboard under Authentication password security. The `user_profiles` table intentionally has RLS enabled with no client policy, so direct authenticated table access remains denied; authorization lookups are performed inside protected database functions.
+2. The live `private.create_sales_transaction(jsonb)` function checks `status = 'AVAILABLE'` but does not require `is_present = true`. A unit marked missing by Stock Opname remains AVAILABLE with `is_present = false`; server-side sale validation must reject it.
+3. Accounting account `1020` is named `Penerimaan Paylater` although it is an asset used for Paylater allocation. Its accounting label and settlement treatment require review.
+4. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`.
+5. The live `inventory_unit_audit_action_check` allows `IDENTIFIER_UPDATED`, `UNIT_VOIDED`, and `UNIT_MARKED_MISSING`, but `private.edit_stock_balance_sku(...)` inserts `UNIT_DETAILS_UPDATED`. SKU correction will fail when it tries to write the audit row. The constraint and function must be reconciled.
+6. `private.edit_stock_balance_sku(...)` always inserts a new Variant, even when the specification is unchanged. The unique Product/specification index means a price-only/no-op edit can fail with a duplicate-key error. The function must separate specification correction from unit-cost-only correction.
+7. Stock Input UI validates IMEI as 15 digits, but the live `private.save_stock_input(jsonb)` only validates identifier length. Database-side IMEI validation is still required.
+8. Stock Opname and Accounting RPCs check active profiles, but module-specific `access_role` restrictions have not been defined. Do not invent role restrictions until the permission matrix is explicit.
+9. `post_profit_withdrawal` does not reject a withdrawal date inside an already closed accounting period. Add the same closed-period guard used by operating expenses.
+10. Document numbering is not isolated: Stock Opname consumes `sales_transaction_number_seq`, while accounting journals consume `sales_invoice_number_seq`. This creates interleaved number series for different document types; separate sequences should be considered during the next database-baseline migration.
 
 ## Database security correction — 2026-12-23
-- Reconciled GitHub migration filenames to the exact 37 migration versions recorded in the live database. The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
+- Reconciled GitHub migration filenames to the exact 37 pre-existing migration versions recorded in the live database; after adding this security migration, the live ledger and GitHub both contain 38 versions/files. The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
 - Added migration `20261222184824_secure_sensitive_rpc_invoker_wrappers.sql` and applied it to Supabase.
 - Converted the nine exposed Stock Opname/Accounting/Inventory correction RPCs into `SECURITY INVOKER` public wrappers that delegate to private `SECURITY DEFINER` implementations.
 - The private implementations require an authenticated user with an active `user_profiles` row. `set_stock_opname_count` was corrected to enforce the same active-profile check.
 - Revoked direct `PUBLIC`/`anon` execution on the public wrappers; retained execution for `authenticated` and `service_role`. Private function execution is granted only to those application roles and the schema usage is explicit.
 - Post-change verification: all nine public wrappers report `prosecdef=false`; all nine private implementations report `prosecdef=true` and contain active-profile checks. Supabase Security Advisor no longer reports the nine authenticated SECURITY DEFINER function warnings.
 - Remaining security findings: Auth Leaked Password Protection is still disabled; `user_profiles` has RLS with no policy (intentional deny-by-default and not a client access defect).
+
+## Remaining security configuration
+- Supabase Auth Leaked Password Protection remains disabled. The available Supabase connector has no Auth configuration write action, so this setting was not changed. Enable it in Supabase Dashboard under Authentication → Password Security.
+- `public.user_profiles` has RLS enabled with no client policy. This is intentional deny-by-default; do not add a broad SELECT policy just to clear the informational advisor finding.
 
 ## Recent code corrections
 - ESA CELL branding applied to application metadata, dashboard, login, setup, sidebar, and footer.
