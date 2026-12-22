@@ -39,7 +39,7 @@ Updated: 2026-12-22
 ## Verification notes
 - Supabase schema and migration history verified; all application tables currently contain zero business rows.
 - Stock Balance view query and posting RPC presence verified.
-- Posting transaction has not yet been end-to-end tested with a real authenticated account because no EssaCell auth user has been provisioned.
+- Posting transaction has not yet been end-to-end tested with a real authenticated account because no ESA CELL auth user has been provisioned.
 - Performance advisor reports were checked; foreign-key indexes added in the latest migration. Unused-index notices are expected before real workloads.
 
 ## Not yet implemented
