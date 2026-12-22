@@ -4,22 +4,21 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-type Product = { id: string; name: string; brand: string; category: string; condition: "NEW" | "SECOND" };
+type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type UnitRow = { identifier: string; identifier_type: "IMEI" | "SN"; unit_cost: string };
 type ReceiptItem = {
   key: string; product_id: string; create_product: boolean; product_name: string; brand: string;
-  category: string; condition: "NEW" | "SECOND"; variant_id: string; create_variant: boolean;
+  variant_id: string; create_variant: boolean;
   network: string; ram: string; rom: string; color: string; warranty: string; units: UnitRow[];
 };
 
-const categories = ["Smartphone", "Tablet", "Laptop", "Desktop / PC", "Smartwatch", "Feature Phone", "Audio", "Aksesoris", "Komponen", "Printer", "Networking", "Lainnya"];
 const ramOptions = ["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","32GB","64GB"];
 const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"];
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
 const blankItem = (): ReceiptItem => ({
   key: crypto.randomUUID(), product_id: "", create_product: false, product_name: "", brand: "",
-  category: "Smartphone", condition: "NEW", variant_id: "", create_variant: false,
+  variant_id: "", create_variant: false,
   network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()]
 });
 
@@ -48,7 +47,7 @@ export default function StockInputPage() {
       setUserId(user?.id ?? null);
       if (!user) return;
       const [productResult, variantResult] = await Promise.all([
-        supabase.from("products").select("id,name,brand,category,condition").order("name"),
+        supabase.from("products").select("id,name,brand").order("name"),
         supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
       ]);
       if (!alive) return;
@@ -236,8 +235,8 @@ export default function StockInputPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
-      const hasPhysicalUnits = items.some(item => item.units.length > 0);
-      if (hasPhysicalUnits && !sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
+      if (items.some(item => item.units.length === 0)) throw new Error("Setiap item produk wajib memiliki minimal satu unit fisik dengan IMEI/SN.");
+      if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
       if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0))) {
@@ -257,7 +256,7 @@ export default function StockInputPage() {
       const payload = {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
-        source_name: sourceName.trim() ? sourceName.trim().toLocaleUpperCase("id-ID") : "MASTER PRODUCT/SKU",
+        source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
           product_id: item.create_product ? null : item.product_id,
@@ -265,8 +264,8 @@ export default function StockInputPage() {
           product: item.create_product ? {
             name: item.product_name.trim().toLocaleUpperCase("id-ID"),
             brand: item.brand.trim().toLocaleUpperCase("id-ID"),
-            category: item.category,
-            condition: item.condition
+            category: "Lainnya",
+            condition: "NEW"
           } : null,
           create_variant: item.create_product || item.create_variant,
           variant_id: item.create_product || item.create_variant ? null : item.variant_id,
@@ -288,10 +287,7 @@ export default function StockInputPage() {
       const { data, error: saveError } = await supabase.rpc("save_stock_input", { p_payload: payload });
       if (saveError) throw saveError;
       const savedUnits = Number(data?.units_saved ?? totalUnits);
-      const savedMasters = Number(data?.master_items_saved ?? 0);
-      setMessage(savedUnits > 0
-        ? "Data berhasil disimpan. " + savedUnits + " unit langsung tercatat pada Stock Balance."
-        : savedMasters + " Product/SKU berhasil didaftarkan. Stok tetap 0 sampai unit fisik dimasukkan.");
+      setMessage("Penerimaan berhasil disimpan. " + savedUnits + " unit langsung tercatat pada Stock Balance.");
       setItems([blankItem()]);
       try {
         await refreshCatalog();
@@ -320,7 +316,7 @@ export default function StockInputPage() {
     <main className="content">
       <div className="eyebrow">Inventory / Stock Input</div>
       <h1 className="page-title">Stock Input</h1>
-      <p className="page-description">Daftarkan satu Product beserta Variant pertamanya, simpan tanpa unit fisik, lalu cari Product yang sama untuk menambahkan Variant lain atau memasukkan unit. Product dan Variant yang sudah terdaftar akan digunakan kembali, bukan dibuat sebagai identitas duplikat.</p>
+      <p className="page-description">Daftarkan atau pilih Product dan Variant, lalu input setiap unit fisik beserta IMEI/SN dan harga modal dalam satu penerimaan. Setiap item wajib memiliki minimal satu unit fisik.</p>
 
       <form onSubmit={handleSubmit}>
         {items.some(item => item.units.length > 0) && <section className="panel">
@@ -332,7 +328,7 @@ export default function StockInputPage() {
               </select>
             </label>
             <label className="field">Nama sumber / supplier
-              <input required={items.some(item => item.units.length > 0)} value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
+              <input required value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
             </label>
             <label className="field">Tanggal penerimaan
               <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
@@ -350,7 +346,7 @@ export default function StockInputPage() {
                 <button className="remove-button compact-remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
               </div>
               <label className="field-label">
-                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
+                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, units: [blankUnit()] })} />
                 Buat produk baru
               </label>
               {item.create_product && <p className="panel-copy">Product dibuat satu kali. Setelah disimpan, pilih Product ini kembali pada Stock Input untuk memakai Variant yang sudah ada atau mendaftarkan Variant lain. Jangan mengulang identitas Product untuk setiap kombinasi RAM, ROM, dan warna.</p>}
@@ -358,14 +354,12 @@ export default function StockInputPage() {
                 <div className="form-grid">
                   <label className="field">Nama produk<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUK" /></label>
                   <label className="field">Brand<input required value={item.brand} onChange={e => updateItem(item.key, { brand: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="BRAND" /></label>
-                  <label className="field">Kategori<select value={item.category} onChange={e => updateItem(item.key, { category: e.target.value })}>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
-                  <label className="field">Kondisi<select value={item.condition} onChange={e => updateItem(item.key, { condition: e.target.value as "NEW" | "SECOND" })}><option value="NEW">Baru</option><option value="SECOND">Second</option></select></label>
                 </div>
               ) : (
                 <label className="field">Pilih produk
                   <select required value={item.product_id} onChange={e => updateItem(item.key, { product_id: e.target.value, variant_id: "", create_variant: false })}>
                     <option value="">Pilih produk terdaftar</option>
-                    {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand} ({product.condition === "NEW" ? "Baru" : "Second"})</option>)}
+                    {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand}</option>)}
                   </select>
                 </label>
               )}
