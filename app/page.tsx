@@ -24,7 +24,8 @@ export default function HomePage(){
    db.rpc("get_sales_daily_summary",{p_start:start.toISOString(),p_end:end.toISOString()}),
    db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
    db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
-   db.rpc("get_inventory_product_monitoring",{p_as_of:asOf})
+   db.rpc("get_inventory_product_monitoring",{p_as_of:asOf}),
+   db.rpc("get_accounting_summary")
   ]);
   if(!active)return;
   const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
