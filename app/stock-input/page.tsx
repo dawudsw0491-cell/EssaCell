@@ -81,6 +81,17 @@ export default function StockInputPage() {
       (result, _scanError, controls) => {
         scannerControlsRef.current = controls;
         if (result && !cancelled) {
+          const video = videoRef.current;
+          const points = result.getResultPoints();
+          if (!video || !video.videoWidth || !video.videoHeight || points.length === 0) return;
+          const centerX = points.reduce((sum, point) => sum + point.getX(), 0) / points.length;
+          const centerY = points.reduce((sum, point) => sum + point.getY(), 0) / points.length;
+          const insideAimFrame =
+            centerX >= video.videoWidth * 0.12 &&
+            centerX <= video.videoWidth * 0.88 &&
+            centerY >= video.videoHeight * 0.34 &&
+            centerY <= video.videoHeight * 0.66;
+          if (!insideAimFrame) return;
           const value = result.getText().trim().toLocaleUpperCase("id-ID");
           if (value) {
             updateUnit(scannerTarget.itemKey, scannerTarget.unitIndex, "identifier", value);
