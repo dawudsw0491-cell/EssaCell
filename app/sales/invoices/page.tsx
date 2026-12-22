@@ -1,9 +1,53 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";import Link from "next/link";import {createClient} from "@/lib/supabase/client";
+import {useEffect,useMemo,useState} from "react";
+import Link from "next/link";
+import {createClient} from "@/lib/supabase/client";
+
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
-export default function SalesInvoices(){const db=useMemo(()=>createClient(),[]),[rows,setRows]=useState<any[]>([]),[tx,setTx]=useState<any[]>([]),[selected,setSelected]=useState(""),[error,setError]=useState(""),[success,setSuccess]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false);
- async function load(){setLoading(true);const [a,b]=await Promise.all([db.from("sales_invoices").select("id,invoice_number,transaction_id,created_at,sales_transactions(transaction_number,customer_name,total_amount)").order("created_at",{ascending:false}),db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,sales_invoices(id)").order("created_at",{ascending:false}).limit(500)]);if(a.error)setError(a.error.message);else setRows(a.data??[]);if(b.error)setError(b.error.message);else setTx((b.data??[]).filter((x:any)=>!x.sales_invoices?.length));setLoading(false);}
+
+export default function SalesInvoices(){
+ const db=useMemo(()=>createClient(),[]);
+ const [rows,setRows]=useState<any[]>([]);
+ const [transactions,setTransactions]=useState<any[]>([]);
+ const [selected,setSelected]=useState("");
+ const [error,setError]=useState("");
+ const [success,setSuccess]=useState("");
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+
+ async function load(){
+  setLoading(true);setError("");
+  const [a,b]=await Promise.all([
+   db.from("sales_invoices").select("id,invoice_number,transaction_id,created_at,sales_transactions(transaction_number,customer_name,total_amount)").order("created_at",{ascending:false}),
+   db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,sales_invoices(id)").order("created_at",{ascending:false}).limit(500)
+  ]);
+  if(a.error)setError(a.error.message);else setRows(a.data??[]);
+  if(b.error)setError(b.error.message);else setTransactions((b.data??[]).filter((x:any)=>!x.sales_invoices?.length));
+  setLoading(false);
+ }
  useEffect(()=>{void load();},[]);
- async function create(){setSaving(true);setError("");const {data,error}=await db.rpc("create_sales_invoice",{p_transaction_id:selected});if(error)setError(error.message);else{setSuccess("Invoice "+(data as any).invoice_number+" berhasil dibuat.");setSelected("");await load();}setSaving(false);}
- return <main className="content"><div className="eyebrow">Finance / Sales / Invoice</div><div className="balance-title-row"><div><h1 className="page-title">Invoice Penjualan</h1><p className="page-description">Invoice opsional, hanya dibuat ketika diperlukan.</p></div><Link className="secondary-button" href="/sales">Kembali ke Sales</Link></div><section className="panel"><div className="panel-heading"><div><h2 className="panel-title">Buat invoice</h2><p className="panel-copy">Pilih transaksi tervalidasi yang belum memiliki invoice.</p></div></div><div className="sales-invoice-create"><label className="field">Transaksi<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Pilih transaksi...</option>{tx.map(x=><option key={x.id} value={x.id}>{x.transaction_number} · {x.customer_name||"Umum"} · {money(Number(x.total_amount))}</option>)}</select></label><button className="primary-button" disabled={!selected||saving} onClick={()=>void create()}>{saving?"Membuat...":"Buat Invoice"}</button></div>{error&&<p className="error-message">{error}</p>}{success&&<p className="success-message">{success}</p>}</section><section className="panel"><div className="panel-heading"><h2 className="panel-title">Daftar invoice</h2><span className="balance-result-count">{rows.length} invoice</span></div>{loading?<p className="panel-copy">Memuat invoice...</p>:!rows.length?<p className="panel-copy">Belum ada invoice.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Nomor Invoice</th><th>Transaksi</th><th>Customer</th><th>Total</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{money(Number(x.sales_transactions?.total_amount||0))}</td><td>{new Date(x.created_at).toLocaleString("id-ID")}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka / Cetak</Link></td></tr>)}</tbody></table></div>}</section></main>;
+
+ async function create(){
+  setSaving(true);setError("");setSuccess("");
+  const {data,error}=await db.rpc("create_sales_invoice",{p_transaction_id:selected});
+  if(error)setError(error.message);
+  else{setSuccess("Invoice "+(data as any).invoice_number+" berhasil dibuat.");setSelected("");await load();}
+  setSaving(false);
+ }
+
+ return <main className="content invoice-page">
+  <div className="eyebrow">SALES / DOKUMEN PENJUALAN</div>
+  <div className="balance-title-row"><div><h1 className="page-title">Invoice</h1><p className="page-description">Daftar invoice dari transaksi penjualan.</p></div><Link className="secondary-button" href="/sales">Kembali ke Sales</Link></div>
+  <section className="invoice-create-strip">
+   <div><strong>Buat invoice</strong><span>Pilih transaksi yang belum memiliki invoice.</span></div>
+   <select aria-label="Pilih transaksi" value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Pilih transaksi...</option>{transactions.map(x=><option key={x.id} value={x.id}>{x.transaction_number} · {x.customer_name||"Umum"} · {money(Number(x.total_amount))}</option>)}</select>
+   <button className="primary-button" disabled={!selected||saving} onClick={()=>void create()}>{saving?"Membuat...":"Buat Invoice"}</button>
+  </section>
+  {error&&<p className="error-message">{error}</p>}{success&&<p className="success-message">{success}</p>}
+  <section className="invoice-list-section">
+   <div className="invoice-list-heading"><strong>Daftar invoice</strong><span>{rows.length} dokumen</span></div>
+   {loading?<p className="panel-copy">Memuat invoice...</p>:!rows.length?<p className="panel-copy">Belum ada invoice.</p>:
+    <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
+  </section>
+ </main>;
 }
