@@ -10,7 +10,7 @@ type Variant = { id: string; product_id: string; sku: string; network: string | 
 type UnitRow = { identifier: string; identifier_type: "IMEI" | "SN"; unit_cost: string };
 type ReceiptItem = {
   key: string; product_id: string; create_product: boolean; product_name: string; brand: string;
-  category: string; condition: "NEW" | "SECOND"; variant_id: string; create_variant: boolean;
+  category: string; condition: "NEW" | "SECOND"; variant_id: string; create_variant: boolean; master_only: boolean;
   network: string; ram: string; rom: string; color: string; warranty: string; units: UnitRow[];
 };
 
@@ -20,7 +20,7 @@ const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4T
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
 const blankItem = (): ReceiptItem => ({
   key: crypto.randomUUID(), product_id: "", create_product: false, product_name: "", brand: "",
-  category: "Smartphone", condition: "NEW", variant_id: "", create_variant: false,
+  category: "Smartphone", condition: "NEW", variant_id: "", create_variant: false, master_only: false,
   network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()]
 });
 
@@ -125,17 +125,17 @@ export default function StockInputPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
-      if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi.");
+      const hasPhysicalUnits = items.some(item => !item.master_only && item.units.length > 0);\n      if (hasPhysicalUnits && !sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
-      if (items.some(item => !item.units.length || item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0))) {
+      if (items.some(item => !item.master_only && (!item.units.length || item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0)))) {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
       if (new Set(allIdentifiers).size !== allIdentifiers.length) throw new Error("Ada IMEI/SN duplikat pada input ini.");
       if (items.some(item => item.create_product ? (!item.product_name.trim() || !item.brand.trim()) : !item.product_id)) {
         throw new Error("Setiap item harus memiliki Product terdaftar atau identitas Product baru yang lengkap.");
       }
-      if (items.some(item => !item.create_product && !item.create_variant && !item.variant_id)) {
+      if (items.some(item => item.master_only && !item.create_product && !item.create_variant)) throw new Error("Pendaftaran tanpa stok harus membuat Product atau SKU baru.");\n      if (items.some(item => !item.create_product && !item.create_variant && !item.variant_id)) {
         throw new Error("Pilih SKU terdaftar atau buat Variant baru.");
       }
       if (items.some(item => (item.create_product || item.create_variant) && !item.ram.trim() && !item.rom.trim() && !item.color.trim())) {
@@ -145,7 +145,7 @@ export default function StockInputPage() {
       const payload = {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
-        source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
+        source_name: sourceName.trim() ? sourceName.trim().toLocaleUpperCase("id-ID") : "MASTER PRODUCT/SKU",
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
           product_id: item.create_product ? null : item.product_id,
@@ -165,7 +165,7 @@ export default function StockInputPage() {
             color: item.color.trim().toLocaleUpperCase("id-ID") || null,
             warranty_type: item.warranty || null
           } : null,
-          units: item.units.map(unit => ({
+          units: item.master_only ? [] : item.units.map(unit => ({
             identifier_type: unit.identifier_type,
             identifier: unit.identifier.trim().toLocaleUpperCase("id-ID"),
             unit_cost: Number(unit.unit_cost)
