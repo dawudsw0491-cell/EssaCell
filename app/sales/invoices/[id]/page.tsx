@@ -42,7 +42,7 @@ export default function InvoiceDetail(){
  const tx=invoice.sales_transactions;
  const paylaterAmount=payments.filter(p=>p.method==="PAYLATER").reduce((sum,p)=>sum+Number(p.amount??0),0);
  const paidAmount=payments.filter(p=>p.method!=="PAYLATER").reduce((sum,p)=>sum+Number(p.amount??0),0);
- const paymentStatus=paylaterAmount>0?(paidAmount>0?"SEBAGIAN DIBAYAR":"BELUM LUNAS"):"LUNAS";
+ const paymentStatus=payments.length===0?"PEMBAYARAN TIDAK TERVERIFIKASI":paylaterAmount>0?(paidAmount>0?"SEBAGIAN DIBAYAR":"BELUM LUNAS"):"LUNAS";
  return <main className="content invoice-page">
   <div className="balance-title-row invoice-actions">
    <div><div className="eyebrow">SALES / DOKUMEN PENJUALAN</div><h1 className="page-title">Invoice</h1><p className="page-description">Dokumen transaksi penjualan ESA CELL.</p></div>
