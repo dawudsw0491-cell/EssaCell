@@ -5,10 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 const navGroups = [
  {label:"Workspace",items:[{label:"Dashboard",href:"/"}]},
- {label:"Inventory",items:[{label:"Stock Input",href:"/stock-input"},{label:"Stock Balance",href:"/stock-balance"},{label:"Purchasing",href:"/purchasing"},{label:"Retur",href:"/returns",disabled:true},{label:"Stock Opname",href:"/stock-opname",disabled:true}]},
+ {label:"Inventory",items:[{label:"Stock Input",href:"/stock-input"},{label:"Stock Balance",href:"/stock-balance"},{label:"Retur",href:"/returns",disabled:true},{label:"Stock Opname",href:"/stock-opname",disabled:true}]},
  {label:"Finance",items:[{label:"Sales",href:"/sales",disabled:true},{label:"Accounting",href:"/accounting",disabled:true}]}
 ];
-function pageTitle(path:string){if(path==="/")return"Dashboard";if(path.startsWith("/stock-input"))return"Stock Input";if(path.startsWith("/stock-balance"))return"Stock Balance";if(path.startsWith("/purchasing"))return"Purchasing";if(path.startsWith("/returns"))return"Retur";if(path.startsWith("/stock-opname"))return"Stock Opname";if(path.startsWith("/sales"))return"Sales";if(path.startsWith("/accounting"))return"Accounting";return"Workspace";}
+function pageTitle(path:string){if(path==="/")return"Dashboard";if(path.startsWith("/stock-input"))return"Stock Input";if(path.startsWith("/stock-balance"))return"Stock Balance";if(path.startsWith("/returns"))return"Retur";if(path.startsWith("/stock-opname"))return"Stock Opname";if(path.startsWith("/sales"))return"Sales";if(path.startsWith("/accounting"))return"Accounting";return"Workspace";}
 export default function AppFrame({children}:{children:ReactNode}){
  const pathname=usePathname();const router=useRouter();const supabase=useMemo(()=>createClient(),[]);
  const [authChecked,setAuthChecked]=useState(false);const [signedIn,setSignedIn]=useState(false);const [identity,setIdentity]=useState("Pengguna");const [signingOut,setSigningOut]=useState(false);
