@@ -1,4 +1,4 @@
-# EssaCell ERP
+# ESA CELL ERP
 
 Integrated ERP for electronics retail operations.
 
