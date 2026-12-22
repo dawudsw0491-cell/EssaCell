@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
+import { BarcodeFormat, DecodeHintType } from "@zxing/library";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
@@ -37,6 +38,7 @@ export default function StockInputPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [scannerTarget, setScannerTarget] = useState<{ itemKey: string; unitIndex: number; identifierType: "IMEI" | "SN" } | null>(null);
+  const [scannerStatus, setScannerStatus] = useState("Menyiapkan kamera...");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
 
@@ -66,14 +68,40 @@ export default function StockInputPage() {
     const target = scannerTarget;
     let stopped = false;
     let stream: MediaStream | null = null;
-    let scanTimer: ReturnType<typeof setTimeout> | null = null;
-    const video = videoRef.current;
-    const reader = new BrowserMultiFormatReader();
+    let scanFrameId = 0;
+    let frameCounter = 0;
+    let lastStatusAt = 0;
+    const video = videoRef.current!;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });
+    const hints = new Map<DecodeHintType, unknown>([
+      [DecodeHintType.POSSIBLE_FORMATS, [
+        BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.ITF,
+        BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A,
+        BarcodeFormat.UPC_E, BarcodeFormat.CODABAR
+      ]],
+      [DecodeHintType.TRY_HARDER, true]
+    ]);
+    const zxing = new BrowserMultiFormatReader(hints);
+    let nativeDetector: { detect: (source: CanvasImageSource) => Promise<Array<{ rawValue: string; boundingBox?: DOMRectReadOnly }>> } | null = null;
 
     setError("");
-    setMessage("Mengaktifkan kamera. Arahkan hanya satu barcode ke garis bidik.");
+    setScannerStatus("Meminta izin kamera...");
+    setMessage("");
+
+    const isValid = (raw: string) => {
+      const value = raw.trim().toLocaleUpperCase("id-ID");
+      return target.identifierType === "IMEI" ? /^\\d{15}$/.test(value) : value.length >= 4 && value.length <= 64;
+    };
+    const accept = (raw: string) => {
+      const value = raw.trim().toLocaleUpperCase("id-ID");
+      if (!isValid(value) || stopped) return false;
+      updateUnit(target.itemKey, target.unitIndex, "identifier", value);
+      setScannerStatus("Berhasil dibaca: " + value);
+      setMessage("Barcode berhasil dibaca. Periksa kembali sebelum menyimpan.");
+      setScannerTarget(null);
+      return true;
+    };
 
     async function startScanner() {
       if (!context) throw new Error("Browser tidak dapat membuat area pemindaian.");
@@ -92,54 +120,83 @@ export default function StockInputPage() {
       }
       video.srcObject = stream;
       await video.play();
-
       const track = stream.getVideoTracks()[0];
       if (track) {
-        const capabilities = track.getCapabilities() as MediaTrackCapabilities & { focusMode?: string[] };
+        const capabilities = track.getCapabilities() as MediaTrackCapabilities & { focusMode?: string[]; zoom?: { min: number; max: number; step?: number } };
         if (capabilities.focusMode?.includes("continuous")) {
           void track.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
         }
       }
 
-      setMessage(target.identifierType === "IMEI"
-        ? "Bidik satu barcode IMEI. Scanner hanya menerima angka 15 digit dari area garis bidik."
-        : "Bidik satu barcode Serial Number tepat pada area garis bidik.");
-
-      const scanFrame = () => {
-        if (stopped || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) {
-          if (!stopped) scanTimer = setTimeout(scanFrame, 160);
-          return;
-        }
-
-        const cropWidth = Math.round(video.videoWidth * 0.90);
-        const cropHeight = Math.max(48, Math.round(video.videoHeight * 0.055));
-        const cropX = Math.round((video.videoWidth - cropWidth) / 2);
-        const cropY = Math.round((video.videoHeight - cropHeight) / 2);
-        canvas.width = cropWidth;
-        canvas.height = cropHeight;
-        context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
-
+      const Detector = (window as Window & { BarcodeDetector?: new (options?: { formats?: string[] }) => typeof nativeDetector extends infer T ? NonNullable<T> : never }).BarcodeDetector;
+      if (Detector) {
         try {
-          const result = reader.decodeFromCanvas(canvas);
-          const value = result.getText().trim().toLocaleUpperCase("id-ID");
-          const validIdentifier = target.identifierType === "IMEI"
-            ? /^\d{15}$/.test(value)
-            : value.length >= 4 && value.length <= 64;
-
-          if (validIdentifier && !stopped) {
-            updateUnit(target.itemKey, target.unitIndex, "identifier", value);
-            setMessage("Barcode sesuai jenis identitas berhasil dibaca. Periksa kembali sebelum menyimpan.");
-            setScannerTarget(null);
-            return;
-          }
-          if (!stopped) setMessage("Barcode terdeteksi, tetapi bukan format " + target.identifierType + " yang dipilih. Arahkan ulang ke barcode yang benar.");
+          const supported = await (Detector as unknown as { getSupportedFormats?: () => Promise<string[]> }).getSupportedFormats?.() ?? [];
+          const wanted = ["code_128", "code_39", "itf", "ean_13", "ean_8", "upc_a", "upc_e", "codabar"];
+          const formats = wanted.filter(format => supported.includes(format));
+          if (formats.length) nativeDetector = new (Detector as unknown as new (options: { formats: string[] }) => NonNullable<typeof nativeDetector>)({ formats });
         } catch {
-          // Tidak ada barcode pada potongan frame ini; lanjutkan pemindaian.
+          nativeDetector = null;
         }
-        if (!stopped) scanTimer = setTimeout(scanFrame, 180);
-      };
+      }
 
-      scanFrame();
+      setScannerStatus(nativeDetector
+        ? "Scanner cepat aktif. Pusatkan SATU barcode pada kotak hijau."
+        : "Scanner aktif. Pusatkan SATU barcode pada kotak hijau.");
+
+      const scan = async () => {
+        if (stopped) return;
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth && video.videoHeight) {
+          frameCounter += 1;
+          const cropWidth = Math.round(video.videoWidth * 0.94);
+          const cropHeight = Math.round(video.videoHeight * 0.16);
+          const cropX = Math.round((video.videoWidth - cropWidth) / 2);
+          const cropY = Math.round((video.videoHeight - cropHeight) / 2);
+          canvas.width = cropWidth * 2;
+          canvas.height = cropHeight * 2;
+          context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+
+          try {
+            if (nativeDetector) {
+              const detected = await nativeDetector.detect(canvas);
+              for (const code of detected) {
+                if (accept(code.rawValue)) return;
+              }
+              if (detected.length) {
+                setScannerStatus("Barcode terlihat, tetapi bukan format " + target.identifierType + ". Pastikan memilih barcode IMEI.");
+              }
+            } else {
+              const result = zxing.decodeFromCanvas(canvas);
+              if (accept(result.getText())) return;
+              setScannerStatus("Barcode terbaca, tetapi formatnya bukan " + target.identifierType + ".");
+            }
+          } catch {
+            // Coba beberapa tinggi area bidik agar barcode tidak terpotong saat posisi sedikit bergeser.
+            if (frameCounter % 3 === 0) {
+              for (const heightRatio of [0.22, 0.30]) {
+                const h = Math.round(video.videoHeight * heightRatio);
+                const y = Math.max(0, Math.min(video.videoHeight - h, Math.round((video.videoHeight - h) / 2)));
+                canvas.width = Math.round(video.videoWidth * 0.94) * 2;
+                canvas.height = h * 2;
+                context.drawImage(video, cropX, y, Math.round(video.videoWidth * 0.94), h, 0, 0, canvas.width, canvas.height);
+                try {
+                  const result = zxing.decodeFromCanvas(canvas);
+                  if (accept(result.getText())) return;
+                } catch {
+                  // No barcode in this alternate crop.
+                }
+              }
+            }
+          }
+          const now = Date.now();
+          if (now - lastStatusAt > 1800 && !stopped) {
+            setScannerStatus("Belum terbaca. Geser barcode ke tengah kotak, dekatkan perlahan, lalu tahan stabil.");
+            lastStatusAt = now;
+          }
+        }
+        if (!stopped) scanFrameId = window.requestAnimationFrame(() => { void scan(); });
+      };
+      void scan();
     }
 
     void startScanner().catch(e => {
@@ -152,7 +209,7 @@ export default function StockInputPage() {
     scannerControlsRef.current = {
       stop: () => {
         stopped = true;
-        if (scanTimer) clearTimeout(scanTimer);
+        window.cancelAnimationFrame(scanFrameId);
         stream?.getTracks().forEach(track => track.stop());
         video.pause();
         video.srcObject = null;
@@ -161,7 +218,7 @@ export default function StockInputPage() {
 
     return () => {
       stopped = true;
-      if (scanTimer) clearTimeout(scanTimer);
+      window.cancelAnimationFrame(scanFrameId);
       stream?.getTracks().forEach(track => track.stop());
       video.pause();
       video.srcObject = null;
@@ -387,8 +444,9 @@ export default function StockInputPage() {
         {scannerTarget && (
           <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label="Pemindai barcode">
             <div className="scanner-dialog">
-              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Pembacaan dibatasi ke pita sempit di tengah gambar. Untuk IMEI, hanya angka 15 digit yang diterima; barcode lain di luar pita diabaikan.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
+              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Pusatkan satu barcode di kotak bidik. Area pembacaan lebih lebar agar barcode tidak terpotong; IMEI hanya diterima jika tepat 15 digit.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
               <div className="scanner-viewfinder"><video ref={videoRef} className="scanner-video" autoPlay muted playsInline /><div className="scanner-target-frame" aria-hidden="true"><span /></div></div>
+              <div className="scanner-live-status" role="status">{scannerStatus}</div>
               <p className="panel-copy">Pastikan browser mendapat izin kamera dan halaman dibuka melalui HTTPS.</p>
             </div>
           </div>
