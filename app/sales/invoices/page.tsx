@@ -26,15 +26,20 @@ export default function SalesInvoices(){
    const transactionIds=invoiceRows.map((x:any)=>x.transaction_id);
    if(transactionIds.length){
     const {data:paymentRows,error:paymentError}=await db.from("sales_payment_lines").select("transaction_id,method,amount").in("transaction_id",transactionIds);
-    if(paymentError)setError(paymentError.message);
-    const paymentByTransaction=new Map<string,{paid:number;paylater:number}>();
-    for(const payment of paymentRows??[]){
-     const current=paymentByTransaction.get(payment.transaction_id)??{paid:0,paylater:0};
-     const amount=Number(payment.amount??0);
-     if(payment.method==="PAYLATER")current.paylater+=amount;else current.paid+=amount;
-     paymentByTransaction.set(payment.transaction_id,current);
+    if(paymentError){setError(paymentError.message);setRows([]);}
+    else{
+     const paymentByTransaction=new Map<string,{paid:number;paylater:number}>();
+     for(const payment of paymentRows??[]){
+      const current=paymentByTransaction.get(payment.transaction_id)??{paid:0,paylater:0};
+      const amount=Number(payment.amount??0);
+      if(payment.method==="PAYLATER")current.paylater+=amount;else current.paid+=amount;
+      paymentByTransaction.set(payment.transaction_id,current);
+     }
+     setRows(invoiceRows.map((row:any)=>{
+      const payment=paymentByTransaction.get(row.transaction_id);
+      return {...row,...(payment??{paid:0,paylater:0}),hasPayment:Boolean(payment)};
+     }));
     }
-    setRows(invoiceRows.map((row:any)=>({...row,...(paymentByTransaction.get(row.transaction_id)??{paid:0,paylater:0})})));
    }else setRows([]);
   }
   if(b.error)setError(b.error.message);else setTransactions((b.data??[]).filter((x:any)=>!x.sales_invoices?.length));
@@ -62,7 +67,7 @@ export default function SalesInvoices(){
   <section className="invoice-list-section">
    <div className="invoice-list-heading"><strong>Daftar invoice</strong><span>{rows.length} dokumen</span></div>
    {loading?<p className="panel-copy">Memuat invoice...</p>:!rows.length?<p className="panel-copy">Belum ada invoice.</p>:
-    <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th>STATUS</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td>{Number(x.paylater)>0?<span className="sales-mismatch">{Number(x.paid)>0?"SEBAGIAN DIBAYAR":"BELUM LUNAS"} · {money(Number(x.paylater))}</span>:<span className="sales-available">LUNAS</span>}</td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
+    <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th>STATUS</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td>{!x.hasPayment?<span className="sales-mismatch">PEMBAYARAN TIDAK TERBACA</span>:Number(x.paylater)>0?<span className="sales-mismatch">{Number(x.paid)>0?"SEBAGIAN DIBAYAR":"BELUM LUNAS"} · {money(Number(x.paylater))}</span>:<span className="sales-available">LUNAS</span>}</td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
   </section>
  </main>;
 }
