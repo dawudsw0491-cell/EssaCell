@@ -3,7 +3,10 @@ import { ReactNode, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-const navGroups = [
+type NavItem = { label: string; href: string; disabled?: boolean };
+type NavGroup = { label: string; items: NavItem[] };
+
+const navGroups: NavGroup[] = [
  {label:"Workspace",items:[{label:"Dashboard",href:"/"}]},
  {label:"Inventory",items:[{label:"Stock Input",href:"/stock-input"},{label:"Stock Balance",href:"/stock-balance"},{label:"Stock Opname",href:"/stock-opname"}]},
  {label:"Finance",items:[{label:"Sales",href:"/sales"},{label:"Accounting",href:"/accounting"}]}
