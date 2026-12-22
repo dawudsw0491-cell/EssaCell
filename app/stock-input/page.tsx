@@ -78,11 +78,11 @@ export default function StockInputPage() {
       [DecodeHintType.POSSIBLE_FORMATS, [
         BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.ITF,
         BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A,
-        BarcodeFormat.UPC_E, BarcodeFormat.CODABAR
+        BarcodeFormat.CODABAR
       ]]
     ]);
     const zxing = new BrowserMultiFormatReader(hints);
-    type DetectorResult = { rawValue: string };
+    type DetectorResult = { rawValue: string; boundingBox?: { x: number; y: number; width: number; height: number } };
     type NativeDetector = { detect: (source: CanvasImageSource) => Promise<DetectorResult[]> };
     let nativeDetector: NativeDetector | null = null;
 
@@ -90,15 +90,17 @@ export default function StockInputPage() {
     setScannerStatus("Meminta izin kamera...");
     setMessage("");
 
-    const isValid = (raw: string) => {
+    const normalize = (raw: string) => {
       const value = raw.trim().toLocaleUpperCase("id-ID");
-      return target.identifierType === "IMEI"
-        ? /^\\d{15}$/.test(value)
-        : value.length >= 4 && value.length <= 64;
+      if (target.identifierType === "IMEI") {
+        const digits = value.replace(/\\D/g, "");
+        return /^\\d{15}$/.test(digits) ? digits : "";
+      }
+      return value.length >= 4 && value.length <= 64 ? value : "";
     };
     const accept = (raw: string) => {
-      const value = raw.trim().toLocaleUpperCase("id-ID");
-      if (!isValid(value) || stopped) return false;
+      const value = normalize(raw);
+      if (!value || stopped) return false;
       updateUnit(target.itemKey, target.unitIndex, "identifier", value);
       setScannerStatus("Berhasil dibaca: " + value);
       setMessage("Barcode berhasil dibaca. Periksa kembali sebelum menyimpan.");
@@ -136,14 +138,13 @@ export default function StockInputPage() {
       const Detector = (window as Window & {
         BarcodeDetector?: new (options?: { formats?: string[] }) => NativeDetector;
       }).BarcodeDetector;
-
       if (Detector) {
         try {
           const detectorWithFormats = Detector as unknown as {
             getSupportedFormats?: () => Promise<string[]>;
           } & (new (options?: { formats?: string[] }) => NativeDetector);
           const supported = await detectorWithFormats.getSupportedFormats?.() ?? [];
-          const wanted = ["code_128", "code_39", "itf", "ean_13", "ean_8", "upc_a", "upc_e", "codabar"];
+          const wanted = ["code_128", "code_39", "itf", "ean_13", "ean_8", "upc_a", "codabar"];
           const formats = wanted.filter(format => supported.includes(format));
           if (formats.length) nativeDetector = new detectorWithFormats({ formats });
         } catch {
@@ -152,42 +153,56 @@ export default function StockInputPage() {
       }
 
       setScannerStatus(nativeDetector
-        ? "Scanner native aktif. Pusatkan satu barcode di dalam kotak."
-        : "Mode kompatibilitas aktif. Pusatkan satu barcode dan tahan stabil.");
+        ? "Scanner aktif. Hanya barcode di pusat kotak yang dipilih."
+        : "Mode kompatibilitas aktif. Arahkan satu barcode tepat ke pusat kotak.");
 
       const scan = async () => {
         if (stopped || scanning) return;
         scanning = true;
         try {
           if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth && video.videoHeight) {
-            // Satu crop lebar di tengah: toleran terhadap posisi barcode tanpa membaca seluruh frame.
-            const cropWidth = Math.round(video.videoWidth * 0.92);
-            const cropHeight = Math.round(video.videoHeight * 0.26);
+            // Area vertikal dipersempit agar barcode IMEI di atas/bawahnya tidak ikut terbaca.
+            const cropWidth = Math.round(video.videoWidth * 0.96);
+            const cropHeight = Math.round(video.videoHeight * 0.18);
             const cropX = Math.round((video.videoWidth - cropWidth) / 2);
             const cropY = Math.round((video.videoHeight - cropHeight) / 2);
-            const scale = 1.5;
+            const scale = 2;
             canvas.width = Math.round(cropWidth * scale);
             canvas.height = Math.round(cropHeight * scale);
             context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
 
             if (nativeDetector) {
               const detected = await nativeDetector.detect(canvas);
-              for (const code of detected) {
-                if (accept(code.rawValue)) return;
+              const centered = detected
+                .map(code => ({
+                  code,
+                  distance: code.boundingBox
+                    ? Math.hypot(
+                        (code.boundingBox.x + code.boundingBox.width / 2) / canvas.width - 0.5,
+                        (code.boundingBox.y + code.boundingBox.height / 2) / canvas.height - 0.5
+                      )
+                    : Number.POSITIVE_INFINITY
+                }))
+                .filter(item => item.distance <= 0.28)
+                .sort((left, right) => left.distance - right.distance);
+              for (const item of centered) {
+                if (accept(item.code.rawValue)) return;
               }
-              if (detected.length) {
-                setScannerStatus("Barcode terdeteksi, tetapi bukan format " + target.identifierType + ". Arahkan ke label yang benar.");
+              if (detected.length && !centered.length) {
+                setScannerStatus("Barcode terdeteksi di luar titik bidik. Geser garis bidik tepat ke tengah barcode IMEI/SN.");
+              } else if (centered.length) {
+                setScannerStatus("Barcode di pusat terdeteksi, tetapi isinya bukan format " + target.identifierType + ".");
               }
             } else {
-              // Fallback tunggal untuk browser tanpa BarcodeDetector; tidak dijalankan bersamaan dengan decoder native.
+              // Fallback tunggal: decoder hanya menerima crop pusat, bukan seluruh label.
               try {
                 const result = zxing.decodeFromCanvas(canvas);
                 if (accept(result.getText())) return;
-                setScannerStatus("Kode terbaca, tetapi format " + target.identifierType + " tidak sesuai.");
+                setScannerStatus("Kode terbaca, tetapi bukan format " + target.identifierType + ".");
               } catch {
                 const now = Date.now();
                 if (now - lastStatusAt > 1400) {
-                  setScannerStatus("Belum terbaca. Sejajarkan satu barcode di kotak, dekatkan sedikit, lalu tahan stabil.");
+                  setScannerStatus("Belum terbaca. Pusatkan satu garis barcode di kotak dan tahan stabil.");
                   lastStatusAt = now;
                 }
               }
@@ -196,12 +211,12 @@ export default function StockInputPage() {
         } catch {
           const now = Date.now();
           if (now - lastStatusAt > 1400 && !stopped) {
-            setScannerStatus("Pemindaian belum berhasil. Atur fokus dan posisi barcode di tengah kotak.");
+            setScannerStatus("Pemindaian belum berhasil. Periksa fokus dan posisi barcode.");
             lastStatusAt = now;
           }
         } finally {
           scanning = false;
-          if (!stopped) scanTimer = setTimeout(() => { void scan(); }, 240);
+          if (!stopped) scanTimer = setTimeout(() => { void scan(); }, 220);
         }
       };
       void scan();
