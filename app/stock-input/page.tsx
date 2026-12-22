@@ -176,7 +176,10 @@ export default function StockInputPage() {
       const { data, error: saveError } = await supabase.rpc("save_stock_input", { p_payload: payload });
       if (saveError) throw saveError;
       const savedUnits = Number(data?.units_saved ?? totalUnits);
-      setMessage("Data berhasil disimpan. " + savedUnits + " unit langsung tercatat pada Stock Balance.");
+      const savedMasters = Number(data?.master_items_saved ?? 0);
+      setMessage(savedUnits > 0
+        ? "Data berhasil disimpan. " + savedUnits + " unit langsung tercatat pada Stock Balance."
+        : savedMasters + " Product/SKU berhasil didaftarkan. Stok tetap 0 sampai unit fisik dimasukkan.");
       setItems([blankItem()]);
       try {
         await refreshCatalog();
@@ -217,7 +220,7 @@ export default function StockInputPage() {
               </select>
             </label>
             <label className="field">Nama sumber / supplier
-              <input required value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
+              <input required={items.some(item => !item.master_only)} value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
             </label>
             <label className="field">Tanggal penerimaan
               <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
@@ -233,6 +236,11 @@ export default function StockInputPage() {
                 <h2 className="panel-title">{itemIndex + 2}. Item produk</h2>
                 <button className="remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
               </div>
+              <label className="field-label">
+                <input type="checkbox" checked={item.master_only} disabled={!item.create_product && !item.create_variant}
+                  onChange={e => updateItem(item.key, { master_only: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
+                Daftarkan Product & SKU saja (stok tetap 0)
+              </label>
               <label className="field-label">
                 <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked })} />
                 Buat produk baru
@@ -277,6 +285,7 @@ export default function StockInputPage() {
                 </label>
               )}
 
+              {!item.master_only && <>
               <div className="panel-heading" style={{ marginTop: 22 }}>
                 <h3 className="panel-title">Identitas unit dan harga modal</h3>
                 <button className="secondary-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
@@ -295,6 +304,8 @@ export default function StockInputPage() {
                 ))}
               </div>
               <p className="panel-copy">{item.units.length} unit · Nilai item Rp {item.units.reduce((sum, unit) => sum + (Number(unit.unit_cost) || 0), 0).toLocaleString("id-ID")}</p>
+              </>}
+              {item.master_only && <p className="panel-copy">Product dan SKU akan tersimpan sebagai master. Belum ada unit fisik, sehingga Stock Balance tetap 0.</p>}
             </section>
           );
         })}
