@@ -47,7 +47,7 @@ export default function InvoiceDetail(){
   </div>
   <article className="invoice-sheet">
    <header className="invoice-sheet-header">
-    <div><strong className="invoice-company">ESSACELL</strong><span className="invoice-company-caption">SALES DOCUMENT</span></div>
+    <div><strong className="invoice-company">ESA CELL</strong><span className="invoice-company-caption">SALES DOCUMENT</span></div>
     <div className="invoice-heading"><span>INVOICE</span><strong>{invoice.invoice_number}</strong></div>
    </header>
    <section className="invoice-information">
@@ -66,7 +66,7 @@ export default function InvoiceDetail(){
     <div className="invoice-grand-total"><span>TOTAL TAGIHAN</span><strong>{money(Number(tx.total_amount))}</strong></div>
    </section>
    {tx.note&&<div className="invoice-note"><span>CATATAN</span><p>{tx.note}</p></div>}
-   <footer className="invoice-sheet-footer"><span>ESSACELL</span><span>Dokumen dibuat dari transaksi penjualan yang tervalidasi.</span></footer>
+   <footer className="invoice-sheet-footer"><span>ESA CELL</span><span>Dokumen dibuat dari transaksi penjualan yang tervalidasi.</span></footer>
   </article>
  </main>;
 }
