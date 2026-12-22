@@ -68,11 +68,10 @@ export default function StockInputPage() {
     const target = scannerTarget;
     let stopped = false;
     let stream: MediaStream | null = null;
-    let scanFrameId = 0;
-    let frameCounter = 0;
+    let scanTimer: ReturnType<typeof setTimeout> | null = null;
+    let scanning = false;
     let lastStatusAt = 0;
-    let lastScanAt = 0;
-    const video = videoRef.current!;
+    const video = videoRef.current;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });
     const hints = new Map<DecodeHintType, unknown>([
@@ -80,11 +79,12 @@ export default function StockInputPage() {
         BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.ITF,
         BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A,
         BarcodeFormat.UPC_E, BarcodeFormat.CODABAR
-      ]],
-      [DecodeHintType.TRY_HARDER, true]
+      ]]
     ]);
     const zxing = new BrowserMultiFormatReader(hints);
-    let nativeDetector: { detect: (source: CanvasImageSource) => Promise<Array<{ rawValue: string; boundingBox?: DOMRectReadOnly }>> } | null = null;
+    type DetectorResult = { rawValue: string };
+    type NativeDetector = { detect: (source: CanvasImageSource) => Promise<DetectorResult[]> };
+    let nativeDetector: NativeDetector | null = null;
 
     setError("");
     setScannerStatus("Meminta izin kamera...");
@@ -92,7 +92,9 @@ export default function StockInputPage() {
 
     const isValid = (raw: string) => {
       const value = raw.trim().toLocaleUpperCase("id-ID");
-      return target.identifierType === "IMEI" ? /^\\d{15}$/.test(value) : value.length >= 4 && value.length <= 64;
+      return target.identifierType === "IMEI"
+        ? /^\\d{15}$/.test(value)
+        : value.length >= 4 && value.length <= 64;
     };
     const accept = (raw: string) => {
       const value = raw.trim().toLocaleUpperCase("id-ID");
@@ -110,8 +112,9 @@ export default function StockInputPage() {
         audio: false,
         video: {
           facingMode: { ideal: "environment" },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          frameRate: { ideal: 24, max: 30 },
           advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet]
         }
       });
@@ -121,108 +124,85 @@ export default function StockInputPage() {
       }
       video.srcObject = stream;
       await video.play();
+
       const track = stream.getVideoTracks()[0];
       if (track) {
-        const capabilities = track.getCapabilities() as MediaTrackCapabilities & { focusMode?: string[]; zoom?: { min: number; max: number; step?: number } };
+        const capabilities = track.getCapabilities() as MediaTrackCapabilities & { focusMode?: string[] };
         if (capabilities.focusMode?.includes("continuous")) {
           void track.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
         }
       }
 
-      const Detector = (window as Window & { BarcodeDetector?: new (options?: { formats?: string[] }) => typeof nativeDetector extends infer T ? NonNullable<T> : never }).BarcodeDetector;
+      const Detector = (window as Window & {
+        BarcodeDetector?: new (options?: { formats?: string[] }) => NativeDetector;
+      }).BarcodeDetector;
+
       if (Detector) {
         try {
-          const supported = await (Detector as unknown as { getSupportedFormats?: () => Promise<string[]> }).getSupportedFormats?.() ?? [];
+          const detectorWithFormats = Detector as unknown as {
+            getSupportedFormats?: () => Promise<string[]>;
+          } & (new (options?: { formats?: string[] }) => NativeDetector);
+          const supported = await detectorWithFormats.getSupportedFormats?.() ?? [];
           const wanted = ["code_128", "code_39", "itf", "ean_13", "ean_8", "upc_a", "upc_e", "codabar"];
           const formats = wanted.filter(format => supported.includes(format));
-          if (formats.length) nativeDetector = new (Detector as unknown as new (options: { formats: string[] }) => NonNullable<typeof nativeDetector>)({ formats });
+          if (formats.length) nativeDetector = new detectorWithFormats({ formats });
         } catch {
           nativeDetector = null;
         }
       }
 
       setScannerStatus(nativeDetector
-        ? "Scanner cepat aktif. Pusatkan SATU barcode pada kotak hijau."
-        : "Scanner aktif. Pusatkan SATU barcode pada kotak hijau.");
+        ? "Scanner native aktif. Pusatkan satu barcode di dalam kotak."
+        : "Mode kompatibilitas aktif. Pusatkan satu barcode dan tahan stabil.");
 
       const scan = async () => {
-        if (stopped) return;
-        const scanNow = performance.now();
-        if (scanNow - lastScanAt < 120) {
-          scanFrameId = window.requestAnimationFrame(() => { void scan(); });
-          return;
-        }
-        lastScanAt = scanNow;
-        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth && video.videoHeight) {
-          frameCounter += 1;
-          const cropWidth = Math.round(video.videoWidth * 0.94);
-          const cropHeight = Math.round(video.videoHeight * 0.16);
-          const cropX = Math.round((video.videoWidth - cropWidth) / 2);
-          const cropY = Math.round((video.videoHeight - cropHeight) / 2);
-          canvas.width = cropWidth * 2;
-          canvas.height = cropHeight * 2;
-          context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+        if (stopped || scanning) return;
+        scanning = true;
+        try {
+          if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth && video.videoHeight) {
+            // Satu crop lebar di tengah: toleran terhadap posisi barcode tanpa membaca seluruh frame.
+            const cropWidth = Math.round(video.videoWidth * 0.92);
+            const cropHeight = Math.round(video.videoHeight * 0.26);
+            const cropX = Math.round((video.videoWidth - cropWidth) / 2);
+            const cropY = Math.round((video.videoHeight - cropHeight) / 2);
+            const scale = 1.5;
+            canvas.width = Math.round(cropWidth * scale);
+            canvas.height = Math.round(cropHeight * scale);
+            context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
 
-          try {
             if (nativeDetector) {
               const detected = await nativeDetector.detect(canvas);
               for (const code of detected) {
                 if (accept(code.rawValue)) return;
               }
               if (detected.length) {
-                setScannerStatus("Barcode terlihat, tetapi bukan format " + target.identifierType + ". Pastikan memilih barcode IMEI.");
-              }
-              // Native detector is fast, but use ZXing as a fallback on the same crop.
-              try {
-                const fallbackResult = zxing.decodeFromCanvas(canvas);
-                if (accept(fallbackResult.getText())) return;
-              } catch {
-                if (frameCounter % 3 === 0) {
-                  for (const heightRatio of [0.22, 0.30]) {
-                    const h = Math.round(video.videoHeight * heightRatio);
-                    const y = Math.max(0, Math.min(video.videoHeight - h, Math.round((video.videoHeight - h) / 2)));
-                    canvas.width = cropWidth * 2;
-                    canvas.height = h * 2;
-                    context.drawImage(video, cropX, y, cropWidth, h, 0, 0, canvas.width, canvas.height);
-                    try {
-                      const fallbackWide = zxing.decodeFromCanvas(canvas);
-                      if (accept(fallbackWide.getText())) return;
-                    } catch {
-                      // Wider crop also had no barcode; continue the live scan.
-                    }
-                  }
-                }
+                setScannerStatus("Barcode terdeteksi, tetapi bukan format " + target.identifierType + ". Arahkan ke label yang benar.");
               }
             } else {
-              const result = zxing.decodeFromCanvas(canvas);
-              if (accept(result.getText())) return;
-              setScannerStatus("Barcode terbaca, tetapi formatnya bukan " + target.identifierType + ".");
-            }
-          } catch {
-            // Coba beberapa tinggi area bidik agar barcode tidak terpotong saat posisi sedikit bergeser.
-            if (frameCounter % 3 === 0) {
-              for (const heightRatio of [0.22, 0.30]) {
-                const h = Math.round(video.videoHeight * heightRatio);
-                const y = Math.max(0, Math.min(video.videoHeight - h, Math.round((video.videoHeight - h) / 2)));
-                canvas.width = Math.round(video.videoWidth * 0.94) * 2;
-                canvas.height = h * 2;
-                context.drawImage(video, cropX, y, Math.round(video.videoWidth * 0.94), h, 0, 0, canvas.width, canvas.height);
-                try {
-                  const result = zxing.decodeFromCanvas(canvas);
-                  if (accept(result.getText())) return;
-                } catch {
-                  // No barcode in this alternate crop.
+              // Fallback tunggal untuk browser tanpa BarcodeDetector; tidak dijalankan bersamaan dengan decoder native.
+              try {
+                const result = zxing.decodeFromCanvas(canvas);
+                if (accept(result.getText())) return;
+                setScannerStatus("Kode terbaca, tetapi format " + target.identifierType + " tidak sesuai.");
+              } catch {
+                const now = Date.now();
+                if (now - lastStatusAt > 1400) {
+                  setScannerStatus("Belum terbaca. Sejajarkan satu barcode di kotak, dekatkan sedikit, lalu tahan stabil.");
+                  lastStatusAt = now;
                 }
               }
             }
           }
+        } catch {
           const now = Date.now();
-          if (now - lastStatusAt > 1800 && !stopped) {
-            setScannerStatus("Belum terbaca. Geser barcode ke tengah kotak, dekatkan perlahan, lalu tahan stabil.");
+          if (now - lastStatusAt > 1400 && !stopped) {
+            setScannerStatus("Pemindaian belum berhasil. Atur fokus dan posisi barcode di tengah kotak.");
             lastStatusAt = now;
           }
+        } finally {
+          scanning = false;
+          if (!stopped) scanTimer = setTimeout(() => { void scan(); }, 240);
         }
-        if (!stopped) scanFrameId = window.requestAnimationFrame(() => { void scan(); });
       };
       void scan();
     }
@@ -237,7 +217,7 @@ export default function StockInputPage() {
     scannerControlsRef.current = {
       stop: () => {
         stopped = true;
-        window.cancelAnimationFrame(scanFrameId);
+        if (scanTimer) clearTimeout(scanTimer);
         stream?.getTracks().forEach(track => track.stop());
         video.pause();
         video.srcObject = null;
@@ -246,7 +226,7 @@ export default function StockInputPage() {
 
     return () => {
       stopped = true;
-      window.cancelAnimationFrame(scanFrameId);
+      if (scanTimer) clearTimeout(scanTimer);
       stream?.getTracks().forEach(track => track.stop());
       video.pause();
       video.srcObject = null;
