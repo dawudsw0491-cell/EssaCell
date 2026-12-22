@@ -19,6 +19,7 @@ end; $$;
 create or replace function public.edit_stock_balance_sku(p_variant_id uuid,p_network text,p_ram text,p_rom text,p_color text,p_warranty_type text,p_acquisition_cost numeric,p_reason text)
 returns jsonb language sql security definer set search_path = '' as $ select private.edit_stock_balance_sku(p_variant_id,p_network,p_ram,p_rom,p_color,p_warranty_type,p_acquisition_cost,p_reason); $$;
 revoke all on function private.edit_stock_balance_sku(uuid,text,text,text,text,text,numeric,text) from public,anon,authenticated;
+
 grant execute on function private.edit_stock_balance_sku(uuid,text,text,text,text,text,numeric,text) to authenticated;
 revoke all on function public.edit_stock_balance_sku(uuid,text,text,text,text,text,numeric,text) from public,anon;
 grant execute on function public.edit_stock_balance_sku(uuid,text,text,text,text,text,numeric,text) to authenticated;
