@@ -14,7 +14,7 @@
     "next": "16.5.3",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "@zxing/browser": "^0.1.5"
+    "@undecaf/zbar-wasm": "^0.11.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
