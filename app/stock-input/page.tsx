@@ -165,6 +165,13 @@ export default function StockInputPage() {
               if (detected.length) {
                 setScannerStatus("Barcode terlihat, tetapi bukan format " + target.identifierType + ". Pastikan memilih barcode IMEI.");
               }
+              // Native detector is fast, but use ZXing as a fallback on the same crop.
+              try {
+                const fallbackResult = zxing.decodeFromCanvas(canvas);
+                if (accept(fallbackResult.getText())) return;
+              } catch {
+                // Native and fallback decoders did not find a barcode in this frame.
+              }
             } else {
               const result = zxing.decodeFromCanvas(canvas);
               if (accept(result.getText())) return;
