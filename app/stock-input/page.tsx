@@ -321,11 +321,11 @@ export default function StockInputPage() {
     <main className="content">
       <div className="eyebrow">Inventory / Stock Input</div>
       <h1 className="page-title">Stock Input</h1>
-      <p className="page-description">Satu dokumen penerimaan dapat memuat banyak SKU. Setiap panel item mewakili satu kombinasi RAM, ROM, dan warna; beberapa panel dengan identitas Product yang sama akan menggunakan satu master Product yang sama. Setiap unit tetap memiliki IMEI/SN dan harga modal sendiri.</p>
+      <p className="page-description">Daftarkan satu Product beserta Variant pertamanya, simpan tanpa unit fisik, lalu cari Product yang sama untuk menambahkan Variant lain atau memasukkan unit. Product dan Variant yang sudah terdaftar akan digunakan kembali, bukan dibuat sebagai identitas duplikat.</p>
 
       <form onSubmit={handleSubmit}>
-        <section className="panel">
-          <h2 className="panel-title">1. Informasi penerimaan</h2>
+        {items.some(item => !item.master_only) && <section className="panel">
+          <h2 className="panel-title">1. Informasi unit fisik</h2>
           <div className="form-grid">
             <label className="field">Sumber barang
               <select value={sourceType} onChange={e => setSourceType(e.target.value as typeof sourceType)}>
@@ -339,7 +339,7 @@ export default function StockInputPage() {
               <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
             </label>
           </div>
-        </section>
+        </section>}
 
         <div className="items-toolbar"><span className="items-toolbar-label">2. Item produk</span><button className="secondary-button add-item-button" type="button" onClick={() => setItems(current => [...current, blankItem()])}>+ Tambah item produk</button></div>
         {items.map((item, itemIndex) => {
@@ -353,13 +353,13 @@ export default function StockInputPage() {
               <label className="field-label">
                 <input type="checkbox" checked={item.master_only} disabled={!item.create_product && !item.create_variant}
                   onChange={e => updateItem(item.key, { master_only: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
-                Daftarkan Product & SKU saja (stok tetap 0)
+                Daftarkan Product / Variant saja — tanpa unit fisik (stok tetap 0)
               </label>
               <label className="field-label">
-                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, master_only: e.target.checked ? item.master_only : false })} />
+                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, master_only: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
                 Buat produk baru
               </label>
-              {item.create_product && <p className="panel-copy">Untuk beberapa SKU dari model yang sama dalam satu penerimaan, gunakan nama, Brand, kategori, dan kondisi Product yang sama persis pada setiap panel. Sistem akan menggunakan satu master Product dan membuat SKU berbeda berdasarkan kombinasi spesifikasi.</p>}
+              {item.create_product && <p className="panel-copy">Product dibuat satu kali. Setelah disimpan, pilih Product ini kembali pada Stock Input untuk memakai Variant yang sudah ada atau mendaftarkan Variant lain. Jangan mengulang identitas Product untuk setiap kombinasi RAM, ROM, dan warna.</p>}
               {item.create_product ? (
                 <div className="form-grid">
                   <label className="field">Nama produk<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUK" /></label>
@@ -378,7 +378,7 @@ export default function StockInputPage() {
 
               {!item.create_product && (
                 <label className="field-label">
-                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", master_only: e.target.checked ? item.master_only : false })} />
+                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", master_only: e.target.checked, units: e.target.checked ? [] : [blankUnit()] })} />
                   Buat varian baru untuk produk ini
                 </label>
               )}
@@ -419,7 +419,7 @@ export default function StockInputPage() {
               </div>
               <p className="panel-copy">{item.units.length} unit · Nilai item Rp {item.units.reduce((sum, unit) => sum + (Number(unit.unit_cost) || 0), 0).toLocaleString("id-ID")}</p>
               </>}
-              {item.master_only && <p className="panel-copy">Product dan SKU akan tersimpan sebagai master. Belum ada unit fisik, sehingga Stock Balance tetap 0.</p>}
+              {item.master_only && <p className="panel-copy">Mode pendaftaran master aktif: Product dan Variant disimpan saja. Tidak dibuat penerimaan unit, IMEI/SN, nilai stok, atau penambahan saldo. Stock Balance tetap 0.</p>}
             </section>
           );
         })}
