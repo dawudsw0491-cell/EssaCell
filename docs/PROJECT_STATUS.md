@@ -42,9 +42,11 @@ There are no Purchasing or Returns application routes in the current branch tree
 ## Known reconciliation and logic blockers
 1. Supabase migration history contains 37 versions; the GitHub branch contains 36 migration files. The version lists do not match. Do not replay migrations, reset the migration ledger, or apply further schema changes until the live schema and repository migrations are reconciled.
 2. The live `private.save_stock_input(jsonb)` function still permits zero-unit Product/Variant registration. The Stock Input UI now blocks this, but the database function must be hardened after migration-baseline reconciliation.
-3. The live sales transaction function checks `status = 'AVAILABLE'` but must also require `is_present = true`. A unit marked missing by Stock Opname remains AVAILABLE with `is_present = false`; server-side sale validation must reject it.
+3. The live `private.create_sales_transaction(jsonb)` function checks `status = 'AVAILABLE'` but does not require `is_present = true`. A unit marked missing by Stock Opname remains AVAILABLE with `is_present = false`; server-side sale validation must reject it.
 4. Accounting account `1020` is named `Penerimaan Paylater` although it is an asset used for Paylater allocation. Its accounting label and settlement treatment require review.
-5. Stock Opname approval currently checks for an active profile but does not enforce a specific `access_role`. Confirm the intended approver role before changing authorization.
+5. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`. It must be hardened to require an active profile and move only physically present AVAILABLE units.
+6. Stock Input UI validates IMEI as 15 digits, but the live `private.save_stock_input(jsonb)` only validates identifier length. Database-side IMEI validation is still required.
+7. Stock Opname and Accounting RPCs generally check active profile but do not enforce specific `access_role` values. Confirm whether module-level role restrictions are required before changing authorization.
 
 ## Recent code corrections
 - ESA CELL branding applied to application metadata, dashboard, login, setup, sidebar, and footer.
