@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-type Product = { id: string; name: string; brand: string; category: string; condition: "NEW" | "SECOND" };
+type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type Unit = { id: string; product_id: string; variant_id: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string };
 type BalanceRow = { product: Product; variant: Variant; units: Unit[]; availableQty: number; availableValue: number; soldQty: number;  };
@@ -36,7 +36,7 @@ export default function StockBalancePage() {
       if (authError) throw authError;
       if (!user) { router.replace("/login"); return; }
       const [productResult, variantResult] = await Promise.all([
-        supabase.from("products").select("id,name,brand,category,condition").order("name"),
+        supabase.from("products").select("id,name,brand").order("name"),
         supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
       ]);
       if (productResult.error) throw productResult.error;
@@ -123,7 +123,7 @@ export default function StockBalancePage() {
   const filteredRows = useMemo(() => {
     const q = search.trim().toLocaleLowerCase("id-ID");
     return rows.filter(row => {
-      const haystack = [row.product.name,row.product.brand,row.product.category,row.product.condition,row.variant.sku,row.variant.network,row.variant.ram,row.variant.rom,row.variant.color,row.variant.warranty_type].filter(Boolean).join(" ").toLocaleLowerCase("id-ID");
+      const haystack = [row.product.name,row.product.brand,row.variant.sku,row.variant.network,row.variant.ram,row.variant.rom,row.variant.color,row.variant.warranty_type].filter(Boolean).join(" ").toLocaleLowerCase("id-ID");
       const matchesSearch = !q || haystack.includes(q);
       const matchesStock = stockFilter === "ALL" || (stockFilter === "IN_STOCK" ? row.availableQty > 0 : row.availableQty === 0);
       const matchesStatus = statusFilter === "ALL" || row.units.some(unit => unit.is_present && unit.status === statusFilter);
@@ -168,7 +168,7 @@ export default function StockBalancePage() {
               const visibleUnits = (statusFilter === "ALL" ? row.units : row.units.filter(unit => unit.status === statusFilter)).filter(unit => unit.is_present);
               return (
               <tr key={row.variant.id}>
-                <td><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand} · {row.product.condition === "NEW" ? "Baru" : "Second"}</span></td>
+                <td><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand}</span></td>
                 <td><strong>{row.variant.sku}</strong><span className="balance-subtext">{[row.variant.network,row.variant.ram,row.variant.rom,row.variant.color,row.variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan"}</span></td>
                 <td><span className={row.availableQty > 0 ? "balance-qty-positive" : "balance-qty-zero"}>{row.availableQty}</span></td>
                 <td>{money(row.availableValue)}</td><td>{row.soldQty}</td>
