@@ -93,13 +93,13 @@ export default function StockBalancePage() {
   async function submitUnitAction() {
     if (!activeAction) return;
     if (activeAction.action === "EDIT" && !variantDraft) { setError("Variant tujuan wajib dipilih."); return; }
-    if (reasonDraft.trim().length < 3) { setError("Alasan wajib diisi minimal 3 karakter."); return; }
+    if (activeAction.action === "EDIT" && reasonDraft.trim().length < 3) { setError("Alasan wajib diisi minimal 3 karakter."); return; }
     setSavingUnit(true);
     setError("");
     try {
       const result = activeAction.action === "EDIT"
         ? await supabase.rpc("edit_inventory_unit_detail", { p_unit_id: activeAction.unit.id, p_variant_id: variantDraft, p_identifier: identifierDraft, p_acquisition_cost: Number(costDraft), p_reason: reasonDraft })
-        : await supabase.rpc("void_inventory_unit", { p_unit_id: activeAction.unit.id, p_reason: reasonDraft });
+        : await supabase.rpc("void_inventory_unit", { p_unit_id: activeAction.unit.id, p_reason: "Penghapusan unit dari Stock Balance (koreksi salah input)" });
       if (result.error) throw result.error;
       setActiveAction(null);
       setIdentifierDraft("");
@@ -195,7 +195,7 @@ export default function StockBalancePage() {
         return <div className="balance-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingUnit) setActiveAction(null); }}>
           <section className="balance-edit-modal" role="dialog" aria-modal="true" aria-labelledby="balance-edit-title">
             <div className="balance-modal-heading">
-              <div><span className="eyebrow">Inventory / Stock Balance / Unit</span><h2 id="balance-edit-title">{activeAction.action === "EDIT" ? "Form Edit Detail Unit" : "Konfirmasi Pembatalan Unit"}</h2><p className="panel-copy">Periksa identitas unit dan nilai sebelum menyimpan perubahan.</p></div>
+              <div><span className="eyebrow">Inventory / Stock Balance / Unit</span><h2 id="balance-edit-title">{activeAction.action === "EDIT" ? "Form Edit Detail Unit" : "Hapus Unit dari Stock Balance"}</h2><p className="panel-copy">{activeAction.action === "EDIT" ? "Periksa identitas unit dan nilai sebelum menyimpan perubahan." : "Unit akan langsung dibatalkan dari stok tersedia. Tidak ada approval atau PIN tambahan."}</p></div>
               <button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Tutup</button>
             </div>
             {context && <div className="balance-edit-context">
@@ -235,10 +235,10 @@ export default function StockBalancePage() {
                 <label className="field">IMEI / SN baru<input value={identifierDraft} onChange={e => setIdentifierDraft(e.target.value.toUpperCase())} maxLength={100} /></label>
               </div>
               <p className="panel-copy">Perubahan Variant memindahkan unit terpilih ke SKU tujuan dalam Product yang sama. Saldo SKU asal dan tujuan dihitung ulang dari unit fisik. Riwayat ledger penerimaan tetap menyimpan SKU saat transaksi asal.</p>
-            </div> : <div className="balance-edit-fields"><p className="panel-copy">Unit ini tidak dihapus permanen. Status akan menjadi VOIDED, stok tersedia berkurang satu, dan riwayat tetap tersimpan.</p></div>}
-            <label className="field balance-reason-field">Alasan perubahan (wajib)<textarea value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} rows={3} placeholder="Jelaskan alasan koreksi atau pembatalan unit..." /></label>
+            </div> : <div className="balance-edit-fields"><p className="panel-copy">Unit ini langsung dibatalkan dari stok tersedia. Status menjadi VOIDED, saldo diperbarui, dan riwayat audit tetap tersimpan. Tidak perlu mengisi alasan, meminta approval, atau memasukkan PIN ulang.</p></div>}
+            {activeAction.action === "EDIT" && <label className="field balance-reason-field">Alasan perubahan (wajib)<textarea value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} rows={3} placeholder="Jelaskan alasan koreksi unit..." /></label>}
             {error && <p className="error-message" role="alert">{error}</p>}
-            <div className="balance-modal-actions"><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan perubahan" : "Konfirmasi pembatalan"}</button></div>
+            <div className="balance-modal-actions"><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan perubahan" : "Hapus unit"}</button></div>
           </section>
         </div>;
       })()}
