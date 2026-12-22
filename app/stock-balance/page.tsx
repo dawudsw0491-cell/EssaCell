@@ -23,8 +23,6 @@ export default function StockBalancePage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
   const [activeAction, setActiveAction] = useState<{ unit: Unit; action: "EDIT" | "VOID" } | null>(null);
-  const [identifierDraft, setIdentifierDraft] = useState("");
-  const [variantDraft, setVariantDraft] = useState("");
   const [costDraft, setCostDraft] = useState("");
   const [reasonDraft, setReasonDraft] = useState("");
   const [skuDraft, setSkuDraft] = useState({ network: "", ram: "", rom: "", color: "", warranty_type: "" });
@@ -112,8 +110,6 @@ export default function StockBalancePage() {
         : await supabase.rpc("void_inventory_unit", { p_unit_id: activeAction.unit.id, p_reason: "Penghapusan unit dari Stock Balance (koreksi salah input)" });
       if (result.error) throw result.error;
       setActiveAction(null);
-      setIdentifierDraft("");
-      setVariantDraft("");
       setCostDraft("");
       setReasonDraft("");
       await loadBalance(true);
