@@ -617,19 +617,19 @@ body{font-weight:var(--font-regular)}
 
 /* Compact login layout */
 .login-card{
-  width:min(360px,100%);
-  gap:12px;
-  padding:26px 28px 20px;
-  border-radius:20px;
+  width:min(332px,100%);
+  gap:10px;
+  padding:22px 24px 16px;
+  border-radius:18px;
 }
-.login-brand{margin:0 0 3px;text-align:center}
-.login-card .field{gap:6px}
-.login-card .field input{min-height:40px;padding:9px 11px}
-.login-submit{min-height:42px;margin-top:1px}
-.login-footnote{margin:2px 0 0}
+.login-brand{margin:0;text-align:center}
+.login-card .field{gap:5px}
+.login-card .field input{min-height:38px;padding:8px 10px}
+.login-submit{min-height:40px;margin-top:0}
+.login-footnote{margin:0}
 .login-card .login-brand-subtitle{
   margin:0;
-  padding-top:10px;
+  padding-top:8px;
   border-top:1px solid rgba(89,133,181,.16);
   color:#5d7896;
   font-size:10px;
@@ -638,5 +638,5 @@ body{font-weight:var(--font-regular)}
   text-align:center;
 }
 @media(max-width:480px){
-  .login-card{width:min(340px,100%);padding:23px 20px 18px;gap:11px}
+  .login-card{width:min(320px,100%);padding:20px 18px 15px;gap:9px}
 }
