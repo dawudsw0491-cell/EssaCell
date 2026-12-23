@@ -446,14 +446,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-heading">
-            <div className="eyebrow">
-              <span>ESA CELL</span>
-              <span className="topbar-breadcrumb-separator" aria-hidden="true">/</span>
-              <span>Workspace</span>
-            </div>
             <strong>{pageTitle(pathname)}</strong>
           </div>
           <div className="topbar-user">
+            <div className="topbar-account-group">
             <div className="notification-wrap">
               <button
                 type="button"
@@ -465,7 +461,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                   if (!notificationsOpen) void loadNotifications();
                 }}
               >
-                <span className="notification-bell" aria-hidden="true">🔔</span>
+                <svg className="notification-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
                 <span>Notifikasi</span>
                 {unreadCount > 0 && <span className="notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
               </button>
@@ -516,6 +512,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                 <span className="user-profile-caption">AKUN AKTIF</span>
                 <span className="user-identity">{identity}</span>
               </span>
+            </div>
             </div>
             <button className="topbar-action" disabled={signingOut} onClick={() => void logout()}>
               <span className="logout-symbol" aria-hidden="true">⏻</span>
