@@ -83,7 +83,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 
 ## Verification status
 - Database reset: completed and verified.
-- GitHub migration baseline and security migration: committed to the working branch and aligned with the live Supabase migration ledger (39 versions/files).
+- GitHub migration baseline and security migration: committed to the working branch and aligned with the live Supabase migration ledger (40 versions/files).
 - Database security RPC correction: applied and verified against PostgreSQL metadata and Supabase Security Advisor.
 - Point 1 database security tests: completed; see `docs/POINT1_DATABASE_SECURITY_TEST.md`. The nine RPC authorization paths and anon/authenticated execute grants were verified in Supabase. This is not an end-to-end UI or full business-workflow test.
 - Point 2 database validation: corrected, applied, and negative-path tested in Supabase; see `docs/POINT2_SALES_PRESENCE_TEST.md`.
