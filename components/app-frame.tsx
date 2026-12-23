@@ -807,9 +807,12 @@ export default function AppFrame({ children }: { children: ReactNode }) {
             <p className="activity-detail-description">{selectedNotification.description}</p>
             <div className="activity-detail-text">
               {selectedNotification.detail.split("\n").filter(Boolean).map((line, index) => {
-                const parts = line.split("\\u001f");
-                return parts.length === 3
-                  ? <div key={index}>{parts[0]}<del>{parts[1]}</del> {parts[2]}</div>
+                const separator = line.indexOf(":");
+                const label = separator >= 0 ? line.slice(0, separator).trim() : "";
+                const value = separator >= 0 ? line.slice(separator + 1).trim() : line;
+                const parts = value.split("\\u001f");
+                return label
+                  ? <div className="activity-detail-field" key={index}><span className="activity-detail-label">{label}</span><span className="activity-detail-value">{parts.length === 3 ? <><del>{parts[1]}</del> {parts[2]}</> : value}</span></div>
                   : <div key={index}>{line}</div>;
               })}
             </div>
