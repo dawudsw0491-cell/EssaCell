@@ -35,12 +35,42 @@ export default function HomePage(){
   if(monitoring.data)setMonitor(monitoring.data as Monitoring);
   setLoading(false);
  }void load();return()=>{active=false;};},[db]);
- return <main className="content"><div className="eyebrow">ESA CELL / Dashboard</div><h1 className="page-title">Dashboard Operasional</h1><p className="page-description">Ringkasan penjualan, nilai persediaan berdasarkan HPP, dan pemantauan pergerakan produk.</p>{error&&<p className="error-message" role="alert">{error}</p>}
- <div className="stat-grid">{[["Modal",loading?"Memuat...":money(stats.capital)],["Nilai Stok (HPP)",loading?"Memuat...":money(stats.stockValue)],["Unit Available",loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")],["Omzet Keseluruhan",loading?"Memuat...":money(stats.totalRevenue)],["Omzet Hari Ini",loading?"Memuat...":money(stats.todayRevenue)],["Laba Keseluruhan",loading?"Memuat...":money(stats.totalProfit)],["Laba Hari Ini",loading?"Memuat...":money(stats.todayProfit)]].map(([label,value])=><article className="stat-card" key={label}><div className="stat-label">{label}</div><div className="stat-value">{value}</div></article>)}</div>
- <section className="panel module-panel"><div className="panel-heading"><div><h2 className="panel-title">Modul operasional</h2><p className="panel-copy">Akses modul aktif.</p></div></div><div className="module-grid">{modules.map(([name,description,href],index)=><article className="module-card" key={name}><div className="module-index">{String(index+1).padStart(2,"0")}</div><h3>{name}</h3><p>{description}</p><Link href={href} className="module-link">Buka modul <span>→</span></Link></article>)}</div></section>
- <div className="panel-heading"><div><div className="eyebrow">Inventory Intelligence</div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
+ return <main className="content dashboard-content">
+ <section className="welcome-card" aria-label="Selamat datang">
+  <div className="welcome-copy">
+   <span className="welcome-kicker">ESA CELL WORKSPACE</span>
+   <h1>Selamat Datang <span aria-hidden="true">👋</span></h1>
+   <p>Pantau kinerja operasional, stok, dan transaksi secara realtime.</p>
+  </div>
+  <div className="welcome-date">
+   <span className="welcome-calendar" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span>
+   <span><strong>{new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"2-digit",month:"short",year:"numeric"}).format(new Date())}</strong><small>Periode : {new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(new Date())}</small></span>
+  </div>
+ </section>
+ {error&&<p className="error-message" role="alert">{error}</p>}
+ <section className="dashboard-summary" aria-label="Ringkasan dashboard">
+  <article className="dashboard-summary-card">
+   <span className="summary-label">Modal</span>
+   <strong className="summary-value">{loading?"Memuat...":money(stats.capital)}</strong>
+  </article>
+  <article className="dashboard-summary-card">
+   <span className="summary-label">Stok Keseluruhan</span>
+   <strong className="summary-value">{loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")+" Unit"}</strong>
+   <small>Nilai HPP {loading?"—":money(stats.stockValue)}</small>
+  </article>
+  <article className="dashboard-summary-card dashboard-summary-dual">
+   <span className="summary-label">Omzet</span>
+   <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
+   <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
+  </article>
+  <article className="dashboard-summary-card dashboard-summary-dual">
+   <span className="summary-label">Margin</span>
+   <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
+   <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
+  </article>
+ </section>
+ <div className="panel-heading dashboard-monitor-heading"><div><div className="eyebrow">Inventory Intelligence</div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
  <ProductList title="Fast Moving" caption="SKU yang sama terjual pada dua hari kalender berturut-turut." items={monitor.fast_moving??[]} kind="fast"/>
  <ProductList title="Slow Moving" caption="SKU yang tidak mengalami penjualan selama 3–4 hari dan masih memiliki stok AVAILABLE." items={monitor.slow_moving??[]} kind="slow"/>
  <ProductList title="Tidak Terjual 5 Hari" caption="SKU yang tidak mengalami penjualan selama minimal 5 hari. Produk dipindahkan dari daftar Slow Moving." items={monitor.unsold_five_days??[]} kind="aged"/>
- </main>;
 }
