@@ -125,8 +125,13 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   }, [pathname, startRouteProgress]);
 
   useEffect(() => {
-    document.documentElement.classList.remove("app-route-loading");
+    const root = document.documentElement;
+    if (!root.classList.contains("app-route-loading")) return;
+    root.classList.add("app-route-complete");
     if (routeProgressTimer.current) clearTimeout(routeProgressTimer.current);
+    routeProgressTimer.current = setTimeout(() => {
+      root.classList.remove("app-route-loading", "app-route-complete");
+    }, 220);
     return () => {
       if (routeProgressTimer.current) clearTimeout(routeProgressTimer.current);
     };
@@ -590,6 +595,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                 const destination = selectedNotification.href;
                 setSelectedNotification(null);
                 setNotificationsOpen(false);
+                startRouteProgress();
                 router.push(destination);
               }}>Buka modul terkait</button>
             </div>
