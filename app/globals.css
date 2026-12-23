@@ -1201,7 +1201,8 @@ body{
  box-shadow:none;
 }
 .topbar-account-group .notification-trigger{
- width:38px;min-width:38px;min-height:38px;padding:0;border:1px solid #cbdced;border-radius:50%;
+ width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid #cbdced;border-radius:50%;
+ display:inline-flex;align-items:center;justify-content:center;line-height:0;
  background:rgba(255,255,255,.78);box-shadow:0 3px 9px rgba(36,81,130,.08),inset 0 1px 0 #fff;color:#315b83;
  font-size:0;
 }
