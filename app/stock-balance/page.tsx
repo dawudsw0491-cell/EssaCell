@@ -181,15 +181,15 @@ export default function StockBalancePage() {
             </div>
             {!editing ? (
               <>
-                <dl style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, margin: "18px 0" }}>
-                  <div><dt className="panel-copy">Kode SKU</dt><dd><strong>{detail.unit.unit_sku}</strong></dd></div>
-                  <div><dt className="panel-copy">IMEI / Serial Number</dt><dd><strong>{detail.unit.identifier}</strong></dd></div>
-                  <div><dt className="panel-copy">RAM</dt><dd>{detail.variant.ram ?? "—"}</dd></div>
-                  <div><dt className="panel-copy">ROM</dt><dd>{detail.variant.rom ?? "—"}</dd></div>
-                  <div><dt className="panel-copy">Warna</dt><dd>{detail.variant.color ?? "—"}</dd></div>
-                  <div><dt className="panel-copy">Harga modal</dt><dd>{money(Number(detail.unit.acquisition_cost))}</dd></div>
-                  <div><dt className="panel-copy">Qty</dt><dd>1</dd></div>
-                  <div><dt className="panel-copy">Diterima</dt><dd>{date(detail.unit.received_at)}</dd></div>
+                <dl style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, margin: "18px 0", textAlign: "left" }}>
+                  <div><dt className="panel-copy">Kode SKU</dt><dd style={{ margin: 0, textAlign: "left" }}><strong>{detail.unit.unit_sku}</strong></dd></div>
+                  <div><dt className="panel-copy">IMEI / Serial Number</dt><dd style={{ margin: 0, textAlign: "left" }}><strong>{detail.unit.identifier}</strong></dd></div>
+                  <div><dt className="panel-copy">RAM</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.variant.ram ?? "—"}</dd></div>
+                  <div><dt className="panel-copy">ROM</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.variant.rom ?? "—"}</dd></div>
+                  <div><dt className="panel-copy">Warna</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.variant.color ?? "—"}</dd></div>
+                  <div><dt className="panel-copy">Harga modal</dt><dd style={{ margin: 0, textAlign: "left" }}>{money(Number(detail.unit.acquisition_cost))}</dd></div>
+                  <div><dt className="panel-copy">Qty</dt><dd style={{ margin: 0, textAlign: "left" }}>1</dd></div>
+                  <div><dt className="panel-copy">Diterima</dt><dd style={{ margin: 0, textAlign: "left" }}>{date(detail.unit.received_at)}</dd></div>
                 </dl>
                 <button className="primary-button" type="button" onClick={openEdit}>Edit</button>
               </>
