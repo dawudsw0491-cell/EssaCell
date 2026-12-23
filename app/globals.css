@@ -2098,3 +2098,9 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .sales-page .sales-checkout-title .panel-title{margin:0}
 .sales-page .sales-checkout-title svg{flex:none;color:#24578e}
 .sales-page .sales-checkout-heading .panel-copy{margin:0}
+
+.sales-page-heading{justify-content:flex-end;margin:0 0 12px;min-height:0}
+.sales-page>.sales-layout{margin-top:0}
+.sales-page>.sales-history-panel{margin-top:18px}
+.sales-page .sales-history-panel>.panel{margin:0}
+.sales-page .sales-history-panel .sales-history-filters{margin:0 0 14px;gap:12px;align-items:end}
