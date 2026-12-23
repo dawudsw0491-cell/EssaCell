@@ -126,21 +126,21 @@ export default function HomePage(){
  {error&&<p className="error-message" role="alert">{error}</p>}
  <section className="dashboard-summary" aria-label="Ringkasan dashboard">
   <article className="dashboard-summary-card">
-   <span className="summary-label">Modal</span>
+   <div className="summary-card-heading"><span className="summary-label">Modal</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.capital)}</strong>
   </article>
   <article className="dashboard-summary-card">
-   <span className="summary-label">Stok Keseluruhan</span>
+   <div className="summary-card-heading"><span className="summary-label">Stok Keseluruhan</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.4 8.5-4.4M12 12.1V21M7.5 5.3l9 4.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")+" Unit"}</strong>
    <small>Nilai HPP {loading?"—":money(stats.stockValue)}</small>
   </article>
   <article className="dashboard-summary-card dashboard-summary-dual">
-   <span className="summary-label">Omzet</span>
+   <div className="summary-card-heading"><span className="summary-label">Omzet</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
    <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
   </article>
   <article className="dashboard-summary-card dashboard-summary-dual">
-   <span className="summary-label">Margin</span>
+   <div className="summary-card-heading"><span className="summary-label">Margin</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 13l3 3 8-9"/><path d="M15 7h5v5"/><path d="M4 21h16"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
    <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
   </article>
