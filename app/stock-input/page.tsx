@@ -360,7 +360,7 @@ export default function StockInputPage() {
           </div>
         </section>}
 
-        <div className="items-toolbar"><span className="items-toolbar-label">Item produk</span><button className="secondary-button add-item-button" type="button" onClick={() => setItems(current => [...current, blankItem()])}>+ Tambah item produk</button></div>
+        <div className="items-toolbar"><button className="secondary-button add-item-button" type="button" onClick={() => setItems(current => [...current, blankItem()])}>+ Tambah product</button></div>
         {items.map((item, itemIndex) => {
           const itemVariants = variants.filter(variant => variant.product_id === item.product_id);
           return (
@@ -408,7 +408,7 @@ export default function StockInputPage() {
               {item.units.length > 0 && <>
               <div className="panel-heading" style={{ marginTop: 22 }}>
                 <h3 className="panel-title">Identitas unit dan harga modal</h3>
-                <button className="secondary-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
+                <button className="secondary-button add-item-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
               </div>
               <div className="unit-list">
                 {item.units.map((unit, unitIndex) => (
