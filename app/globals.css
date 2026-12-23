@@ -1910,9 +1910,11 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 
 
 /* Stock Input: clean route/data loading surface, isolated from application chrome. */
+.main-area:has(.stock-input-loader){position:relative;min-height:calc(100vh - 70px)}
 .stock-input-loader{
- position:fixed;inset:0;z-index:11000;display:grid;place-items:center;
- background:#f4f8fd;opacity:1;transition:opacity .12s ease;
+ position:absolute;top:70px;right:0;bottom:0;left:0;z-index:20;
+ display:grid;place-items:center;background:#f4f8fd;opacity:1;
+ transition:opacity .12s ease;
 }
 .stock-input-loader-track{
  position:absolute;top:0;left:0;width:100%;height:3px;overflow:hidden;background:#dceafa;
