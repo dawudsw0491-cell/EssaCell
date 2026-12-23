@@ -196,16 +196,9 @@ export default function HomePage(){
    </div>}
   </section>
  </section>
- <section className="dashboard-operations-grid" aria-label="Aktivitas dan stok">
-  <section className="dashboard-activity-card dashboard-panel">
-   <div className="sales-chart-header"><div><h2>Aktivitas Terakhir</h2><p>Transaksi penjualan terbaru.</p></div><Link href="/sales">Lihat semua</Link></div>
-   {overviewLoading?<div className="dashboard-panel-empty">Memuat aktivitas...</div>:recentSales.length===0?<div className="dashboard-panel-empty">Belum ada transaksi penjualan.</div>:<div className="dashboard-activity-list">
-    {recentSales.map(item=><div className="dashboard-activity-row" key={item.id}><span className="dashboard-activity-icon">Rp</span><div><strong>{item.customer_name||"Pelanggan umum"}</strong><small>{item.transaction_number} · {new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(item.created_at))}</small></div><b>{money(Number(item.total_amount||0))}</b></div>)}
-   </div>}
-  </section>
-  <section className="dashboard-low-stock-card dashboard-panel">
-   <div className="sales-chart-header"><div><h2>Stok Menipis (≤ 5 Unit)</h2><p>Varian dengan stok tersedia paling rendah.</p></div><Link href="/stock-balance">Lihat stok</Link></div>
-   {overviewLoading?<div className="dashboard-panel-empty">Memuat stok...</div>:lowStock.length===0?<div className="dashboard-panel-empty">Tidak ada varian dengan stok 5 unit atau kurang.</div>:<div className="dashboard-low-stock-list">
+ <section className="dashboard-operations-grid dashboard-operations-grid-single" aria-label="Persediaan">  <section className="dashboard-low-stock-card dashboard-panel">
+   <div className="sales-chart-header"><div><h2>Persediaan Terbatas (≤ 5 Unit)</h2><p>Varian dengan jumlah unit tersedia maksimal 5 unit.</p></div><Link href="/stock-balance">Lihat stok</Link></div>
+   {overviewLoading?<div className="dashboard-panel-empty">Memuat stok...</div>:lowStock.length===0?<div className="dashboard-panel-empty">Tidak ada varian dalam kategori persediaan terbatas.</div>:<div className="dashboard-low-stock-list">
     {lowStock.map(item=><div className="dashboard-low-stock-row" key={item.key}><span className="dashboard-stock-icon">▣</span><div><strong>{item.name}</strong><small>{item.brand} · {item.sku} · {item.variant}</small></div><b>{item.units}</b></div>)}
    </div>}
   </section>
