@@ -145,3 +145,107 @@
 .invoice-error strong{font-size:14px}.invoice-error p{font-size:12px;color:#596673;line-height:1.6}
 @media(max-width:760px){.invoice-sheet{padding:20px 16px;margin-top:16px}.invoice-information{grid-template-columns:1fr 1fr;gap:15px}.invoice-summary{grid-template-columns:1fr;gap:18px}.invoice-grand-total{justify-items:start;padding:15px 0 0;border-left:0;border-top:1px solid #d8dde3}.invoice-create-strip{grid-template-columns:1fr}.invoice-sheet-footer{flex-direction:column}.invoice-toolbar{flex-wrap:wrap}}
 @media print{.invoice-actions,.invoice-page>.eyebrow,.sidebar,.topbar{display:none!important}.invoice-page{max-width:none;padding:0}.invoice-sheet{max-width:none;margin:0;padding:10mm;border:0}.invoice-items th{background:#eceff2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+
+/* ESA CELL — Midnight Blue global design system */
+:root{
+ color-scheme:dark;
+ --background:#091321;
+ --foreground:#f1f5fb;
+ --navy:#062456;
+ --navy-strong:#071a32;
+ --muted:#a7b3c4;
+ --border:#263b55;
+ --surface:#122a43;
+ --surface-raised:#172f49;
+ --accent:#8e8b95;
+ --accent-blue:#2563eb;
+ --success:#22c55e;
+ --danger:#ef4444;
+}
+html,body{background:var(--background);color:var(--foreground)}
+body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 12% 0%,#102746 0%,#091321 48%,#070f1b 100%);color:var(--foreground)}
+.app-shell{background:transparent}
+.sidebar{background:linear-gradient(180deg,#0d2037 0%,#0a192b 100%);border-right:1px solid var(--border);box-shadow:none}
+.brand,.login-brand{color:#f4f7fc}
+.brand-subtitle,.sidebar-footer-copy{color:#91a2b8}
+.sidebar-divider,.sidebar-footer{border-color:var(--border);background-color:transparent}
+.nav-label,.eyebrow{color:#91a2b8}
+.nav-item{color:#c0cada;border-radius:10px}
+.nav-item:hover{background:#183653;color:#fff}
+.nav-item.active{background:linear-gradient(100deg,#173d70,#1b3451);color:#fff;box-shadow:inset 3px 0 #5d9cff}
+.nav-active-dot{background:#7db4ff}
+.nav-disabled{color:#718198}
+.nav-disabled small{background:#203247;color:#a8b4c5}
+.sidebar-footer-label{color:#d8e2ef}
+.topbar{background:rgba(10,25,43,.88);border-bottom:1px solid var(--border);backdrop-filter:blur(16px)}
+.topbar strong{color:#f4f7fc}
+.user-identity{color:#b3c0d0}
+.topbar-action{background:#183653;border-color:#35516e;color:#f4f7fc}
+.topbar-action:hover{background:#21466d}
+.content{color:var(--foreground)}
+.page-title,.panel-title,.module-card h3{color:#f4f7fc}
+.page-description,.panel-copy{color:#a7b3c4}
+.stat-card{background:linear-gradient(135deg,#062456 0%,#123c70 68%,#1b4774 100%);border:1px solid #31547d;border-radius:16px;box-shadow:0 12px 30px #02081235}
+.stat-label{color:#c6d7ec}
+.stat-value{color:#fff}
+.panel{background:linear-gradient(145deg,rgba(18,42,67,.97),rgba(13,31,51,.97));border:1px solid #263e59;border-radius:16px;box-shadow:0 12px 28px #02081224}
+.module-card{background:#172f49;border-color:#2b4562;border-radius:13px}
+.module-card h3{color:#f1f5fb}
+.module-card p{color:#a7b3c4}
+.module-index{color:#8e8b95}
+.module-link{color:#8bbcff}
+.field{color:#d5deea}
+.field input,.field select,.balance-reason-field textarea,.invoice-create-strip select{background:#0b1c30;border-color:#354c67;color:#f1f5fb}
+.field input::placeholder,.balance-reason-field textarea::placeholder{color:#8293a8}
+.field input:focus,.field select:focus,.balance-reason-field textarea:focus{border-color:#6ea8f5;box-shadow:0 0 0 3px #6ea8f522}
+.primary-button,.sales-validate{background:linear-gradient(110deg,#174b88,#2563a8);color:#fff}
+.primary-button:hover,.sales-validate:hover{filter:brightness(1.12)}
+.secondary-button{background:#263f5c;color:#e6edf7}
+.remove-button{background:#512b36;color:#ffdce2}
+.error-message{background:#48232c;color:#ffdce2;border:1px solid #7c3544}
+.success-message{background:#153d35;color:#c6f6df;border:1px solid #276b56}
+.login-shell{background:radial-gradient(ellipse at 50% 0%,#18395d 0%,#0b1a2d 55%,#070f1b 100%)}
+.login-card{background:linear-gradient(145deg,#142b45,#0e2035);border:1px solid #2d4561;border-radius:20px;box-shadow:0 24px 70px #0008;color:#f1f5fb}
+.login-brand-mark{background:linear-gradient(145deg,#174b88,#2b69ac)}
+.login-heading h1{color:#f4f7fc}
+.login-heading p,.login-footnote,.login-brand-subtitle{color:#a7b3c4}
+.scanner-dialog,.balance-edit-modal{background:#122a43;border:1px solid #304965;color:#f1f5fb}
+.scanner-heading h2,.balance-modal-heading h2{color:#f4f7fc}
+.balance-edit-context,.balance-edit-comparison>div,.balance-cost-delta,.sales-totals{background:#0d2035;border-color:#304965}
+.balance-edit-context strong,.balance-edit-comparison strong,.balance-cost-delta strong{color:#f1f5fb}
+.balance-edit-context span,.balance-edit-comparison span,.balance-cost-delta span{color:#a7b3c4}
+.balance-modal-heading,.balance-modal-actions{border-color:#304965}
+.balance-modal-backdrop{background:#020812c9}
+.balance-table th{background:#1b3551;color:#d8e4f2}
+.balance-table td{border-color:#263b55}
+.balance-table td strong{color:#f1f5fb}
+.balance-subtext{color:#9cacc0}
+.balance-qty-zero{background:#26384d;color:#bdc9d8}
+.balance-status{background:#26384d;color:#d4deeb}
+.status-available{background:#164b3a;color:#b8f2d4}
+.status-sold{background:#183d68;color:#c7e0ff}
+.status-returned_out{background:#533a22;color:#ffdfb0}
+.balance-details summary{color:#8bbcff}
+.sales-unit-card{background:#172f49;border-color:#2b4562}
+.sales-unit-main span,.sales-unit-main b,.sales-cart-row span,.sales-cart-row small{color:#a7b3c4}
+.sales-unit-main strong,.sales-cart-row strong{color:#f1f5fb}
+.sales-unit-main b,.sales-cart-count{color:#9cc7ff}
+.sales-available{background:#164b3a;color:#b8f2d4}
+.sales-empty{border-color:#354c67;color:#a7b3c4}
+.sales-totals div{color:#cbd6e4}
+.sales-match{color:#65d69a}.sales-mismatch{color:#ff8a96}
+.sales-cart-row{border-color:#304965}
+.invoice-create-strip,.invoice-list-section{background:#122a43;border-color:#304965;color:#f1f5fb}
+.invoice-create-strip>div span,.invoice-list-heading span{color:#a7b3c4}
+.invoice-list-heading{border-color:#304965}
+.invoice-create-strip select{border-radius:8px}
+.invoice-sheet{background:#fff;color:#18212b}
+@media(max-width:760px){
+ .sidebar{background:#0d2037}
+ .nav-item.active{background:#173d70}
+}
+@media print{
+ body{background:#fff!important;color:#18212b!important}
+ .invoice-sheet{background:#fff!important;color:#18212b!important}
+}
