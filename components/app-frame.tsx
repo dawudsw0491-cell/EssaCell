@@ -408,6 +408,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           
           <span className="brand-copy">
             <span className="brand">ESA CELL</span>
+            <span className="brand-workflow"><span>Interprise</span> <strong>Sistem Workflow</strong></span>
             <span className="brand-subtitle">Powered by HexaCore</span>
           </span>
         </Link>
@@ -517,7 +518,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
               </span>
             </div>
             <button className="topbar-action" disabled={signingOut} onClick={() => void logout()}>
-              <span className="logout-symbol" aria-hidden="true">↗</span>
+              <span className="logout-symbol" aria-hidden="true">⏻</span>
               {signingOut ? "Keluar..." : "Keluar"}
             </button>
           </div>
