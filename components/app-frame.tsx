@@ -212,7 +212,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("stock_receipts").select("id,receipt_number,source_type,source_name,notes,created_by,received_at,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_unit_audit").select("id,inventory_unit_id,action,reason,before_data,after_data,changed_by,changed_at").order("changed_at", { ascending: false }).limit(15),
       supabase.from("stock_ledger").select("id,inventory_unit_id,quantity,movement_type,direction,source_type,source_id,created_by,occurred_at").in("movement_type", ["RETURN", "STOCK_ADJUSTMENT", "REVERSAL"]).order("occurred_at", { ascending: false }).limit(15),
-      supabase.from("stock_opname_sessions").select("id,opname_number,status,expected_units,counted_units,missing_units,created_by,posted_by,created_at,posted_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("stock_opname_sessions").select("id,opname_number,notes,status,expected_units,counted_units,missing_units,created_by,posted_by,created_at,posted_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_expenses").select("id,category,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
@@ -321,7 +321,21 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "sales",
         title: "Invoice diterbitkan",
         description: row.invoice_number,
-        detail: "Invoice dibuat untuk transaksi " + shortReference(row.transaction_id) + ". Invoice bersifat dokumen tambahan dan tidak membuat transaksi penjualan baru.",
+        detail: [
+          "Nomor invoice: " + row.invoice_number,
+          "Transaksi sumber: " + shortReference(row.transaction_id),
+          "Rincian unit pada transaksi:",
+          ...((saleItems.data ?? []) as any[]).filter((item) => item.transaction_id === row.transaction_id).map((item, index) =>
+            (index + 1) + ". " + item.sku + " · " + (item.variant_label || "Varian tidak tersedia")
+            + "\n   " + item.identifier_type + ": " + item.identifier
+            + "\n   Harga jual: " + formatActivityAmount(item.sale_price)
+          ),
+          "Pembayaran:",
+          ...((salePayments.data ?? []) as any[]).filter((payment) => payment.transaction_id === row.transaction_id).map((payment) =>
+            (payment.method === "CASH" ? "Tunai" : payment.method === "TRANSFER" ? "Transfer" : payment.method) + ": " + formatActivityAmount(payment.amount)
+          ),
+          "Invoice merupakan dokumen tambahan dan tidak membuat transaksi penjualan baru.",
+        ].join("\n"),
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.invoice_number ?? row.id,
