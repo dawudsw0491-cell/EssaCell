@@ -1213,13 +1213,14 @@ body{
  box-shadow:none;
 }
 .topbar-account-group .notification-trigger{
- width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid #cbdced;border-radius:50%;
+ position:relative;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid #cbdced;border-radius:50%;
  display:inline-flex;align-items:center;justify-content:center;line-height:0;
  background:rgba(255,255,255,.78);box-shadow:0 3px 9px rgba(36,81,130,.08),inset 0 1px 0 #fff;color:#315b83;
  font-size:0;
 }
 .topbar-account-group .notification-trigger .notification-bell{
- display:block;width:18px;height:18px;margin:0;flex:0 0 18px;
+ position:absolute;left:50%;top:50%;display:block;width:18px;height:18px;margin:0;flex:0 0 18px;
+ transform:translate(-50%,-50%);
 }
 .topbar-account-group .notification-trigger:hover,.topbar-account-group .notification-trigger.is-open{
  background:rgba(255,255,255,.9);box-shadow:0 4px 11px rgba(36,81,130,.10);transform:none;
@@ -1232,8 +1233,13 @@ body{
 .topbar-account-group .user-profile-caption{font-size:8px;letter-spacing:.04em;color:#6b8097}
 .topbar-account-group .user-identity{font-size:11px;font-weight:700;color:#244b72}
 .topbar-account-group .user-avatar{width:31px;height:31px;flex-basis:31px;background:#d9e9fa;color:#244b72;border:1px solid #b8cee5;box-shadow:0 2px 5px rgba(36,81,130,.10)}
-.topbar-action{white-space:nowrap}
-.topbar-action .logout-symbol{display:inline-flex;align-items:center;justify-content:center}
+.topbar-account-group .topbar-action{
+ min-height:36px;min-width:36px;width:auto;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ border:0;border-radius:9px;background:transparent;box-shadow:none;color:#9b3547;font-size:11px;font-weight:700;white-space:nowrap;
+}
+.topbar-account-group .topbar-action:hover:not(:disabled){background:rgba(176,55,75,.07);box-shadow:none;transform:none}
+.topbar-account-group .topbar-action:disabled{opacity:.6}
+.topbar-action .logout-symbol{display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
 button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 @media(max-width:1000px){.dashboard-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
@@ -1254,8 +1260,8 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  .topbar-account-group .notification-trigger{min-width:36px;width:36px;min-height:36px;padding:0}
  .topbar-account-group .user-profile{min-height:37px;padding:2px 8px 2px 4px}
  .topbar-account-group .user-identity{max-width:78px}
- .topbar-action{min-width:34px;width:34px;min-height:34px;padding:0;font-size:0}
- .topbar-action .logout-symbol{font-size:16px}
+ .topbar-account-group .topbar-action{min-width:34px;width:34px;min-height:34px;padding:0;font-size:0}
+ .topbar-account-group .topbar-action .logout-symbol{font-size:16px}
  .notification-panel{top:62px}
 }
 @media(max-width:420px){
@@ -1435,15 +1441,18 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  position:sticky;
  top:0;
  z-index:1;
- background:#244d73;
- color:#f0f6fc;
+ background:#173b60;
+ color:#ffffff;
+ border-color:#315779;
 }
+.dashboard-monitor-card .balance-table tbody tr{background:#d8e5f3}
+.dashboard-monitor-card .balance-table tbody tr:nth-child(even){background:#c9daec}
 .dashboard-monitor-card .balance-table td{
- border-color:#355575;
- color:#dce8f4;
+ border-color:#afc4da;
+ color:#244563;
 }
-.dashboard-monitor-card .balance-table td strong{color:#ffffff}
-.dashboard-monitor-card .balance-subtext{color:#bdcfe1}
+.dashboard-monitor-card .balance-table td strong{color:#173b60}
+.dashboard-monitor-card .balance-subtext{color:#526d89}
 @media(max-width:1000px){
  .dashboard-monitor-grid{grid-template-columns:repeat(3,minmax(260px,1fr));overflow-x:auto;padding-bottom:5px}
 }
