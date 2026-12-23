@@ -519,16 +519,22 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                 </div>
               )}
             </div>
-            <div className="user-profile" aria-label={"Pengguna aktif: " + identity}>
+            <button
+              type="button"
+              className="user-profile user-profile-logout"
+              disabled={signingOut}
+              onClick={() => void logout()}
+              aria-label={signingOut ? "Sedang keluar" : "Akun aktif " + identity + ". Klik untuk keluar"}
+            >
               <span className="user-avatar" aria-hidden="true">{identityInitial}</span>
               <span className="user-profile-copy">
                 <span className="user-profile-caption">AKUN AKTIF</span>
                 <span className="user-identity">{identity}</span>
               </span>
-            </div>
-            <button className="topbar-action" disabled={signingOut} onClick={() => void logout()} aria-label={signingOut ? "Sedang keluar" : "Keluar dari akun"}>
-              <span className="logout-symbol" aria-hidden="true">⏻</span>
-              {signingOut ? "Keluar..." : "Keluar"}
+              <span className="user-profile-logout-action">
+                <span className="logout-symbol" aria-hidden="true">⏻</span>
+                {signingOut ? "Keluar..." : "Keluar"}
+              </span>
             </button>
             </div>
           </div>
