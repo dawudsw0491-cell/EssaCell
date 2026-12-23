@@ -59,11 +59,9 @@ export default function HomePage(){
   let active=true;
   async function loadDashboardPanels(){
    setOverviewLoading(true);setOverviewError("");
-   const paymentEnd=new Date();
-   const paymentStart=new Date(paymentEnd);paymentStart.setDate(paymentStart.getDate()-chartRange);paymentStart.setHours(0,0,0,0);
    const [sales,payments,units]=await Promise.all([
     db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_at").order("created_at",{ascending:false}).limit(5),
-    db.from("sales_payment_lines").select("method,amount,created_at").gte("created_at",paymentStart.toISOString()).lte("created_at",paymentEnd.toISOString()).order("created_at",{ascending:false}).limit(500),
+    db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}).limit(500),
     db.from("inventory_units").select("id,product_id,variant_id").eq("status","AVAILABLE").eq("is_present",true)
    ]);
    if(!active)return;
@@ -93,7 +91,7 @@ export default function HomePage(){
   }
   void loadDashboardPanels();
   return()=>{active=false;};
- },[db,chartRange]);
+ },[db]);
  useEffect(()=>{let active=true;async function load(){
   setLoading(true);setError("");
   const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);
