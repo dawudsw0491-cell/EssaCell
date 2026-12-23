@@ -45,8 +45,8 @@ There are no Purchasing or Returns application routes in the current branch tree
 1. The live `private.save_stock_input(jsonb)` function still permits zero-unit Product/Variant registration. The Stock Input UI now blocks this, but the database function must also reject it.
 2. [RESOLVED 2026-12-23] `private.create_sales_transaction(jsonb)` now requires `status = 'AVAILABLE'` and `is_present = true`, with a final atomic presence recheck. Verified using a temporary absent-unit fixture; rejected sale created no transaction, changed no unit status, and wrote no SALE ledger entry. See `docs/POINT2_SALES_PRESENCE_TEST.md`.
 3. [RESOLVED 2026-12-23] Account `1020` is now named `Piutang Merchant Paylater` (ASSET). Paylater is treated as a completed payment method like Transfer; merchant disbursement is outside ESA CELL. No customer collection or settlement workflow is implemented. See `docs/POINT3_PAYLATER_ACCOUNTING_TEST.md`.
-4. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`.
-5. The live `inventory_unit_audit_action_check` allows `IDENTIFIER_UPDATED`, `UNIT_VOIDED`, and `UNIT_MARKED_MISSING`, but `private.edit_stock_balance_sku(...)` inserts `UNIT_DETAILS_UPDATED`. SKU correction will fail when it tries to write the audit row. The constraint and function must be reconciled.
+4. [RESOLVED 2026-12-23] `private.edit_stock_balance_sku(...)` now requires an active profile and moves only AVAILABLE units with `is_present = true`. See `docs/POINT4_STOCK_BALANCE_SKU_CORRECTION_TEST.md`.
+5. [RESOLVED 2026-12-23] `inventory_unit_audit_action_check` now permits `UNIT_DETAILS_UPDATED`, matching the action inserted by `private.edit_stock_balance_sku(...)`.
 6. `private.edit_stock_balance_sku(...)` always inserts a new Variant, even when the specification is unchanged. The unique Product/specification index means a price-only/no-op edit can fail with a duplicate-key error. The function must separate specification correction from unit-cost-only correction.
 7. Stock Input UI validates IMEI as 15 digits, but the live `private.save_stock_input(jsonb)` only validates identifier length. Database-side IMEI validation is still required.
 8. Stock Opname and Accounting RPCs check active profiles, but module-specific `access_role` restrictions have not been defined. Do not invent role restrictions until the permission matrix is explicit.
@@ -54,7 +54,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 10. Document numbering is not isolated: Stock Opname consumes `sales_transaction_number_seq`, while accounting journals consume `sales_invoice_number_seq`. This creates interleaved number series for different document types; separate sequences should be considered during the next database-baseline migration.
 
 ## Database security correction — 2026-12-23
-- Reconciled GitHub migration filenames to the exact 37 pre-existing migration versions recorded in the live database; subsequent security, Sales-presence, and Paylater corrections bring the live ledger to 40 versions/files (verify current branch files before future migrations). The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
+- Reconciled GitHub migration filenames to the exact 37 pre-existing migration versions recorded in the live database; subsequent security, Sales-presence, and Paylater corrections bring the live ledger to 41 versions/files (verify current branch files before future migrations). The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
 - Added migration `20261222184824_secure_sensitive_rpc_invoker_wrappers.sql` and applied it to Supabase.
 - Converted the nine exposed Stock Opname/Accounting/Inventory correction RPCs into `SECURITY INVOKER` public wrappers that delegate to private `SECURITY DEFINER` implementations.
 - The private implementations require an authenticated user with an active `user_profiles` row. `set_stock_opname_count` was corrected to enforce the same active-profile check.
@@ -69,6 +69,13 @@ There are no Purchasing or Returns application routes in the current branch tree
 - The public invoker wrapper and active-profile authorization remain unchanged. No extra Sales form or workflow stage was introduced.
 - Limitation: the live inventory was empty before the test, so a successful sale of a present unit was not exercised. See `docs/POINT2_SALES_PRESENCE_TEST.md`.
 
+## Point 4 — Stock Balance SKU correction — 2026-12-23
+- Applied migration `20261223074056_guard_stock_balance_sku_correction.sql` and committed the matching migration to GitHub.
+- `private.edit_stock_balance_sku(...)` now checks `user_profiles.is_active=true`; both its eligible count and row-locking loop filter `status='AVAILABLE' AND is_present=true`.
+- Reconciled `inventory_unit_audit_action_check` to accept the already-used `UNIT_DETAILS_UPDATED` action so successful SKU corrections can write their audit rows.
+- The public RPC remains SECURITY INVOKER; anon execute is denied and authenticated execute is retained.
+- Supabase negative authentication test and active-profile authorization-path test passed. Live inventory was empty, so no real unit movement or missing-unit fixture test was performed. See `docs/POINT4_STOCK_BALANCE_SKU_CORRECTION_TEST.md`.
+
 ## Remaining security configuration
 - Supabase Auth Leaked Password Protection remains disabled. The available Supabase connector has no Auth configuration write action, so this setting was not changed. Enable it in Supabase Dashboard under Authentication → Password Security.
 - `public.user_profiles` has RLS enabled with no client policy. This is intentional deny-by-default; do not add a broad SELECT policy just to clear the informational advisor finding.
@@ -79,6 +86,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 - IMEI camera normalization and client-side validation require exactly 15 numeric digits; SN length is validated.
 - Stock Balance product identity display is limited to Name and Brand.
 - Invoice list and detail treat Paylater as a completed payment method, equivalent to Transfer; status is based on the total allocated payment amount, not the payment method.
+- Stock Balance SKU correction requires an active profile, only transfers physically present AVAILABLE units, and records the existing `UNIT_DETAILS_UPDATED` audit action under an aligned constraint.
 - Accounting capital input is retained when posting fails.
 
 ## Verification status
@@ -88,6 +96,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 - Point 1 database security tests: completed; see `docs/POINT1_DATABASE_SECURITY_TEST.md`. The nine RPC authorization paths and anon/authenticated execute grants were verified in Supabase. This is not an end-to-end UI or full business-workflow test.
 - Point 2 database validation: corrected, applied, and negative-path tested in Supabase; see `docs/POINT2_SALES_PRESENCE_TEST.md`.
 - Point 3 Paylater classification: account 1020 renamed, invoice status logic corrected, and migration/report saved; see `docs/POINT3_PAYLATER_ACCOUNTING_TEST.md`. No merchant settlement or customer repayment feature was added.
+- Point 4 Stock Balance correction: active-profile guard and physical-presence filter applied; audit action constraint reconciled. Authentication path verified; unit movement not exercised because live inventory was empty. See `docs/POINT4_STOCK_BALANCE_SKU_CORRECTION_TEST.md`.
 - Remaining database logic blockers above (excluding resolved Points 2 and 3) remain open; UI validation does not replace database-side validation.
 
 ## Change control
