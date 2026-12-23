@@ -153,16 +153,22 @@ export default function HomePage(){
     {([7,30,90] as const).map(days=><button key={days} type="button" className={chartRange===days?"active":""} aria-pressed={chartRange===days} onClick={()=>setChartRange(days)}>{days} Hari</button>)}
    </div>
   </div>
-  {salesChartLoading?<div className="sales-chart-state">Memuat data penjualan...</div>:salesChartError?<div className="sales-chart-state sales-chart-error">Grafik tidak dapat dimuat: {salesChartError}</div>:salesSeries.length===0?<div className="sales-chart-state">Belum ada data penjualan pada rentang ini.</div>:(()=>{
+  {(()=>{
    const width=760,height=260,left=58,right=18,top=20,bottom=38,plotWidth=width-left-right,plotHeight=height-top-bottom;
-   const maxRevenue=Math.max(1,...salesSeries.map(point=>point.revenue));
-   const step=maxRevenue===0?1:maxRevenue/4;
-   const points=salesSeries.map((point,index)=>({ ...point,x:left+(salesSeries.length===1?plotWidth/2:index/(salesSeries.length-1)*plotWidth),y:top+plotHeight-(point.revenue/maxRevenue)*plotHeight }));
+   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+   const displaySeries=salesSeries.length?salesSeries:Array.from({length:chartRange},(_,index)=>{
+    const day=new Date(today);day.setDate(today.getDate()-(chartRange-1-index));
+    return {date:[day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-"),revenue:0,transactionCount:0};
+   });
+   const maxRevenue=Math.max(1,...displaySeries.map(point=>point.revenue));
+   const points=displaySeries.map((point,index)=>({...point,x:left+(displaySeries.length===1?plotWidth/2:index/(displaySeries.length-1)*plotWidth),y:top+plotHeight-(point.revenue/maxRevenue)*plotHeight}));
    const line=points.map((point,index)=>(index===0?"M":"L")+point.x.toFixed(2)+" "+point.y.toFixed(2)).join(" ");
    const area=line+" L "+points[points.length-1].x+" "+(top+plotHeight)+" L "+points[0].x+" "+(top+plotHeight)+" Z";
    const active=activeSalesPoint===null?null:points[activeSalesPoint];
    const formatAxis=(value:number)=>value>=1000000?"Rp "+(value/1000000).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt":value>=1000?"Rp "+(value/1000).toLocaleString("id-ID",{maximumFractionDigits:0})+" rb":"Rp "+value.toLocaleString("id-ID");
    const formatDay=(value:string)=>new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short"}).format(new Date(value+"T12:00:00"));
+   const totalRevenue=displaySeries.reduce((sum,point)=>sum+point.revenue,0);
+   const totalTransactions=displaySeries.reduce((sum,point)=>sum+point.transactionCount,0);
    return <div className="sales-chart-body">
     {active&&<div className="sales-chart-tooltip"><strong>{formatDay(active.date)}</strong><span>{money(active.revenue)}</span><small>{active.transactionCount} transaksi</small></div>}
     <svg className="sales-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Grafik omzet penjualan ${chartRange} hari`}>
@@ -172,7 +178,9 @@ export default function HomePage(){
      {points.map((point,index)=><g key={point.date} role="button" tabIndex={0} aria-label={formatDay(point.date)+", "+money(point.revenue)+", "+point.transactionCount+" transaksi"} onMouseEnter={()=>setActiveSalesPoint(index)} onMouseLeave={()=>setActiveSalesPoint(null)} onFocus={()=>setActiveSalesPoint(index)} onBlur={()=>setActiveSalesPoint(null)} onClick={()=>setActiveSalesPoint(activeSalesPoint===index?null:index)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setActiveSalesPoint(activeSalesPoint===index?null:index);}}}><circle cx={point.x} cy={point.y} r={activeSalesPoint===index?6:4} className="sales-chart-point-hit"/><circle cx={point.x} cy={point.y} r={activeSalesPoint===index?4:2.5} className="sales-chart-point"/></g>)}
      {points.filter((_,index)=>index===0||index===points.length-1||index===Math.floor((points.length-1)/2)||index===Math.floor((points.length-1)/4)||index===Math.floor((points.length-1)*3/4)).map(point=><text key={point.date} x={point.x} y={height-10} textAnchor="middle" className="sales-chart-axis">{formatDay(point.date)}</text>)}
     </svg>
-    <div className="sales-chart-footer"><span>Total omzet periode</span><strong>{money(salesSeries.reduce((sum,point)=>sum+point.revenue,0))}</strong><span>{salesSeries.reduce((sum,point)=>sum+point.transactionCount,0)} transaksi tercatat</span></div>
+    <div className="sales-chart-footer"><span>Total omzet periode</span><strong>{money(totalRevenue)}</strong><span>{totalTransactions} transaksi tercatat</span></div>
+    {salesChartError&&<p className="sales-chart-inline-error" role="status">Data grafik gagal diperbarui. Tampilan grafik dipertahankan.</p>}
+    {!salesChartLoading&&salesSeries.length===0&&!salesChartError&&<p className="sales-chart-inline-empty">Belum ada transaksi pada periode ini.</p>}
    </div>;
   })()}
  </section>
