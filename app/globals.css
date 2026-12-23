@@ -2014,3 +2014,16 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .stock-opname-detail-modal .sales-totals strong{color:#24364b}
 .stock-opname-detail-modal .balance-table th{color:#ffffff}
 .stock-opname-detail-modal .balance-table td{background:#ffffff}
+
+.stock-opname-detail-modal .sales-totals,
+.stock-opname-detail-modal .sales-totals div,
+.stock-opname-detail-modal .sales-totals span,
+.stock-opname-detail-modal .sales-totals strong{color:#ffffff!important}
+.stock-opname-detail-modal .panel-title,
+.stock-opname-detail-modal .panel-copy,
+.stock-opname-detail-modal .field,
+.stock-opname-detail-modal .balance-table td,
+.stock-opname-detail-modal .balance-table td strong,
+.stock-opname-detail-modal .balance-table td span{color:#24364b!important}
+.stock-opname-detail-modal .balance-subtext{color:#526b86!important}
+.stock-opname-detail-modal .balance-table th{color:#ffffff!important}
