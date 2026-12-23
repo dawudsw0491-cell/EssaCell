@@ -103,23 +103,22 @@ export default function StockBalancePage() {
       <section className="panel">
         <div className="panel-heading">
           <div><h2 className="panel-title">Daftar stok tersedia</h2><p className="panel-copy">Satu baris mewakili satu unit fisik. SKU membuka detail Product.</p></div>
-          <span className="balance-result-count">{filteredRows.length} / {rows.length} unit</span>
         </div>
         <div className="balance-filters" style={{ gridTemplateColumns: "minmax(240px, 1fr)" }}>
           <label className="field balance-search">Cari IMEI / SN / Product / Brand / SKU / spesifikasi
-            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Ketik untuk mencari otomatis..." />
+            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Ketik untuk mencari otomatis..." style={{ background: "#ffffff", borderColor: "#cbd5e1", color: "#173454" }} />
           </label>
         </div>
         {error && <p className="error-message" role="alert">{error}</p>}
         {loading ? <p className="panel-copy">Memuat stok tersedia...</p> : filteredRows.length === 0 ? <p className="balance-empty">{rows.length === 0 ? "Belum ada unit AVAILABLE." : "Tidak ada unit yang sesuai dengan pencarian."}</p> : (
           <div className="balance-table-wrap">
             <table className="balance-table">
-              <thead><tr><th>Product</th><th>Kode SKU</th><th>IMEI / Serial Number</th><th>Qty</th><th>Nilai modal</th><th>Status</th><th>Diterima</th></tr></thead>
+              <thead><tr><th style={{ textAlign: "center" }}>Product</th><th style={{ textAlign: "center" }}>Kode SKU</th><th style={{ textAlign: "center" }}>IMEI / Serial Number</th><th style={{ textAlign: "center" }}>Qty</th><th style={{ textAlign: "center" }}>Nilai modal</th><th style={{ textAlign: "center" }}>Status</th><th style={{ textAlign: "center" }}>Diterima</th></tr></thead>
               <tbody>{filteredRows.map(({ product, variant, unit }) => (
                 <tr key={unit.id}>
-                  <td><strong>{product.name}</strong><span className="balance-subtext">{product.brand}</span></td>
-                  <td><Link className="stock-balance-sku-link" href={"/products/" + product.id + "?sku=" + variant.id}>{variant.sku}</Link><span className="balance-subtext">{variantLabel(variant)}</span></td>
-                  <td><strong>{unit.identifier_type}: {unit.identifier}</strong></td>
+                  <td style={{ textAlign: "left" }}><strong>{product.name}</strong><span className="balance-subtext">{product.brand}</span></td>
+                  <td style={{ textAlign: "left" }}><Link className="stock-balance-sku-link" href={"/products/" + product.id + "?sku=" + variant.id}>{variant.sku}</Link><span className="balance-subtext">{variantLabel(variant)}</span></td>
+                  <td><strong>{unit.identifier}</strong></td>
                   <td>1</td>
                   <td>{money(Number(unit.acquisition_cost))}</td>
                   <td><span className="balance-status status-available">AVAILABLE</span></td>
@@ -130,7 +129,6 @@ export default function StockBalancePage() {
           </div>
         )}
       </section>
-      <p className="panel-copy balance-footnote">Sumber data: products, product_variants, inventory_units. Hanya unit berstatus AVAILABLE dan tercatat hadir secara fisik yang ditampilkan. Unit SOLD tidak ditampilkan di Stock Balance.</p>
     </main>
   );
 }
