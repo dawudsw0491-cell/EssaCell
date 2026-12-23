@@ -2001,3 +2001,16 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .stock-opname-detail-modal .panel-heading .secondary-button{flex-shrink:0}
 .stock-opname-detail-modal .balance-table-wrap{max-height:52dvh;overflow:auto}
 @media(max-width:600px){.stock-opname-detail-backdrop{padding:8px}.stock-opname-detail-modal{max-height:calc(100dvh - 16px);padding:14px}.stock-opname-detail-modal .panel-heading{align-items:flex-start;flex-direction:column}.stock-opname-detail-modal .panel-heading .secondary-button{width:100%}}
+
+.stock-opname-detail-modal{background:#ffffff;color:#24364b}
+.stock-opname-detail-modal .panel-title,
+.stock-opname-detail-modal .panel-copy,
+.stock-opname-detail-modal .field,
+.stock-opname-detail-modal .balance-table td,
+.stock-opname-detail-modal .balance-table td strong,
+.stock-opname-detail-modal .balance-table td span,
+.stock-opname-detail-modal .sales-totals div,
+.stock-opname-detail-modal .sales-totals span,
+.stock-opname-detail-modal .sales-totals strong{color:#24364b}
+.stock-opname-detail-modal .balance-table th{color:#ffffff}
+.stock-opname-detail-modal .balance-table td{background:#ffffff}
