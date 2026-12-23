@@ -186,7 +186,7 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .topbar-action:hover{background:#21466d}
 .content{color:var(--foreground)}
 .content:not(.stock-input-page) .page-title,.content:not(.stock-input-page) .panel-title,.module-card h3{color:#f4f7fc}
-.content:not(.stock-input-page) .page-description,.content:not(.stock-input-page) .panel-copy{color:#a7b3c4}
+.content:not(.stock-input-page) .page-description,.content:not(.stock-input-page) .panel-copy{color:#526b86}
 .stat-card{background:linear-gradient(135deg,#062456 0%,#123c70 68%,#1b4774 100%);border:1px solid #31547d;border-radius:16px;box-shadow:0 12px 30px #02081235}
 .stat-label{color:#c6d7ec}
 .stat-value{color:#fff}
@@ -196,7 +196,7 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .module-card p{color:#a7b3c4}
 .module-index{color:#8e8b95}
 .module-link{color:#8bbcff}
-.content:not(.stock-input-page) .field{color:#d5deea}
+.content:not(.stock-input-page) .field{color:#173454}
 .content:not(.stock-input-page) .field input,.content:not(.stock-input-page) .field select,.balance-reason-field textarea,.invoice-create-strip select{background:#0b1c30;border-color:#354c67;color:#f1f5fb}
 .content:not(.stock-input-page) .field input::placeholder,.balance-reason-field textarea::placeholder{color:#8293a8}
 .content:not(.stock-input-page) .field input:focus,.content:not(.stock-input-page) .field select:focus,.balance-reason-field textarea:focus{border-color:#6ea8f5;box-shadow:0 0 0 3px #6ea8f522}
@@ -219,9 +219,9 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .balance-modal-heading,.balance-modal-actions{border-color:#304965}
 .balance-modal-backdrop{background:#020812c9}
 .balance-table th{background:#1b3551;color:#d8e4f2}
-.balance-table td{border-color:#263b55}
-.balance-table td strong{color:#f1f5fb}
-.balance-subtext{color:#9cacc0}
+.balance-table td{border-color:#d4e0ec;color:#173454}
+.balance-table td strong{color:#173454}
+.balance-subtext{color:#60758d}
 .balance-qty-zero{background:#26384d;color:#bdc9d8}
 .balance-status{background:#26384d;color:#d4deeb}
 .status-available{background:#16a34a;color:#fff}
