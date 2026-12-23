@@ -1147,3 +1147,104 @@ body{
   .nav-item,.notification-item,.notification-trigger,.topbar-action,.module-card,
   .primary-button,.secondary-button,.remove-button{transition:none!important}
 }
+
+/* Dashboard refinement — compact summary, welcome banner and monochrome icons */
+.dashboard-content{padding-top:22px}
+.dashboard-content>.eyebrow{display:none}
+.welcome-card{
+ display:flex;align-items:center;justify-content:space-between;gap:18px;
+ min-height:104px;margin:0 0 16px;padding:17px 20px;
+ border:1px solid #c6d9ed;border-radius:15px;
+ background:linear-gradient(112deg,#dcecff 0%,#edf5ff 58%,#d4e8fb 100%);
+ box-shadow:0 7px 18px rgba(31,76,125,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.welcome-copy{min-width:0}
+.welcome-kicker{display:block;margin-bottom:5px;color:#52708f;font-size:9px;font-weight:750;letter-spacing:.12em}
+.welcome-copy h1{margin:0;color:#183c62;font-size:clamp(19px,2vw,25px);font-weight:750;letter-spacing:-.025em}
+.welcome-copy h1 span{font-size:.8em}
+.welcome-copy p{margin:5px 0 0;color:#496581;font-size:11px;line-height:1.45}
+.welcome-date{
+ display:flex;align-items:center;gap:10px;flex:0 0 auto;min-width:190px;
+ padding:10px 12px;border:1px solid #c5d8ec;border-radius:12px;
+ background:rgba(255,255,255,.66);color:#244b72;
+}
+.welcome-calendar{width:27px;height:27px;display:grid;place-items:center;color:#315f91}
+.welcome-calendar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.welcome-date strong,.welcome-date small{display:block}
+.welcome-date strong{font-size:10px;font-weight:750}
+.welcome-date small{margin-top:4px;color:#617a95;font-size:9px}
+.dashboard-summary{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px;
+}
+.dashboard-summary-card{
+ min-width:0;min-height:112px;padding:15px 17px;display:flex;flex-direction:column;justify-content:center;gap:8px;
+ border:1px solid #315b83;border-radius:14px;
+ background:linear-gradient(145deg,#123d6c 0%,#174d83 58%,#1c568e 100%);
+ color:#f5f9ff;box-shadow:0 8px 20px rgba(17,55,96,.13),inset 0 1px 0 rgba(255,255,255,.09);
+}
+.summary-label{color:#c8d9ec;font-size:11px;font-weight:600}
+.summary-value{color:#fff;font-size:clamp(18px,1.7vw,23px);font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere}
+.dashboard-summary-card>small{color:#b6cbe0;font-size:9px}
+.dashboard-summary-dual{gap:6px}
+.dashboard-summary-dual>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:4px}
+.dashboard-summary-dual>div+div{border-top:1px solid rgba(211,230,250,.2)}
+.dashboard-summary-dual>div span{color:#b9cde2;font-size:10px;white-space:nowrap}
+.dashboard-summary-dual>div strong{color:#fff;font-size:clamp(12px,1.25vw,16px);text-align:right;overflow-wrap:anywhere}
+.dashboard-monitor-heading{margin:0 0 8px;padding:3px 2px}
+.dashboard-content>.panel{margin-top:12px}
+.topbar-heading .eyebrow,.topbar-breadcrumb-separator{display:none!important}
+.topbar-heading strong{margin:0!important}
+.topbar-account-group{
+ display:flex;align-items:center;gap:0;padding:4px;
+ border:1px solid #c9d9e9;border-radius:13px;
+ background:rgba(255,255,255,.78);
+ box-shadow:0 4px 12px rgba(36,81,130,.07),inset 0 1px 0 #fff;
+}
+.topbar-account-group .notification-trigger{
+ min-height:34px;padding:0 9px;border:0;border-radius:9px;
+ background:transparent;box-shadow:none;color:#315b83;
+}
+.topbar-account-group .notification-trigger:hover,.topbar-account-group .notification-trigger.is-open{
+ background:#e9f2fc;box-shadow:none;transform:none;
+}
+.notification-bell{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar-account-group .user-profile{
+ min-height:35px;padding:2px 9px 2px 5px;border:0;border-left:1px solid #d5e1ed;border-radius:0;background:transparent;box-shadow:none;
+}
+.topbar-account-group .user-profile-copy{display:grid;gap:2px}
+.topbar-account-group .user-profile-caption{font-size:8px;letter-spacing:.06em;color:#6b8097}
+.topbar-account-group .user-identity{font-size:11px;font-weight:700;color:#244b72}
+.topbar-account-group .user-avatar{width:28px;height:28px;flex-basis:28px;background:#d9e9fa;color:#244b72;border:1px solid #b8cee5}
+.topbar-action{white-space:nowrap}
+.topbar-action .logout-symbol{display:inline-flex;align-items:center;justify-content:center}
+button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
+@media(max-width:1000px){.dashboard-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .dashboard-content{padding-top:14px}
+ .welcome-card{min-height:90px;padding:13px 14px;gap:9px}
+ .welcome-date{min-width:0;padding:8px;gap:6px}
+ .welcome-date strong{font-size:9px}
+ .welcome-date small{font-size:8px}
+ .welcome-copy p{max-width:230px;font-size:10px}
+ .dashboard-summary{gap:9px;margin-bottom:17px}
+ .dashboard-summary-card{min-height:98px;padding:12px}
+ .dashboard-summary-dual>div{align-items:flex-start;flex-direction:column;gap:2px}
+ .dashboard-summary-dual>div strong{text-align:left}
+ .topbar{padding:7px 12px}
+ .topbar-heading strong{font-size:13px}
+ .topbar-user{gap:6px}
+ .topbar-account-group{padding:3px}
+ .topbar-account-group .notification-trigger{min-width:34px;width:34px;padding:0}
+ .topbar-account-group .user-profile{padding:2px 5px 2px 6px}
+ .topbar-account-group .user-identity{max-width:78px}
+ .topbar-action{min-width:34px;width:34px;min-height:34px;padding:0;font-size:0}
+ .topbar-action .logout-symbol{font-size:16px}
+ .notification-panel{top:62px}
+}
+@media(max-width:420px){
+ .welcome-card{align-items:flex-start;flex-direction:column}
+ .welcome-date{align-self:stretch}
+ .dashboard-summary-card{min-height:90px;padding:10px}
+ .summary-value{font-size:16px}
+ .dashboard-summary-dual>div strong{font-size:12px}
+}
