@@ -657,3 +657,12 @@ body{font-weight:var(--font-regular)}
   .login-card{width:min(390px,100%);padding:24px 22px 18px;gap:12px}
   .login-card .field input{min-height:50px}
 }
+
+
+/* Login and Create Account field labels: high-contrast black text. */
+.login-card .field{
+  color:#111111!important;
+}
+.login-card .field input{
+  color:#111111;
+}
