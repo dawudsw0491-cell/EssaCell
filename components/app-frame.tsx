@@ -585,7 +585,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                           <span>{item.description}</span>
                           <small>{formatActivityDate(item.createdAt)}</small>
                         </span>
-                        {!readNotificationIds.includes(item.id) && <span className="notification-unread-dot" aria-label="Belum dibaca" />}
                       </button>
                     ))}
                   </div>
