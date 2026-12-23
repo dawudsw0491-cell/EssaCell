@@ -1533,69 +1533,28 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 }
 
 
-/* Single active-account/logout control: one continuous interactive card */
+/* Standalone logout control styled as a compact account pill */
 .topbar-account-group .user-profile-logout{
- min-height:39px;
- min-width:0;
- display:inline-flex;
- align-items:center;
- justify-content:flex-start;
- gap:9px;
- padding:3px 6px 3px 5px;
- border:1px solid #c2d5e8;
- border-radius:13px;
- background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(231,241,251,.94));
- box-shadow:0 3px 10px rgba(36,81,130,.09),inset 0 1px 0 #fff;
- color:#244b72;
- cursor:pointer;
- text-align:left;
- transition:transform .13s ease,box-shadow .13s ease,border-color .13s ease;
+ min-height:39px;min-width:92px;padding:0 13px;gap:7px;
+ display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid #cbdced;border-radius:13px;
+ background:rgba(255,255,255,.82);
+ color:#294f73;box-shadow:0 3px 9px rgba(36,81,130,.07),inset 0 1px 0 #fff;
+ font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;text-align:center;
+ transition:transform .13s ease,box-shadow .13s ease;
 }
 .topbar-account-group .user-profile-logout:hover:not(:disabled){
- transform:translateY(-1px);
- border-color:#9fbad5;
- box-shadow:0 6px 15px rgba(36,81,130,.14),inset 0 1px 0 #fff;
+ background:rgba(255,255,255,.94);color:#294f73;
+ box-shadow:0 5px 13px rgba(36,81,130,.12);transform:translateY(-1px);
 }
-.topbar-account-group .user-profile-logout:active:not(:disabled){
- transform:translateY(0) scale(.985);
- box-shadow:0 2px 5px rgba(36,81,130,.10),inset 0 1px 2px rgba(36,81,130,.08);
-}
-.topbar-account-group .user-profile-logout:focus-visible{
- outline:3px solid rgba(69,132,190,.3);
- outline-offset:2px;
-}
-.topbar-account-group .user-profile-logout:disabled{opacity:.68;cursor:wait}
-.topbar-account-group .user-profile-logout .user-profile-copy{flex:1;min-width:0}
-.topbar-account-group .user-profile-logout .user-identity{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar-account-group .user-profile-logout-action{
- min-height:29px;
- display:inline-flex;
- flex:0 0 auto;
- align-items:center;
- justify-content:center;
- gap:5px;
- padding:0 9px;
- border-left:1px solid #d5e2ef;
- border-radius:0 8px 8px 0;
- color:#a23d50;
- font-size:10px;
- font-weight:750;
- white-space:nowrap;
-}
-.topbar-account-group .user-profile-logout:hover:not(:disabled) .user-profile-logout-action{
- color:#8f293d;
-}
-.topbar-account-group .user-profile-logout-action .logout-symbol{font-size:14px;line-height:1}
+.topbar-account-group .user-profile-logout:active:not(:disabled){transform:translateY(0) scale(.98)}
+.topbar-account-group .user-profile-logout:focus-visible{outline:2px solid #6b9dc9;outline-offset:2px}
+.topbar-account-group .user-profile-logout:disabled{opacity:.6;cursor:wait}
+.topbar-account-group .user-profile-logout .logout-symbol{display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;color:#365e84}
 @media(max-width:760px){
- .topbar-account-group .user-profile-logout{
-  min-height:37px;max-width:190px;padding:2px 5px 2px 4px;gap:6px;
- }
- .topbar-account-group .user-profile-logout .user-avatar{width:30px;height:30px;flex-basis:30px}
- .topbar-account-group .user-profile-logout .user-identity{max-width:72px}
- .topbar-account-group .user-profile-logout-action{min-height:27px;padding:0 6px;font-size:9px;gap:3px}
+ .topbar-account-group .user-profile-logout{min-height:36px;min-width:78px;padding:0 10px;gap:6px;font-size:10px}
+ .topbar-account-group .user-profile-logout .logout-symbol{font-size:14px}
 }
 @media(max-width:420px){
- .topbar-account-group .user-profile-logout{max-width:165px;gap:5px}
- .topbar-account-group .user-profile-logout .user-identity{max-width:58px}
- .topbar-account-group .user-profile-logout-action{padding:0 5px}
+ .topbar-account-group .user-profile-logout{min-width:70px;padding:0 8px;gap:5px}
 }
