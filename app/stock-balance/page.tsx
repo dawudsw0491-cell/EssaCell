@@ -23,6 +23,12 @@ export default function StockBalancePage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
   const [activeAction, setActiveAction] = useState<{ unit: Unit; action: "EDIT" | "VOID" } | null>(null);
+  useEffect(() => {
+    if (!activeAction) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !savingUnit) setActiveAction(null); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeAction, savingUnit]);
   const [costDraft, setCostDraft] = useState("");
   const [reasonDraft, setReasonDraft] = useState("");
   const [skuDraft, setSkuDraft] = useState({ network: "", ram: "", rom: "", color: "", warranty_type: "" });
