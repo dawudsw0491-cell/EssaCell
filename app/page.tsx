@@ -1,7 +1,6 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
-import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 
 type MonitorItem={product_id:string;variant_id:string;product_name:string;brand:string;sku:string;variant_label:string;available_units:number;days_without_sale?:number;last_sale_date?:string|null;first_received_date?:string|null};
@@ -10,7 +9,6 @@ type MonitorUnit={id:string;product_id:string;variant_id:string;identifier_type:
 type SalesPoint={date:string;revenue:number;transactionCount:number};
 type PaymentMix={method:string;amount:number};
 type RecentSale={id:string;transaction_number:string;customer_name:string|null;total_amount:number;created_at:string};
-type LowStock={key:string;name:string;brand:string;sku:string;variant:string;units:number};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const modules=[["Stock Input","Pusat pembentukan produk, varian, SKU, identitas IMEI/SN, dan penerimaan unit.","/stock-input"],["Stock Balance","Saldo persediaan yang dihitung dari seluruh pergerakan Stock Ledger.","/stock-balance"],["Stock Opname","Sesi hitung fisik, rekonsiliasi, dan penyesuaian terotorisasi.","/stock-opname"],["Sales","Penjualan unit dan pengakuan omzet serta HPP.","/sales"],["Accounting","Modal, jurnal debit-kredit, closebook, dan penarikan laba.","/accounting"]];
 function ProductList({title,caption,items,units}:{title:string;caption:string;items:MonitorItem[];units:MonitorUnit[]}){
@@ -28,8 +26,8 @@ export default function HomePage(){
  const [salesSeries,setSalesSeries]=useState<SalesPoint[]>([]);
  const [salesChartLoading,setSalesChartLoading]=useState(true),[salesChartError,setSalesChartError]=useState("");
  const [activeSalesPoint,setActiveSalesPoint]=useState<number|null>(null);
- const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]),[recentSales,setRecentSales]=useState<RecentSale[]>([]),[lowStock,setLowStock]=useState<LowStock[]>([]),[reorderSkuCount,setReorderSkuCount]=useState(0);
- const [overviewLoading,setOverviewLoading]=useState(true),[overviewError,setOverviewError]=useState("");
+ const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]);
+ const [overviewLoading,setOverviewLoading]=useState(true);
  useEffect(()=>{
   let active=true;
   async function loadSalesChart(){
@@ -63,41 +61,15 @@ export default function HomePage(){
   let active=true;
   async function loadDashboardPanels(){
    setOverviewLoading(true);setOverviewError("");
-   const [sales,payments,units]=await Promise.all([
-    db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_at").order("created_at",{ascending:false}).limit(5),
+   const [payments,units]=await Promise.all([
     db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}).limit(500),
     db.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true)
    ]);
    if(!active)return;
-   const failures=[sales.error,payments.error,units.error].filter(Boolean);
-   if(failures.length)setOverviewError(failures.map(x=>x!.message).join(" · "));
-   setRecentSales((sales.data??[]) as RecentSale[]);
    setMonitorUnits((units.data??[]) as MonitorUnit[]);
    const mix=new Map<string,number>();
    for(const row of payments.data??[]){const method=String(row.method||"Lainnya");mix.set(method,(mix.get(method)||0)+Number(row.amount||0));}
    setPaymentMix(Array.from(mix,([method,amount])=>({method,amount})).sort((a,b)=>b.amount-a.amount));
-   const availableByVariant=new Map<string,number>();
-   for(const unit of units.data??[]){
-    availableByVariant.set(unit.variant_id,(availableByVariant.get(unit.variant_id)||0)+1);
-   }
-   const [products,variants]=await Promise.all([
-    db.from("products").select("id,name,brand").order("name"),
-    db.from("product_variants").select("id,product_id,sku,ram,rom,color").order("sku")
-   ]);
-   if(!active)return;
-   if(products.error||variants.error){
-    setOverviewError([products.error?.message,variants.error?.message].filter(Boolean).join(" · "));
-    setLowStock([]);
-    setReorderSkuCount(0);
-   }else{
-    const productMap=new Map((products.data??[]).map((x:any)=>[x.id,x]));
-    const needsReorder=(variants.data??[]).filter((variant:any)=>(availableByVariant.get(variant.id)||0)===0);
-    setReorderSkuCount(needsReorder.length);
-    setLowStock(needsReorder.slice(0,6).map((variant:any)=>{
-     const product=productMap.get(variant.product_id) as any;
-     return {key:variant.product_id+":"+variant.id,name:product?.name||"Produk",brand:product?.brand||"",sku:variant.sku||"—",variant:[variant.ram,variant.rom,variant.color].filter(Boolean).join(" / ")||"Varian",units:0};
-    }));
-   }
    setOverviewLoading(false);
   }
   void loadDashboardPanels();
@@ -202,15 +174,6 @@ export default function HomePage(){
    </div>}
   </section>
  </section>
- <section className="dashboard-operations-grid dashboard-operations-grid-single" aria-label="Monitoring kebutuhan pengadaan">  <section className="dashboard-low-stock-card dashboard-panel">
-   <div className="sales-chart-header"><div><h2>Monitoring Kebutuhan Pengadaan</h2><p>SKU tanpa unit tersedia dan perlu ditindaklanjuti untuk pengadaan.</p></div><div className="dashboard-reorder-summary"><strong>{reorderSkuCount}</strong><span>SKU perlu pengadaan</span></div><Link href="/stock-balance">Lihat stok</Link></div>
-   {overviewLoading?<div className="dashboard-panel-empty">Memuat status persediaan...</div>:lowStock.length===0?<div className="dashboard-panel-empty">Tidak ada SKU yang kehabisan persediaan.</div>:<div className="dashboard-low-stock-list">
-    {lowStock.map(item=><div className="dashboard-low-stock-row" key={item.key}><span className="dashboard-stock-icon">▣</span><div><strong>{item.name}</strong><small>{item.brand} · {item.sku} · {item.variant}</small></div><b>HABIS</b></div>)}
-   </div>}
-   {reorderSkuCount>lowStock.length&&<p className="dashboard-reorder-more">Menampilkan {lowStock.length} dari {reorderSkuCount} SKU. Buka Stock Balance untuk daftar lengkap.</p>}
-  </section>
- </section>
-
  <div className="panel-heading dashboard-monitor-heading"><div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
  <section className="dashboard-monitor-grid" aria-label="Monitoring pergerakan produk">
   <ProductList title="FAST MOVING" caption="Terjual pada dua hari berturut-turut." items={monitor.fast_moving??[]} units={monitorUnits}/>
