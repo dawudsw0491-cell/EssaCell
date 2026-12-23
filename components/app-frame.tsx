@@ -552,7 +552,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
             <p className="activity-detail-text">{selectedNotification.detail}</p>
             <dl className="activity-detail-meta">
               <div><dt>Waktu</dt><dd>{formatActivityDate(selectedNotification.createdAt)}</dd></div>
-              <div><dt>Pelaku</dt><dd>{selectedNotification.actorId === authUserId ? "Anda" : selectedNotification.actorId ? "Pengguna lain" : "Tidak tercatat"}</dd></div>
+              <div><dt>Peran Pengguna</dt><dd>{selectedNotification.actorId === authUserId ? (identity.trim() || "Tidak tersedia") : selectedNotification.actorId ? "Peran tidak tersedia" : "Tidak tercatat"}</dd></div>
               <div><dt>Referensi</dt><dd>{selectedNotification.sourceId ?? "—"}</dd></div>
               <div><dt>Kategori</dt><dd>{selectedNotification.category.toUpperCase()}</dd></div>
             </dl>
