@@ -17,16 +17,12 @@ export default function SalesHistoryPanel(){
  const [rows,setRows]=useState<SaleRow[]>([]),[items,setItems]=useState<Record<string,SaleItem[]>>({}),[payments,setPayments]=useState<Record<string,Payment[]>>({});
  const [search,setSearch]=useState(""),[from,setFrom]=useState(""),[to,setTo]=useState("");
  const [loading,setLoading]=useState(true),[loadingMore,setLoadingMore]=useState(false),[hasMore,setHasMore]=useState(false),[error,setError]=useState("");
- const [today,setToday]=useState({count:0,units:0,revenue:0,cost:0,profit:0}),[lifetime,setLifetime]=useState({count:0,units:0,revenue:0,cost:0,profit:0});
+ const [lifetime,setLifetime]=useState({count:0,units:0,revenue:0,cost:0,profit:0});
  const loadSummary=useCallback(async()=>{
   const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);
-  const [d,a]=await Promise.all([
-   db.rpc("get_sales_daily_summary",{p_start:start.toISOString(),p_end:end.toISOString()}),
-   db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"})
-  ]);
-  if(d.error||a.error){setError(d.error?.message||a.error?.message||"Gagal memuat ringkasan.");return;}
-  const map=(x:any)=>({count:Number(x?.transaction_count??0),units:Number(x?.unit_count??0),revenue:Number(x?.revenue??0),cost:Number(x?.cost??0),profit:Number(x?.profit??0)});
-  setToday(map(d.data));setLifetime(map(a.data));
+  const {data,error}=await db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"});
+  if(error){setError(error.message||"Gagal memuat ringkasan.");return;}
+  setLifetime({count:Number(data?.transaction_count??0),units:Number(data?.unit_count??0),revenue:Number(data?.revenue??0),cost:Number(data?.cost??0),profit:Number(data?.profit??0)});
  },[db]);
  const loadPage=useCallback(async(offset:number,replace:boolean)=>{
   let query=db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,total_cost,gross_profit,created_at").order("created_at",{ascending:false}).range(offset,offset+PAGE_SIZE-1);
@@ -55,7 +51,7 @@ export default function SalesHistoryPanel(){
   return [r.transaction_number,r.customer_name??"",itemText].join(" ").toLowerCase().includes(term);
  });
  async function more(){setLoadingMore(true);await loadPage(rows.length,false);setLoadingMore(false);}
- const summaryCards=[["Transaksi hari ini",today.count],["Unit terjual hari ini",today.units],["Omzet hari ini",money(today.revenue)],["HPP hari ini",money(today.cost)],["Laba hari ini",money(today.profit)],["Omzet keseluruhan",money(lifetime.revenue)],["HPP keseluruhan",money(lifetime.cost)],["Laba keseluruhan",money(lifetime.profit)] ] as const;
+ const summaryCards=[["Omzet keseluruhan",money(lifetime.revenue)],["HPP keseluruhan",money(lifetime.cost)],["Laba keseluruhan",money(lifetime.profit)]] as const;
  return <section className="sales-history-panel">
   <div className="balance-title-row"><div><div className="eyebrow">Sales / Riwayat</div><h2 className="panel-title">Daftar Penjualan</h2><p className="panel-copy">Rincian setiap unit terjual, termasuk varian, IMEI, HPP, harga jual, dan laba.</p></div><Link className="secondary-button" href="/sales/invoices">Daftar Invoice</Link></div>
   <section className="sales-summary">{summaryCards.map(([label,value])=><article className="stat-card" key={label}><div className="stat-label">{label}</div><div className="stat-value">{typeof value==="number"?value.toLocaleString("id-ID"):value}</div></article>)}</section>
