@@ -41,11 +41,27 @@ export default function InvoiceDetail(){
  if(error)return <main className="content"><div className="eyebrow">SALES / INVOICE</div><section className="invoice-error"><strong>Invoice tidak dapat dibuka</strong><p>{error}</p><Link className="secondary-button" href="/sales/invoices">Kembali ke daftar invoice</Link></section></main>;
  const tx=invoice.sales_transactions;
  const paymentTotal=payments.reduce((sum,p)=>sum+Number(p.amount??0),0);
+ const invoiceDate=new Date(invoice.created_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+ const whatsappMessage=[
+  "INVOICE ESA CELL",
+  "No: "+invoice.invoice_number,
+  "Tanggal: "+invoiceDate,
+  "Transaksi: "+tx.transaction_number,
+  "Pelanggan: "+(tx.customer_name||"Pelanggan umum"),
+  "",
+  "Rincian:",
+  ...items.map((item,index)=>(index+1)+". "+item.product_name+" · "+(item.variant_label||"")+" · "+item.identifier_type+": "+item.identifier+" · "+money(Number(item.sale_price))),
+  "",
+  "Status: "+(paymentTotal>=Number(tx.total_amount??0)?"LUNAS":"BELUM LUNAS"),
+  "Total: "+money(Number(tx.total_amount)),
+  "Terima kasih telah bertransaksi dengan ESA CELL."
+ ].join("\n");
+ const whatsappUrl="https://wa.me/?text="+encodeURIComponent(whatsappMessage);
  const paymentStatus=payments.length===0?"PEMBAYARAN TIDAK TERVERIFIKASI":paymentTotal<Number(tx.total_amount??0)?"PEMBAYARAN TIDAK LENGKAP":"LUNAS";
  return <main className="content invoice-page">
   <div className="balance-title-row invoice-actions">
    <div><div className="eyebrow">SALES / DOKUMEN PENJUALAN</div><h1 className="page-title">Invoice</h1><p className="page-description">Dokumen transaksi penjualan ESA CELL.</p></div>
-   <div className="invoice-toolbar"><button className="primary-button" onClick={()=>window.print()}>Cetak / PDF</button><Link className="secondary-button" href="/sales/invoices">Kembali</Link></div>
+   <div className="invoice-toolbar"><button className="secondary-button" type="button" onClick={()=>window.print()}>Cetak</button><button className="primary-button" type="button" onClick={()=>window.print()}>Simpan PDF</button><a className="secondary-button invoice-whatsapp-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Kirim WhatsApp</a><Link className="secondary-button" href="/sales/invoices">Kembali</Link></div>
   </div>
   <article className="invoice-sheet">
    <header className="invoice-sheet-header">
@@ -53,7 +69,7 @@ export default function InvoiceDetail(){
     <div className="invoice-heading"><span>INVOICE</span><strong>{invoice.invoice_number}</strong></div>
    </header>
    <section className="invoice-information">
-    <div><span>TANGGAL</span><strong>{new Date(invoice.created_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})}</strong></div>
+    <div><span>TANGGAL</span><strong>{invoiceDate}</strong></div>
     <div><span>NO. TRANSAKSI</span><strong>{tx.transaction_number}</strong></div>
     <div><span>PELANGGAN</span><strong>{tx.customer_name||"Pelanggan umum"}</strong></div>
     <div><span>STATUS PEMBAYARAN</span><strong>{paymentStatus}</strong></div>
