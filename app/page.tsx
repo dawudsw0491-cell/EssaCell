@@ -7,6 +7,9 @@ import {createClient} from "@/lib/supabase/client";
 type MonitorItem={product_id:string;variant_id:string;product_name:string;brand:string;sku:string;variant_label:string;available_units:number;days_without_sale?:number;last_sale_date?:string|null;first_received_date?:string|null};
 type Monitoring={fast_moving:MonitorItem[];slow_moving:MonitorItem[];unsold_five_days:MonitorItem[];as_of:string};
 type SalesPoint={date:string;revenue:number;transactionCount:number};
+type PaymentMix={method:string;amount:number};
+type RecentSale={id:string;transaction_number:string;customer_name:string|null;total_amount:number;created_at:string};
+type LowStock={key:string;name:string;brand:string;sku:string;variant:string;units:number};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const modules=[["Stock Input","Pusat pembentukan produk, varian, SKU, identitas IMEI/SN, dan penerimaan unit.","/stock-input"],["Stock Balance","Saldo persediaan yang dihitung dari seluruh pergerakan Stock Ledger.","/stock-balance"],["Stock Opname","Sesi hitung fisik, rekonsiliasi, dan penyesuaian terotorisasi.","/stock-opname"],["Sales","Penjualan unit dan pengakuan omzet serta HPP.","/sales"],["Accounting","Modal, jurnal debit-kredit, closebook, dan penarikan laba.","/accounting"]];
 function ProductList({title,caption,items,kind}:{title:string;caption:string;items:MonitorItem[];kind:"fast"|"slow"|"aged"}){
@@ -21,6 +24,8 @@ export default function HomePage(){
  const [salesSeries,setSalesSeries]=useState<SalesPoint[]>([]);
  const [salesChartLoading,setSalesChartLoading]=useState(true),[salesChartError,setSalesChartError]=useState("");
  const [activeSalesPoint,setActiveSalesPoint]=useState<number|null>(null);
+ const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]),[recentSales,setRecentSales]=useState<RecentSale[]>([]),[lowStock,setLowStock]=useState<LowStock[]>([]);
+ const [overviewLoading,setOverviewLoading]=useState(true),[overviewError,setOverviewError]=useState("");
  useEffect(()=>{
   let active=true;
   async function loadSalesChart(){
@@ -50,6 +55,43 @@ export default function HomePage(){
   void loadSalesChart();
   return()=>{active=false;};
  },[db,chartRange]);
+ useEffect(()=>{
+  let active=true;
+  async function loadDashboardPanels(){
+   setOverviewLoading(true);setOverviewError("");
+   const [sales,payments,units]=await Promise.all([
+    db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_at").order("created_at",{ascending:false}).limit(5),
+    db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}).limit(500),
+    db.from("inventory_units").select("id,product_id,variant_id").eq("status","AVAILABLE").eq("is_present",true)
+   ]);
+   if(!active)return;
+   const failures=[sales.error,payments.error,units.error].filter(Boolean);
+   if(failures.length)setOverviewError(failures.map(x=>x!.message).join(" · "));
+   setRecentSales((sales.data??[]) as RecentSale[]);
+   const mix=new Map<string,number>();
+   for(const row of payments.data??[]){const method=String(row.method||"Lainnya");mix.set(method,(mix.get(method)||0)+Number(row.amount||0));}
+   setPaymentMix(Array.from(mix,([method,amount])=>({method,amount})).sort((a,b)=>b.amount-a.amount));
+   const grouped=new Map<string,{productId:string;variantId:string;units:number}>();
+   for(const unit of units.data??[]){const key=unit.product_id+":"+unit.variant_id;const item=grouped.get(key)||{productId:unit.product_id,variantId:unit.variant_id,units:0};item.units++;grouped.set(key,item);}
+   const low=Array.from(grouped.values()).filter(item=>item.units>0&&item.units<=5).sort((a,b)=>a.units-b.units).slice(0,6);
+   const productIds=Array.from(new Set(low.map(x=>x.productId)));
+   const variantIds=Array.from(new Set(low.map(x=>x.variantId)));
+   const [products,variants]=await Promise.all([
+    productIds.length?db.from("products").select("id,name,brand").in("id",productIds):Promise.resolve({data:[],error:null}),
+    variantIds.length?db.from("product_variants").select("id,sku,ram,rom,color").in("id",variantIds):Promise.resolve({data:[],error:null})
+   ]);
+   if(!active)return;
+   const productMap=new Map((products.data??[]).map((x:any)=>[x.id,x]));
+   const variantMap=new Map((variants.data??[]).map((x:any)=>[x.id,x]));
+   setLowStock(low.map(item=>{
+    const product=productMap.get(item.productId) as any,variant=variantMap.get(item.variantId) as any;
+    return {key:item.productId+":"+item.variantId,name:product?.name||"Produk",brand:product?.brand||"",sku:variant?.sku||"—",variant:[variant?.ram,variant?.rom,variant?.color].filter(Boolean).join(" / ")||"Varian",units:item.units};
+   }));
+   setOverviewLoading(false);
+  }
+  void loadDashboardPanels();
+  return()=>{active=false;};
+ },[db]);
  useEffect(()=>{let active=true;async function load(){
   setLoading(true);setError("");
   const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);
@@ -103,7 +145,8 @@ export default function HomePage(){
    <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
   </article>
  </section>
- <section className="sales-chart-card" aria-label="Grafik penjualan harian">
+ <section className="dashboard-analytics-grid" aria-label="Analisis penjualan">
+   <section className="sales-chart-card dashboard-panel" aria-label="Grafik penjualan harian">
   <div className="sales-chart-header">
    <div><h2>Penjualan Harian</h2><p>Omzet transaksi yang berhasil disimpan dalam sistem.</p></div>
    <div className="sales-chart-ranges" role="group" aria-label="Rentang grafik penjualan">
@@ -133,6 +176,28 @@ export default function HomePage(){
    </div>;
   })()}
  </section>
+  <section className="sales-composition-card dashboard-panel">
+   <div className="sales-chart-header"><div><h2>Komposisi Penjualan</h2><p>Distribusi berdasarkan metode pembayaran.</p></div></div>
+   {overviewLoading?<div className="dashboard-panel-empty">Memuat komposisi...</div>:paymentMix.length===0?<div className="dashboard-panel-empty">Belum ada transaksi pembayaran.</div>:<div className="payment-mix-list">
+    {paymentMix.map((item,index)=>{const total=paymentMix.reduce((sum,x)=>sum+x.amount,0);const percent=total?item.amount/total*100:0;return <div className="payment-mix-row" key={item.method}><div className="payment-mix-label"><span className={"payment-mix-dot tone-"+(index%4)}></span><strong>{item.method}</strong><b>{percent.toLocaleString("id-ID",{maximumFractionDigits:1})}%</b></div><div className="payment-mix-track"><span className={"tone-fill-"+(index%4)} style={{width:percent+"%"}}/></div><small>{money(item.amount)}</small></div>})}
+   </div>}
+  </section>
+ </section>
+ <section className="dashboard-operations-grid" aria-label="Aktivitas dan stok">
+  <section className="dashboard-activity-card dashboard-panel">
+   <div className="sales-chart-header"><div><h2>Aktivitas Terakhir</h2><p>Transaksi penjualan terbaru.</p></div><Link href="/sales">Lihat semua</Link></div>
+   {overviewLoading?<div className="dashboard-panel-empty">Memuat aktivitas...</div>:recentSales.length===0?<div className="dashboard-panel-empty">Belum ada transaksi penjualan.</div>:<div className="dashboard-activity-list">
+    {recentSales.map(item=><div className="dashboard-activity-row" key={item.id}><span className="dashboard-activity-icon">Rp</span><div><strong>{item.customer_name||"Pelanggan umum"}</strong><small>{item.transaction_number} · {new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(item.created_at))}</small></div><b>{money(Number(item.total_amount||0))}</b></div>)}
+   </div>}
+  </section>
+  <section className="dashboard-low-stock-card dashboard-panel">
+   <div className="sales-chart-header"><div><h2>Stok Menipis (≤ 5 Unit)</h2><p>Varian dengan stok tersedia paling rendah.</p></div><Link href="/stock-balance">Lihat stok</Link></div>
+   {overviewLoading?<div className="dashboard-panel-empty">Memuat stok...</div>:lowStock.length===0?<div className="dashboard-panel-empty">Tidak ada varian dengan stok 5 unit atau kurang.</div>:<div className="dashboard-low-stock-list">
+    {lowStock.map(item=><div className="dashboard-low-stock-row" key={item.key}><span className="dashboard-stock-icon">▣</span><div><strong>{item.name}</strong><small>{item.brand} · {item.sku} · {item.variant}</small></div><b>{item.units}</b></div>)}
+   </div>}
+  </section>
+ </section>
+
  <div className="panel-heading dashboard-monitor-heading"><div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
  <section className="dashboard-monitor-grid" aria-label="Ringkasan pergerakan produk">
   <ProductList title="Fast Moving" caption="Terjual pada dua hari berturut-turut." items={monitor.fast_moving??[]} kind="fast"/>
