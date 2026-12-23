@@ -10,7 +10,6 @@ type Variant = { id: string; product_id: string; sku: string; network: string | 
 type Unit = { id: string; product_id: string; variant_id: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string };
 type StockRow = { product: Product; variant: Variant; unit: Unit };
 
-const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
 const variantLabel = (variant: Variant) => [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan";
 
@@ -79,21 +78,9 @@ export default function StockBalancePage() {
     ].filter(Boolean).join(" ").toLocaleLowerCase("id-ID").includes(query));
   }, [rows, search]);
 
-  const totals = useMemo(() => ({
-    availableQty: rows.length,
-    availableValue: rows.reduce((sum, row) => sum + Number(row.unit.acquisition_cost || 0), 0),
-    skuCount: new Set(rows.map(row => row.variant.id)).size
-  }), [rows]);
-
   return (
     <main className="content">
-      <section className="balance-stats">
-        <article className="stat-card balance-stat-card"><div className="stat-label">Unit tersedia</div><div className="stat-value">{totals.availableQty.toLocaleString("id-ID")}</div></article>
-        <article className="stat-card balance-stat-card"><div className="stat-label">Nilai modal tersedia</div><div className="stat-value balance-money">{money(totals.availableValue)}</div></article>
-        <article className="stat-card balance-stat-card"><div className="stat-label">SKU dengan stok</div><div className="stat-value">{totals.skuCount.toLocaleString("id-ID")}</div></article>
-      </section>
-
-      <section className="panel">
+      <section className="panel" style={{ marginTop: 0 }}>
         <div className="panel-heading">
           <div><h2 className="panel-title">Daftar stok tersedia</h2><p className="panel-copy">Satu baris mewakili satu unit fisik. SKU membuka detail Product.</p></div>
         </div>
