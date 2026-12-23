@@ -561,3 +561,13 @@ button:disabled,.primary-button:disabled,.secondary-button:disabled,.remove-butt
 html,body,button,input,select,textarea{font-family:var(--font-roboto),"Roboto",Arial,Helvetica,sans-serif}
 body{font-weight:var(--font-regular)}
 .brand-mark,.login-brand-mark{display:none!important}
+
+
+/* Login placeholders: concise italic Roboto examples. */
+.login-card .field input::placeholder{
+  font-family:var(--font-roboto),"Roboto",Arial,Helvetica,sans-serif;
+  font-style:italic;
+  font-weight:400;
+  color:#8196af;
+  opacity:1;
+}
