@@ -1,0 +1,15 @@
+alter publication supabase_realtime add table
+  public.products,
+  public.product_variants,
+  public.inventory_units,
+  public.sales_invoices,
+  public.stock_receipts,
+  public.stock_receipt_items,
+  public.inventory_unit_audit,
+  public.stock_ledger,
+  public.stock_opname_sessions,
+  public.stock_opname_lines,
+  public.accounting_expenses,
+  public.accounting_profit_withdrawals,
+  public.accounting_closebooks,
+  public.accounting_journals;
