@@ -3,10 +3,11 @@ create sequence if not exists public.inventory_unit_sku_seq start 1;
 
 select setval(
   'public.inventory_unit_sku_seq',
-  greatest(
-    coalesce((select max((regexp_match(sku, '^ESC-([0-9]+)$'))[1]::bigint) from public.product_variants where sku ~ '^ESC-[0-9]+$'), 0),
-    coalesce((select max((regexp_match(unit_sku, '^ESC-([0-9]+)$'))[1]::bigint) from public.inventory_units where unit_sku ~ '^ESC-[0-9]+$'), 0)
-  ) + 1,
+  coalesce((
+    select max((regexp_match(sku, '^ESC-([0-9]+)$'))[1]::bigint) + 1
+    from public.product_variants
+    where sku ~ '^ESC-[0-9]+$'
+  ), 1),
   false
 );
 
