@@ -1379,16 +1379,6 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  color:#f4f8fc;box-shadow:0 8px 20px rgba(20,57,91,.16),inset 0 1px 0 rgba(255,255,255,.18);
  cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
 }
-.dashboard-monitor-tile:before{
- content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.16;
- background:repeating-linear-gradient(135deg,transparent 0 17px,rgba(158,198,231,.34) 18px,transparent 19px 34px),linear-gradient(135deg,transparent 55%,rgba(82,153,209,.38));
- mask-image:linear-gradient(135deg,#000 0%,transparent 72%);
-}
-.dashboard-monitor-tile:after{
- content:"";position:absolute;z-index:-1;width:170px;height:90px;right:-48px;bottom:-55px;
- border:1px solid rgba(142,195,232,.32);border-radius:50%;transform:rotate(-22deg);
- box-shadow:0 0 0 8px rgba(116,174,216,.035),0 0 0 17px rgba(116,174,216,.025);
-}
 .dashboard-monitor-tile:hover{transform:translateY(-2px);border-color:#65b8f2;box-shadow:0 12px 24px rgba(24,76,119,.22),inset 0 1px 0 rgba(255,255,255,.22)}
 .dashboard-monitor-tile:focus-visible{outline:3px solid #55b9ff;outline-offset:3px}
 .dashboard-monitor-tile.is-active{border-color:#66c0fa;box-shadow:0 0 0 2px rgba(82,177,239,.2),0 10px 24px rgba(20,72,115,.22),inset 0 1px 0 rgba(255,255,255,.24)}
@@ -1544,11 +1534,6 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  background:linear-gradient(145deg,rgba(40,91,133,.97) 0%,rgba(23,62,96,.98) 58%,rgba(18,48,77,.98) 100%);
  color:#f4f8fc;box-shadow:0 8px 20px rgba(20,57,91,.16),inset 0 1px 0 rgba(255,255,255,.18);
  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-}
-.dashboard-content .dashboard-summary-card:before{
- content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.13;
- background:repeating-linear-gradient(135deg,transparent 0 17px,rgba(158,198,231,.34) 18px,transparent 19px 34px),linear-gradient(135deg,transparent 55%,rgba(82,153,209,.38));
- mask-image:linear-gradient(135deg,#000 0%,transparent 72%);
 }
 .dashboard-content .summary-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dashboard-content .summary-label{color:#c9ddef;font-size:11px;font-weight:700}
