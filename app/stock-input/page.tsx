@@ -341,13 +341,12 @@ export default function StockInputPage() {
 
   return (
     <main className="content">
-      <div className="eyebrow">Inventory / Stock Input</div>
       <h1 className="page-title">Stock Input</h1>
       <p className="page-description">Daftarkan atau pilih Product dan Variant, lalu input setiap unit fisik beserta IMEI/SN dan harga modal dalam satu penerimaan. Setiap item wajib memiliki minimal satu unit fisik.</p>
 
       <form onSubmit={handleSubmit}>
         {items.some(item => item.units.length > 0) && <section className="panel">
-          <h2 className="panel-title">1. Informasi unit fisik</h2>
+          <h2 className="panel-title">Informasi unit fisik</h2>
           <div className="form-grid">
             <label className="field">Sumber barang
               <select value={sourceType} onChange={e => setSourceType(e.target.value as typeof sourceType)}>
@@ -363,7 +362,7 @@ export default function StockInputPage() {
           </div>
         </section>}
 
-        <div className="items-toolbar"><span className="items-toolbar-label">2. Item produk</span><button className="secondary-button add-item-button" type="button" onClick={() => setItems(current => [...current, blankItem()])}>+ Tambah item produk</button></div>
+        <div className="items-toolbar"><span className="items-toolbar-label">Item produk</span><button className="secondary-button add-item-button" type="button" onClick={() => setItems(current => [...current, blankItem()])}>+ Tambah item produk</button></div>
         {items.map((item, itemIndex) => {
           const itemVariants = variants.filter(variant => variant.product_id === item.product_id);
           return (
@@ -423,10 +422,7 @@ export default function StockInputPage() {
                 {item.units.map((unit, unitIndex) => (
                   <div className="unit-row" key={unitIndex}>
                     <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(item.key, unitIndex, "identifier_type", e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
-                    <label className="field">IMEI / Serial Number
-                      <input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" />
-                      <button className="secondary-button" type="button" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}>Buka kamera & scan</button>
-                    </label>
+                    <div className="field unit-identity-field"><span>IMEI / Serial Number</span><div className="unit-identity-control"><input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" /><button className="secondary-button camera-scan-button" type="button" aria-label="Buka kamera untuk scan IMEI atau Serial Number" title="Scan barcode" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M8 3h8"/></svg></button></div></div>
                     <label className="field">Harga modal (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value)} placeholder="0" /></label>
                     <button className="remove-button compact-remove-button unit-remove-button" type="button" disabled={item.units.length === 1} onClick={() => updateItem(item.key, { units: item.units.filter((_unit, index) => index !== unitIndex) })}>Hapus unit</button>
                   </div>
