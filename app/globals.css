@@ -1739,3 +1739,62 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  .page-title{font-size:19px!important}
  .page-description{font-size:12px}
 }
+
+
+/* Dashboard/module header hierarchy and readable module titles */
+.main-area>.topbar{
+ min-height:72px;
+ height:auto;
+ padding:0 28px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:22px;
+ background:rgba(248,251,255,.94);
+}
+.main-area>.topbar .topbar-heading{
+ min-height:52px;
+ display:flex;
+ align-items:center;
+ flex:1 1 auto;
+}
+.main-area>.topbar .topbar-heading>strong{
+ color:#173b60;
+ font-size:19px;
+ line-height:1.25;
+ font-weight:800;
+ letter-spacing:.035em;
+ text-transform:uppercase;
+}
+.main-area .content .page-title,
+.main-area .content h1.page-title{
+ color:#173b60;
+ font-size:clamp(22px,2vw,26px);
+ line-height:1.25;
+ font-weight:800;
+ letter-spacing:.025em;
+ text-transform:uppercase;
+}
+.main-area .content .panel-title,
+.main-area .content h2.panel-title,
+.main-area .content .section-title{
+ color:#173b60;
+ font-size:16px;
+ line-height:1.35;
+ font-weight:800;
+ letter-spacing:.02em;
+ text-transform:uppercase;
+}
+.main-area .content .sales-chart-header h2{
+ font-size:15px;
+ font-weight:800;
+ letter-spacing:.02em;
+ text-transform:uppercase;
+}
+@media(max-width:760px){
+ .main-area>.topbar{min-height:62px;padding:0 14px}
+ .main-area>.topbar .topbar-heading{min-height:44px}
+ .main-area>.topbar .topbar-heading>strong{font-size:16px}
+ .main-area .content .page-title{font-size:21px}
+ .main-area .content .panel-title{font-size:14px}
+}
