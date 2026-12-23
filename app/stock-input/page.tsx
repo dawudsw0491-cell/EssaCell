@@ -35,6 +35,14 @@ export default function StockInputPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (!error && !message) return;
+    const timeout = window.setTimeout(() => {
+      setError(current => current === error ? "" : current);
+      setMessage(current => current === message ? "" : current);
+    }, 5000);
+    return () => window.clearTimeout(timeout);
+  }, [error, message]);
   const [scannerTarget, setScannerTarget] = useState<{ itemKey: string; unitIndex: number; identifierType: "IMEI" | "SN" } | null>(null);
   useEffect(() => {
     if (!scannerTarget) return;
