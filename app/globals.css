@@ -997,3 +997,153 @@ body{font-weight:var(--font-regular)}
   .logout-symbol{font-size:16px}
   .content{padding:20px 14px}
 }
+
+
+/* ESA CELL — visual alignment pass: steel-blue surfaces and restrained pointer feedback */
+:root{
+  --background:#e8f1fc;
+  --foreground:#173454;
+  --muted:#617892;
+  --border:rgba(124,158,195,.28);
+  --surface:rgba(247,251,255,.94);
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.98),transparent 38%),
+    radial-gradient(ellipse at 92% 12%,rgba(151,194,239,.30),transparent 36%),
+    linear-gradient(135deg,#e8f1fc 0%,#dceafb 52%,#edf4fc 100%);
+  color:#173454;
+}
+.sidebar{
+  background:rgba(247,251,255,.96);
+  border-right-color:#cbd9e8;
+  box-shadow:4px 0 22px rgba(30,72,118,.06);
+}
+.topbar{
+  background:rgba(247,251,255,.96);
+  border-bottom:1px solid #cbd9e8;
+  box-shadow:0 5px 18px rgba(30,72,118,.05);
+}
+.topbar strong,.eyebrow{color:#294967}
+.user-identity{color:#345879}
+.user-profile{background:rgba(255,255,255,.82);border-color:#d5e2ef}
+.notification-trigger{
+  background:#f7fbff;
+  border-color:#cbd9e8;
+  color:#244b72;
+}
+.notification-trigger:hover,.notification-trigger.is-open{
+  background:#f7fbff;
+  box-shadow:0 5px 13px rgba(36,81,130,.12);
+}
+.topbar-action{color:#fff}
+.content{color:#173454}
+.page-title{color:#173b61!important;text-shadow:none}
+.page-description{color:#5c718b!important}
+.stat-card{
+  background:linear-gradient(145deg,#123e70 0%,#174f89 58%,#1e5a96 100%);
+  border:1px solid #2d649a;
+  box-shadow:0 10px 24px rgba(17,55,96,.16),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.panel{
+  background:linear-gradient(145deg,#173653 0%,#102b47 100%);
+  border:1px solid #2b4b6b;
+  box-shadow:0 12px 28px rgba(18,53,87,.14);
+}
+.panel-title{color:#f3f7fc!important}
+.panel-copy{color:#b9c9dc!important}
+.module-card{
+  background:linear-gradient(145deg,#1b3c5b,#17334f);
+  border:1px solid #355574;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.module-card h3{color:#f4f8fd!important}
+.module-card p{color:#c0cede!important}
+.module-index{color:#9bb5d1}
+.module-link{color:#a9d2ff}
+
+/* Notification panel: opaque surface and consistent readable contrast */
+.notification-panel{
+  background:linear-gradient(150deg,#f8fbff 0%,#edf4fc 100%)!important;
+  border:1px solid #c5d7e9!important;
+  border-radius:16px;
+  box-shadow:0 22px 52px rgba(20,54,91,.24),inset 0 1px 0 #fff!important;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  color:#193b5c;
+}
+.notification-panel-heading{
+  border-bottom:1px solid #d3e0ed;
+}
+.notification-panel-heading strong{color:#193b5c}
+.notification-panel-heading span{color:#6b8098}
+.notification-close{
+  background:#173b5d!important;
+  border:1px solid #315779!important;
+  color:#fff!important;
+}
+.notification-toolbar{
+  background:#f1f6fc;
+  border-bottom:1px solid #d5e1ed;
+  color:#526b86;
+}
+.notification-toolbar button{
+  color:#245b91!important;
+}
+.notification-toolbar button:hover{background:#e2edf8!important}
+.notification-item{
+  border-bottom:1px solid #d7e2ee!important;
+  background:transparent!important;
+  color:#193b5c!important;
+}
+.notification-item:hover,.notification-item.is-unread{
+  background:#e6f0fb!important;
+}
+.notification-item-copy strong{color:#193b5c!important}
+.notification-item-copy>span{color:#526b86!important}
+.notification-item-copy small{color:#71869d!important}
+.notification-category{
+  background:#dceafb!important;
+  border-color:#b8cee5!important;
+  color:#234d76!important;
+}
+.notification-category-sales,.notification-category-inventory,.notification-category-opname,.notification-category-accounting{
+  background:#dceafb!important;
+  border-color:#b8cee5!important;
+  color:#234d76!important;
+}
+.notification-unread-dot{background:#347fc5!important}
+.notification-empty{color:#627991!important}
+.notification-panel-footer{
+  background:#edf4fc;
+  border-top:1px solid #d5e1ed!important;
+  color:#71869d!important;
+}
+.notification-error{
+  background:#fff0f1!important;
+  border-color:#e6b8c0!important;
+  color:#9d3042!important;
+}
+
+/* Pointer feedback is deliberately subtle: no hover color or palette changes. */
+.nav-item,.notification-item,.notification-trigger,.topbar-action,.module-card,
+.primary-button,.secondary-button,.remove-button{
+  transition:transform .13s ease,box-shadow .13s ease!important;
+}
+.nav-item:hover{
+  transform:translateX(2px);
+  box-shadow:0 2px 7px rgba(36,81,130,.08);
+}
+.nav-item.active:hover{transform:translateX(1px)}
+.notification-item:hover{transform:translateX(1px)}
+.notification-trigger:hover,.topbar-action:hover:not(:disabled){
+  transform:translateY(-1px);
+}
+.module-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 16px rgba(4,23,43,.13),inset 0 1px 0 rgba(255,255,255,.06);
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-item,.notification-item,.notification-trigger,.topbar-action,.module-card,
+  .primary-button,.secondary-button,.remove-button{transition:none!important}
+}
