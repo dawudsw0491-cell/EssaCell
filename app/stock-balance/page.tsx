@@ -1,39 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type Unit = { id: string; product_id: string; variant_id: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string };
-type BalanceRow = { product: Product; variant: Variant; units: Unit[]; availableQty: number; availableValue: number; soldQty: number;  };
+type StockRow = { product: Product; variant: Variant; unit: Unit };
 
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
+const variantLabel = (variant: Variant) => [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan";
 
 export default function StockBalancePage() {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const [rows, setRows] = useState<BalanceRow[]>([]);
+  const [rows, setRows] = useState<StockRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [stockFilter, setStockFilter] = useState("ALL");
-  const [activeAction, setActiveAction] = useState<{ unit: Unit; action: "EDIT" | "VOID" } | null>(null);
-  const [costDraft, setCostDraft] = useState("");
-  const [reasonDraft, setReasonDraft] = useState("");
-  const [skuDraft, setSkuDraft] = useState({ network: "", ram: "", rom: "", color: "", warranty_type: "" });
-  const [savingUnit, setSavingUnit] = useState(false);
-  useEffect(() => {
-    if (!activeAction) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !savingUnit) setActiveAction(null); };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeAction, savingUnit]);
-
 
   const loadBalance = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true); else setLoading(true);
@@ -42,6 +30,7 @@ export default function StockBalancePage() {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!user) { router.replace("/login"); return; }
+
       const [productResult, variantResult] = await Promise.all([
         supabase.from("products").select("id,name,brand").order("name"),
         supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
@@ -55,6 +44,8 @@ export default function StockBalancePage() {
         const { data, error: unitError } = await supabase
           .from("inventory_units")
           .select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,status,is_present,received_at")
+          .eq("status", "AVAILABLE")
+          .eq("is_present", true)
           .order("received_at", { ascending: false })
           .order("id", { ascending: true })
           .range(from, from + pageSize - 1);
@@ -64,27 +55,13 @@ export default function StockBalancePage() {
         if (page.length < pageSize) break;
       }
 
-      const productMap = new Map((productResult.data ?? []).map((p: Product) => [p.id, p]));
-      const unitsByVariant = new Map<string, Unit[]>();
-      for (const unit of allUnits) {
-        const list = unitsByVariant.get(unit.variant_id) ?? [];
-        list.push(unit);
-        unitsByVariant.set(unit.variant_id, list);
-      }
-      const nextRows = ((variantResult.data ?? []) as Variant[]).flatMap(variant => {
-        const product = productMap.get(variant.product_id);
-        if (!product) return [];
-        const units = unitsByVariant.get(variant.id) ?? [];
-        const presentUnits = units.filter(unit => unit.is_present);
-        const available = presentUnits.filter(unit => unit.status === "AVAILABLE");
-        return [{
-          product, variant, units,
-          availableQty: available.length,
-          availableValue: available.reduce((sum, unit) => sum + Number(unit.acquisition_cost || 0), 0),
-          soldQty: presentUnits.filter(unit => unit.status === "SOLD").length
-        }];
-      });
-      setRows(nextRows);
+      const productMap = new Map((productResult.data ?? []).map((product: Product) => [product.id, product]));
+      const variantMap = new Map((variantResult.data ?? []).map((variant: Variant) => [variant.id, variant]));
+      setRows(allUnits.flatMap(unit => {
+        const product = productMap.get(unit.product_id);
+        const variant = variantMap.get(unit.variant_id);
+        return product && variant ? [{ product, variant, unit }] : [];
+      }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat Stock Balance.");
     } finally {
@@ -95,145 +72,65 @@ export default function StockBalancePage() {
 
   useEffect(() => { void loadBalance(); }, [loadBalance]);
 
-  async function submitUnitAction() {
-    if (!activeAction) return;
-    if (activeAction.action === "EDIT" && reasonDraft.trim().length < 3) { setError("Alasan wajib diisi minimal 3 karakter."); return; }
-    setSavingUnit(true);
-    setError("");
-    try {
-      const result = activeAction.action === "EDIT"
-        ? await supabase.rpc("edit_stock_balance_sku", {
-            p_variant_id: activeAction.unit.variant_id,
-            p_network: skuDraft.network,
-            p_ram: skuDraft.ram,
-            p_rom: skuDraft.rom,
-            p_color: skuDraft.color,
-            p_warranty_type: skuDraft.warranty_type,
-            p_acquisition_cost: Number(costDraft),
-            p_reason: reasonDraft
-          })
-        : await supabase.rpc("mark_inventory_unit_missing", { p_unit_id: activeAction.unit.id, p_reason: "Unit tidak ditemukan secara fisik saat koreksi Stock Balance" });
-      if (result.error) throw result.error;
-      setActiveAction(null);
-      setCostDraft("");
-      setReasonDraft("");
-      await loadBalance(true);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Tindakan unit gagal diproses.");
-    } finally {
-      setSavingUnit(false);
-    }
-  }
-
-
-
   const filteredRows = useMemo(() => {
-    const q = search.trim().toLocaleLowerCase("id-ID");
-    return rows.filter(row => {
-      const haystack = [row.product.name,row.product.brand,row.variant.sku,row.variant.network,row.variant.ram,row.variant.rom,row.variant.color,row.variant.warranty_type].filter(Boolean).join(" ").toLocaleLowerCase("id-ID");
-      const matchesSearch = !q || haystack.includes(q);
-      const matchesStock = stockFilter === "ALL" || (stockFilter === "IN_STOCK" ? row.availableQty > 0 : row.availableQty === 0);
-      const matchesStatus = statusFilter === "ALL" || row.units.some(unit => unit.is_present && unit.status === statusFilter);
-      return matchesSearch && matchesStock && matchesStatus;
-    });
-  }, [rows, search, stockFilter, statusFilter]);
+    const query = search.trim().toLocaleLowerCase("id-ID");
+    if (!query) return rows;
+    return rows.filter(({ product, variant, unit }) => [
+      product.name, product.brand, variant.sku, variant.network, variant.ram, variant.rom,
+      variant.color, variant.warranty_type, unit.identifier_type, unit.identifier
+    ].filter(Boolean).join(" ").toLocaleLowerCase("id-ID").includes(query));
+  }, [rows, search]);
 
   const totals = useMemo(() => ({
-    skuCount: rows.length,
-    availableQty: rows.reduce((sum,row) => sum + row.availableQty,0),
-    availableValue: rows.reduce((sum,row) => sum + row.availableValue,0),
-    soldQty: rows.reduce((sum,row) => sum + row.soldQty,0),
-    
+    availableQty: rows.length,
+    availableValue: rows.reduce((sum, row) => sum + Number(row.unit.acquisition_cost || 0), 0),
+    skuCount: new Set(rows.map(row => row.variant.id)).size
   }), [rows]);
 
   return (
     <main className="content">
-      <div className="eyebrow">Inventory / Stock Balance</div>
       <div className="balance-title-row">
-        <div><h1 className="page-title">Stock Balance</h1><p className="page-description">Saldo persediaan aktual per SKU, dihitung dari unit fisik di Supabase. Tidak ada input saldo manual.</p></div>
+        <p className="page-description">Daftar unit fisik yang masih tersedia. Pencarian berjalan otomatis berdasarkan IMEI, Serial Number, Product, Brand, SKU, dan spesifikasi.</p>
         <button className="secondary-button" type="button" onClick={() => void loadBalance(true)} disabled={loading || refreshing}>{refreshing ? "Memuat..." : "Refresh"}</button>
       </div>
+
       <section className="balance-stats">
         <article className="stat-card balance-stat-card"><div className="stat-label">Unit tersedia</div><div className="stat-value">{totals.availableQty.toLocaleString("id-ID")}</div></article>
         <article className="stat-card balance-stat-card"><div className="stat-label">Nilai modal tersedia</div><div className="stat-value balance-money">{money(totals.availableValue)}</div></article>
-        <article className="stat-card balance-stat-card"><div className="stat-label">SKU terdaftar</div><div className="stat-value">{totals.skuCount.toLocaleString("id-ID")}</div></article>
-        <article className="stat-card balance-stat-card"><div className="stat-label">Unit terjual</div><div className="stat-value">{totals.soldQty.toLocaleString("id-ID")}</div></article>
-        
+        <article className="stat-card balance-stat-card"><div className="stat-label">SKU dengan stok</div><div className="stat-value">{totals.skuCount.toLocaleString("id-ID")}</div></article>
       </section>
+
       <section className="panel">
-        <div className="panel-heading"><div><h2 className="panel-title">Daftar saldo per SKU</h2><p className="panel-copy">SKU tanpa unit tetap ditampilkan dengan saldo 0.</p></div><span className="balance-result-count">{filteredRows.length} / {rows.length} SKU</span></div>
-        <div className="balance-filters">
-          <label className="field balance-search">Cari Product / Brand / SKU / RAM / ROM / Warna<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Ketik kata pencarian..." /></label>
-          <label className="field">Kondisi stok<select value={stockFilter} onChange={e => setStockFilter(e.target.value)}><option value="ALL">Semua SKU</option><option value="IN_STOCK">Ada stok</option><option value="ZERO">Stok kosong</option></select></label>
-          <label className="field">Aktivitas unit<select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="ALL">Semua status</option><option value="AVAILABLE">Available</option><option value="SOLD">Sold</option></select></label>
+        <div className="panel-heading">
+          <div><h2 className="panel-title">Daftar stok tersedia</h2><p className="panel-copy">Satu baris mewakili satu unit fisik. SKU membuka detail Product.</p></div>
+          <span className="balance-result-count">{filteredRows.length} / {rows.length} unit</span>
+        </div>
+        <div className="balance-filters" style={{ gridTemplateColumns: "minmax(240px, 1fr)" }}>
+          <label className="field balance-search">Cari IMEI / SN / Product / Brand / SKU / spesifikasi
+            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Ketik untuk mencari otomatis..." />
+          </label>
         </div>
         {error && <p className="error-message" role="alert">{error}</p>}
-        {loading ? <p className="panel-copy">Memuat saldo persediaan...</p> : filteredRows.length === 0 ? <p className="balance-empty">Tidak ada SKU yang sesuai dengan filter.</p> : (
-          <div className="balance-table-wrap"><table className="balance-table">
-            <thead><tr><th>Product</th><th>SKU / Variant</th><th>Available</th><th>Nilai modal</th><th>Sold</th><th>Detail unit</th></tr></thead>
-            <tbody>{filteredRows.map(row => {
-              const visibleUnits = (statusFilter === "ALL" ? row.units : row.units.filter(unit => unit.status === statusFilter)).filter(unit => unit.is_present);
-              return (
-              <tr key={row.variant.id}>
-                <td><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand}</span></td>
-                <td><strong>{row.variant.sku}</strong><span className="balance-subtext">{[row.variant.network,row.variant.ram,row.variant.rom,row.variant.color,row.variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan"}</span></td>
-                <td><span className={row.availableQty > 0 ? "balance-qty-positive" : "balance-qty-zero"}>{row.availableQty}</span></td>
-                <td>{money(row.availableValue)}</td><td>{row.soldQty}</td>
-                <td><details className="balance-details"><summary>Lihat {visibleUnits.length} unit</summary>
-                  {visibleUnits.length === 0 ? <p className="panel-copy">Belum ada unit fisik sesuai filter.</p> : <div className="balance-unit-list">{visibleUnits.map(unit => (
-                    <div className="balance-unit" key={unit.id}>
-                      <div><strong>{unit.identifier_type}: {unit.identifier}</strong><span className="balance-subtext">Diterima {date(unit.received_at)}</span></div>
-                      <div>{money(Number(unit.acquisition_cost))}</div>
-                      <span className={"balance-status status-" + unit.status.toLowerCase()}>{unit.status}</span>
-                      {unit.status === "AVAILABLE" && <div className="balance-unit-actions">
-                        {unit.id === row.units.find(item => item.status === "AVAILABLE" && item.is_present)?.id && <button type="button" className="secondary-button" onClick={() => { setActiveAction({unit,action:"EDIT"}); setCostDraft(String(unit.acquisition_cost)); setSkuDraft({ network: row.variant.network ?? "", ram: row.variant.ram ?? "", rom: row.variant.rom ?? "", color: row.variant.color ?? "", warranty_type: row.variant.warranty_type ?? "" }); setReasonDraft(""); }}>Edit SKU</button>}
-                        <button type="button" className="remove-button" onClick={() => { setActiveAction({unit,action:"VOID"}); setReasonDraft(""); }}>Tandai tidak ditemukan</button>
-                      </div>}
-
-                    </div>
-                  ))}</div>}
-                </details></td>
-              </tr>
-            );})}</tbody>
-          </table></div>
+        {loading ? <p className="panel-copy">Memuat stok tersedia...</p> : filteredRows.length === 0 ? <p className="balance-empty">{rows.length === 0 ? "Belum ada unit AVAILABLE." : "Tidak ada unit yang sesuai dengan pencarian."}</p> : (
+          <div className="balance-table-wrap">
+            <table className="balance-table">
+              <thead><tr><th>Product</th><th>Kode SKU</th><th>IMEI / Serial Number</th><th>Qty</th><th>Nilai modal</th><th>Status</th><th>Diterima</th></tr></thead>
+              <tbody>{filteredRows.map(({ product, variant, unit }) => (
+                <tr key={unit.id}>
+                  <td><strong>{product.name}</strong><span className="balance-subtext">{product.brand}</span></td>
+                  <td><Link className="stock-balance-sku-link" href={"/products/" + product.id + "?sku=" + variant.id}>{variant.sku}</Link><span className="balance-subtext">{variantLabel(variant)}</span></td>
+                  <td><strong>{unit.identifier_type}: {unit.identifier}</strong></td>
+                  <td>1</td>
+                  <td>{money(Number(unit.acquisition_cost))}</td>
+                  <td><span className="balance-status status-available">AVAILABLE</span></td>
+                  <td>{date(unit.received_at)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
         )}
       </section>
-      {activeAction && (() => {
-        const context = rows.find(row => row.variant.id === activeAction.unit.variant_id);
-        return <div className="balance-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingUnit) setActiveAction(null); }}>
-          <section className="balance-edit-modal" role="dialog" aria-modal="true" aria-labelledby="balance-edit-title">
-            <div className="balance-modal-heading">
-              <div><span className="eyebrow">Inventory / Stock Balance / SKU</span><h2 id="balance-edit-title">{activeAction.action === "EDIT" ? "Form Edit SKU" : "Hapus Unit dari Stock Balance"}</h2><p className="panel-copy">{activeAction.action === "EDIT" ? "Ubah spesifikasi SKU dan harga modal unit tersedia." : "Unit akan langsung dibatalkan dari stok tersedia. Tidak ada approval atau PIN tambahan."}</p></div>
-              <button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Tutup</button>
-            </div>
-            {context && <div className="balance-edit-context">
-              <div><span>Nama Product (tetap)</span><strong>{context.product.name}</strong></div>
-              <div><span>Brand</span><strong>{context.product.brand}</strong></div>
-              <div><span>Tanggal diterima</span><strong>{date(activeAction.unit.received_at)}</strong></div>
-              <div><span>Status unit</span><strong>{activeAction.unit.status}</strong></div>
-            </div>}
-            {activeAction.action === "EDIT" ? <div className="balance-edit-fields">
-              <div className="balance-edit-section-title">Identitas Product</div>
-              <label className="field">Nama Product<input value={context?.product.name ?? ""} readOnly /></label>
-              <div className="balance-edit-section-title">Spesifikasi SKU</div>
-              <div className="form-grid">
-                <label className="field">Network<input value={skuDraft.network} onChange={e => setSkuDraft(v => ({...v,network:e.target.value}))} /></label>
-                <label className="field">RAM<input value={skuDraft.ram} onChange={e => setSkuDraft(v => ({...v,ram:e.target.value}))} placeholder="Contoh: 8GB" /></label>
-                <label className="field">ROM<input value={skuDraft.rom} onChange={e => setSkuDraft(v => ({...v,rom:e.target.value}))} placeholder="Contoh: 256GB" /></label>
-                <label className="field">Warna<input value={skuDraft.color} onChange={e => setSkuDraft(v => ({...v,color:e.target.value}))} /></label>
-                <label className="field">Garansi<input value={skuDraft.warranty_type} onChange={e => setSkuDraft(v => ({...v,warranty_type:e.target.value}))} /></label>
-                <label className="field">Harga modal per unit (Rp)<input type="number" min="0" step="1" value={costDraft} onChange={e => setCostDraft(e.target.value)} /></label>
-                <label className="field">Qty Available<input value={context?.availableQty ?? 0} readOnly /></label>
-              </div>
-              <p className="panel-copy">Perubahan spesifikasi membuat SKU baru dengan nomor otomatis ESC. Unit AVAILABLE pada SKU ini dipindahkan secara atomik; harga modal diterapkan ke seluruh unit AVAILABLE. Unit SOLD serta histori penerimaan tetap terikat ke SKU lama. Qty dihitung dari unit fisik, bukan saldo manual.</p>
-            </div> : <div className="balance-edit-fields"><p className="panel-copy">Unit ini akan dikeluarkan dari jumlah stok hadir. Status inventory tetap AVAILABLE atau SOLD; koreksi dicatat pada Stock Ledger dan audit.</p></div>}
-            {activeAction.action === "EDIT" && <label className="field balance-reason-field">Alasan perubahan (wajib)<textarea value={reasonDraft} onChange={e => setReasonDraft(e.target.value)} maxLength={500} rows={3} placeholder="Jelaskan alasan perubahan SKU..." /></label>}
-            {error && <p className="error-message" role="alert">{error}</p>}
-            <div className="balance-modal-actions"><button type="button" className="secondary-button" disabled={savingUnit} onClick={() => setActiveAction(null)}>Batal</button><button type="button" className="primary-button" disabled={savingUnit} onClick={() => void submitUnitAction()}>{savingUnit ? "Menyimpan..." : activeAction.action === "EDIT" ? "Simpan perubahan" : "Tandai tidak ditemukan"}</button></div>
-          </section>
-        </div>;
-      })()}
-      <p className="panel-copy balance-footnote">Sumber data: products, product_variants, inventory_units, stock_ledger. Nilai modal hanya menjumlahkan unit AVAILABLE. Saldo hanya menghitung unit hadir. Status inventory yang digunakan hanya AVAILABLE dan SOLD.</p>
+      <p className="panel-copy balance-footnote">Sumber data: products, product_variants, inventory_units. Hanya unit berstatus AVAILABLE dan tercatat hadir secara fisik yang ditampilkan. Unit SOLD tidak ditampilkan di Stock Balance.</p>
     </main>
   );
 }
