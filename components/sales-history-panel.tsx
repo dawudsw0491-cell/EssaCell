@@ -44,6 +44,23 @@ export default function SalesHistoryPanel(){
  },[db,from,to]);
  const refresh=useCallback(async()=>{setLoading(true);setError("");setRows([]);setItems({});setPayments({});await Promise.all([loadPage(0,true),loadSummary()]);setLoading(false);},[loadPage,loadSummary]);
  useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{
+  let debounce:ReturnType<typeof setTimeout>|undefined;
+  const scheduleRefresh=()=>{
+   if(debounce)clearTimeout(debounce);
+   debounce=setTimeout(()=>{void refresh();},250);
+  };
+  const channel=db.channel("sales-history-live")
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_transactions"},scheduleRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_transaction_items"},scheduleRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_payment_lines"},scheduleRefresh)
+   .subscribe();
+  return ()=>{
+   if(debounce)clearTimeout(debounce);
+   void db.removeChannel(channel);
+  };
+ },[db,refresh]);
+
  useEffect(()=>{if(!loading)void refresh();},[from,to]);
  const filtered=rows.filter(r=>{
   const term=search.trim().toLowerCase();if(!term)return true;
