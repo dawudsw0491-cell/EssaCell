@@ -42,7 +42,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 
 ## Known logic blockers (not yet corrected)
 1. The live `private.save_stock_input(jsonb)` function still permits zero-unit Product/Variant registration. The Stock Input UI now blocks this, but the database function must also reject it.
-2. The live `private.create_sales_transaction(jsonb)` function checks `status = 'AVAILABLE'` but does not require `is_present = true`. A unit marked missing by Stock Opname remains AVAILABLE with `is_present = false`; server-side sale validation must reject it.
+2. [RESOLVED 2026-12-23] `private.create_sales_transaction(jsonb)` now requires `status = 'AVAILABLE'` and `is_present = true`, with a final atomic presence recheck. Verified using a temporary absent-unit fixture; rejected sale created no transaction, changed no unit status, and wrote no SALE ledger entry. See `docs/POINT2_SALES_PRESENCE_TEST.md`.
 3. Accounting account `1020` is named `Penerimaan Paylater` although it is an asset used for Paylater allocation. Its accounting label and settlement treatment require review.
 4. `private.edit_stock_balance_sku(...)` checks only that `auth.uid()` exists, does not verify an active profile, and moves all AVAILABLE units including units with `is_present = false`.
 5. The live `inventory_unit_audit_action_check` allows `IDENTIFIER_UPDATED`, `UNIT_VOIDED`, and `UNIT_MARKED_MISSING`, but `private.edit_stock_balance_sku(...)` inserts `UNIT_DETAILS_UPDATED`. SKU correction will fail when it tries to write the audit row. The constraint and function must be reconciled.
@@ -61,6 +61,13 @@ There are no Purchasing or Returns application routes in the current branch tree
 - Post-change verification: all nine public wrappers report `prosecdef=false`; all nine private implementations report `prosecdef=true` and contain active-profile checks. Supabase Security Advisor no longer reports the nine authenticated SECURITY DEFINER function warnings.
 - Remaining security findings: Auth Leaked Password Protection is still disabled; `user_profiles` has RLS with no policy (intentional deny-by-default and not a client access defect).
 
+## Point 2 — Sales physical-presence validation — 2026-12-23
+- Applied migration `20261223073155_guard_sales_missing_inventory_units.sql` to Supabase and committed the matching migration file to GitHub.
+- `private.create_sales_transaction(jsonb)` now rejects units that are AVAILABLE but `is_present=false`; the final update also requires `is_present=true` to protect the state transition.
+- Executed a Supabase test using a temporary test Product, Variant, Receipt, and AVAILABLE-but-missing unit. The RPC rejected the sale with the expected error. Assertions confirmed no transaction/item row, no status change, and no SALE ledger row. Test fixtures were removed and verified absent.
+- The public invoker wrapper and active-profile authorization remain unchanged. No extra Sales form or workflow stage was introduced.
+- Limitation: the live inventory was empty before the test, so a successful sale of a present unit was not exercised. See `docs/POINT2_SALES_PRESENCE_TEST.md`.
+
 ## Remaining security configuration
 - Supabase Auth Leaked Password Protection remains disabled. The available Supabase connector has no Auth configuration write action, so this setting was not changed. Enable it in Supabase Dashboard under Authentication → Password Security.
 - `public.user_profiles` has RLS enabled with no client policy. This is intentional deny-by-default; do not add a broad SELECT policy just to clear the informational advisor finding.
@@ -78,7 +85,8 @@ There are no Purchasing or Returns application routes in the current branch tree
 - GitHub migration baseline and security migration: committed to the working branch and aligned with the live Supabase migration ledger (38 versions/files).
 - Database security RPC correction: applied and verified against PostgreSQL metadata and Supabase Security Advisor.
 - Point 1 database security tests: completed; see `docs/POINT1_DATABASE_SECURITY_TEST.md`. The nine RPC authorization paths and anon/authenticated execute grants were verified in Supabase. This is not an end-to-end UI or full business-workflow test.
-- Other database logic blockers above remain open; UI validation does not replace database-side validation.
+- Point 2 database validation: corrected, applied, and negative-path tested in Supabase; see `docs/POINT2_SALES_PRESENCE_TEST.md`.
+- Remaining database logic blockers above (excluding resolved Point 2) remain open; UI validation does not replace database-side validation.
 
 ## Change control
 - Supabase is the source of live database state.
