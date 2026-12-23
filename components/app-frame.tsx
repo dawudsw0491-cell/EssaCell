@@ -295,8 +295,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           "Rincian unit:",
           ...((saleItems.data ?? []) as any[]).filter((item) => item.transaction_id === row.id).map((item, index) =>
             (index + 1) + ". " + item.sku + " · " + (item.variant_label || "Varian tidak tersedia")
-            + "\\n   " + item.identifier_type + ": " + item.identifier
-            + "\\n   HPP: " + formatActivityAmount(item.unit_cost)
+            + "\n   " + item.identifier_type + ": " + item.identifier
+            + "\n   HPP: " + formatActivityAmount(item.unit_cost)
             + " · Harga jual: " + formatActivityAmount(item.sale_price)
             + " · Laba: " + formatActivityAmount(item.gross_profit)
           ),
@@ -307,7 +307,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           ...((salePayments.data ?? []) as any[]).filter((payment) => payment.transaction_id === row.id).map((payment) =>
             (payment.method === "CASH" ? "Tunai" : payment.method === "TRANSFER" ? "Transfer" : payment.method) + ": " + formatActivityAmount(payment.amount)
           ),
-        ].join("\\n"),
+        ].join("\n"),
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.transaction_number ?? row.id,
@@ -346,11 +346,11 @@ export default function AppFrame({ children }: { children: ReactNode }) {
             const variant = variantsById.get(item.variant_id);
             const specs = variant ? [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" · ") : "Varian tidak tersedia";
             return (index + 1) + ". " + (product ? product.name : "Produk") + " · " + (variant?.sku ?? "SKU tidak tersedia")
-              + "\\n   " + specs + "\\n   " + item.identifier_type + ": " + item.identifier
+              + "\n   " + specs + "\n   " + item.identifier_type + ": " + item.identifier
               + " · HPP: " + formatActivityAmount(item.unit_cost);
           }),
           "Jumlah unit: " + ((receiptItems.data ?? []) as any[]).filter((item) => item.receipt_id === row.id).length,
-        ].join("\\n"),
+        ].join("\n"),
         createdAt: row.received_at ?? row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.receipt_number ?? row.id,
@@ -377,7 +377,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           JSON.stringify(row.before_data ?? {}, null, 2),
           "Data setelah perubahan:",
           JSON.stringify(row.after_data ?? {}, null, 2),
-        ].join("\\n"),
+        ].join("\n"),
         createdAt: row.changed_at,
         actorId: row.changed_by ?? null,
         sourceId: row.inventory_unit_id ?? row.id,
@@ -396,7 +396,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: movementLabels[row.movement_type] ?? "Pergerakan stok",
         description: row.source_type + " · " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"),
-        detail: ["Jenis pergerakan: " + row.movement_type, "Arah: " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"), "Kuantitas: " + row.quantity + " unit", "Unit ID: " + (row.inventory_unit_id ?? "—"), "Referensi sumber: " + shortReference(row.source_id), "Dicatat pada: Stock Ledger."].join("\\n"),
+        detail: ["Jenis pergerakan: " + row.movement_type, "Arah: " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"), "Kuantitas: " + row.quantity + " unit", "Unit ID: " + (row.inventory_unit_id ?? "—"), "Referensi sumber: " + shortReference(row.source_id), "Dicatat pada: Stock Ledger."].join("\n"),
         createdAt: row.occurred_at,
         actorId: row.created_by ?? null,
         sourceId: row.source_id ?? row.id,
@@ -423,7 +423,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
             return (index + 1) + ". " + (product?.name ?? "Produk") + " · " + (variant?.sku ?? "SKU tidak tersedia")
               + " · " + line.identifier + " · " + (line.is_counted ? "Ditemukan" : "Tidak ditemukan");
           }),
-        ].join("\\n"),
+        ].join("\n"),
         createdAt: row.posted_at ?? row.created_at,
         actorId: row.posted_by ?? row.created_by ?? null,
         sourceId: row.opname_number ?? row.id,
