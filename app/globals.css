@@ -1798,3 +1798,36 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  .main-area .content .page-title{font-size:21px}
  .main-area .content .panel-title{font-size:14px}
 }
+
+
+/* Client-side page transition: persistent shell, minimal blue top progress line. */
+.app-route-progress{
+ position:fixed;top:0;left:0;right:0;height:3px;z-index:10050;
+ opacity:0;pointer-events:none;overflow:hidden;
+}
+.app-route-progress>span{
+ display:block;width:0;height:100%;border-radius:0 3px 3px 0;
+ background:#2f83d2;box-shadow:0 0 9px rgba(47,131,210,.45);
+ transition:width 8s cubic-bezier(.12,.72,.18,1),opacity .16s ease;
+}
+html.app-route-loading .app-route-progress{opacity:1}
+html.app-route-loading .app-route-progress>span{width:84%}
+html.app-route-loading.app-route-complete .app-route-progress>span{
+ width:100%;transition:width .14s ease-out;
+}
+.app-route-boot{
+ position:fixed;inset:0;z-index:10040;background:#f3f7fc;
+}
+.app-route-boot>span{
+ position:absolute;top:0;left:0;width:30%;height:3px;
+ background:#2f83d2;box-shadow:0 0 9px rgba(47,131,210,.45);
+ animation:app-route-boot-progress 1.15s ease-in-out infinite;
+}
+@keyframes app-route-boot-progress{
+ 0%{transform:translateX(-110%)}
+ 100%{transform:translateX(440%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-route-progress>span{transition:none}
+ .app-route-boot>span{animation:none;width:100%}
+}
