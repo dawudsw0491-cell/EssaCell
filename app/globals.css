@@ -617,19 +617,35 @@ body{font-weight:var(--font-regular)}
 
 /* Compact login layout */
 .login-card{
-  width:min(332px,100%);
-  gap:10px;
-  padding:22px 24px 16px;
-  border-radius:18px;
+  width:min(410px,100%);
+  gap:13px;
+  padding:28px 32px 20px;
+  border-radius:20px;
 }
 .login-brand{margin:0;text-align:center}
-.login-card .field{gap:5px}
-.login-card .field input{min-height:38px;padding:8px 10px}
-.login-submit{min-height:40px;margin-top:0}
-.login-footnote{margin:0}
+.login-brand-tagline{
+  justify-self:center;
+  margin:-8px 0 2px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#174b82;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.005em;
+  text-shadow:0 1px 2px rgba(19,55,94,.22);
+}
+.login-brand-tagline span{color:#235f9c;font-weight:600}
+.login-brand-tagline strong{color:#102f59;font-weight:700}
+.login-card .field{gap:7px}
+.login-card .field input{min-height:46px;padding:11px 13px}
+.login-submit{min-height:46px;margin-top:2px}
+.login-footnote{margin:2px 0 0}
 .login-card .login-brand-subtitle{
   margin:0;
-  padding-top:8px;
+  padding-top:9px;
   border-top:1px solid rgba(89,133,181,.16);
   color:#5d7896;
   font-size:10px;
@@ -638,5 +654,6 @@ body{font-weight:var(--font-regular)}
   text-align:center;
 }
 @media(max-width:480px){
-  .login-card{width:min(320px,100%);padding:20px 18px 15px;gap:9px}
+  .login-card{width:min(390px,100%);padding:24px 22px 18px;gap:12px}
+  .login-card .field input{min-height:44px}
 }
