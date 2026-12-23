@@ -369,47 +369,41 @@ export default function StockInputPage() {
                 <h2 className="panel-title">Item produk</h2>
                 <button className="remove-button compact-remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
               </div>
-              <label className="field-label">
-                <input type="checkbox" checked={item.create_product} onChange={e => updateItem(item.key, { create_product: e.target.checked, product_id: "", variant_id: "", create_variant: e.target.checked, units: [blankUnit()] })} />
-                Buat produk baru
+              <label className="field">Product
+                <select required value={item.create_product ? "__NEW_PRODUCT__" : item.product_id} onChange={e => {
+                  const value = e.target.value;
+                  updateItem(item.key, value === "__NEW_PRODUCT__"
+                    ? { create_product: true, product_id: "", variant_id: "", create_variant: true, product_name: "", brand: "", network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()] }
+                    : { create_product: false, product_id: value, variant_id: "", create_variant: false, product_name: "", brand: "", ram: "", rom: "", color: "", units: [blankUnit()] });
+                }}>
+                  <option value="">Pilih product terdaftar</option>
+                  {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand}</option>)}
+                  <option value="__NEW_PRODUCT__">+ Buat product baru</option>
+                </select>
               </label>
-              {item.create_product && <p className="panel-copy">Product dibuat satu kali. Setelah disimpan, pilih Product ini kembali pada Stock Input untuk memakai Variant yang sudah ada atau mendaftarkan Variant lain. Jangan mengulang identitas Product untuk setiap kombinasi RAM, ROM, dan warna.</p>}
-              {item.create_product ? (
-                <div className="form-grid">
-                  <label className="field">Nama produk<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUK" /></label>
-                  <label className="field">Brand<input required value={item.brand} onChange={e => updateItem(item.key, { brand: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="BRAND" /></label>
-                </div>
-              ) : (
-                <label className="field">Pilih produk
-                  <select required value={item.product_id} onChange={e => updateItem(item.key, { product_id: e.target.value, variant_id: "", create_variant: false })}>
-                    <option value="">Pilih produk terdaftar</option>
-                    {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand}</option>)}
-                  </select>
-                </label>
-              )}
-
-              {!item.create_product && (
-                <label className="field-label">
-                  <input type="checkbox" checked={item.create_variant} onChange={e => updateItem(item.key, { create_variant: e.target.checked, variant_id: "", units: [blankUnit()] })} />
-                  Buat varian baru untuk produk ini
-                </label>
-              )}
-              {item.create_product || item.create_variant ? (
-                <div className="form-grid">
-                  <label className="field">Network<select value={item.network} onChange={e => updateItem(item.key, { network: e.target.value })}><option>2G</option><option>3G</option><option>4G</option><option>5G</option><option>Wi-Fi</option><option>LTE</option><option>Other</option></select></label>
-                  <label className="field">RAM<input list={`ram-${item.key}`} value={item.ram} onChange={e => updateItem(item.key, { ram: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="PILIH ATAU KETIK RAM" /><datalist id={`ram-${item.key}`}>{ramOptions.map(value => <option key={value} value={value} />)}</datalist></label>
-                  <label className="field">ROM / Penyimpanan<input list={`rom-${item.key}`} value={item.rom} onChange={e => updateItem(item.key, { rom: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="PILIH ATAU KETIK ROM" /><datalist id={`rom-${item.key}`}>{romOptions.map(value => <option key={value} value={value} />)}</datalist></label>
-                  <label className="field">Warna<input value={item.color} onChange={e => updateItem(item.key, { color: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="WARNA" /></label>
-                  <label className="field">Garansi<select value={item.warranty} onChange={e => updateItem(item.key, { warranty: e.target.value })}><option>Distributor</option><option>Resmi</option><option>Personal</option><option>Tanpa Garansi</option></select></label>
-                </div>
-              ) : (
-                <label className="field">Pilih SKU / varian
-                  <select required value={item.variant_id} onChange={e => updateItem(item.key, { variant_id: e.target.value })}>
-                    <option value="">Pilih varian</option>
-                    {itemVariants.map(variant => <option key={variant.id} value={variant.id}>{variant.sku} · {[variant.network,variant.ram,variant.rom,variant.color,variant.warranty_type].filter(Boolean).join(" / ")}</option>)}
-                  </select>
-                </label>
-              )}
+              {item.create_product && <div className="form-grid">
+                <label className="field">Nama product<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUCT" /></label>
+                <label className="field">Brand<input required value={item.brand} onChange={e => updateItem(item.key, { brand: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="BRAND" /></label>
+              </div>}
+              {!item.create_product && item.product_id && <label className="field">SKU / Variant
+                <select required value={item.create_variant ? "__NEW_VARIANT__" : item.variant_id} onChange={e => {
+                  const value = e.target.value;
+                  updateItem(item.key, value === "__NEW_VARIANT__"
+                    ? { create_variant: true, variant_id: "", network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()] }
+                    : { create_variant: false, variant_id: value });
+                }}>
+                  <option value="">Pilih SKU / variant</option>
+                  {itemVariants.map(variant => <option key={variant.id} value={variant.id}>{variant.sku} · {[variant.network,variant.ram,variant.rom,variant.color,variant.warranty_type].filter(Boolean).join(" / ")}</option>)}
+                  <option value="__NEW_VARIANT__">+ Tambah variant untuk product ini</option>
+                </select>
+              </label>}
+              {(item.create_product || item.create_variant) && <div className="form-grid">
+                <label className="field">Network<select value={item.network} onChange={e => updateItem(item.key, { network: e.target.value })}><option>2G</option><option>3G</option><option>4G</option><option>5G</option><option>Wi-Fi</option><option>LTE</option><option>Other</option></select></label>
+                <label className="field">RAM<input list={`ram-${item.key}`} value={item.ram} onChange={e => updateItem(item.key, { ram: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="PILIH ATAU KETIK RAM" /><datalist id={`ram-${item.key}`}>{ramOptions.map(value => <option key={value} value={value} />)}</datalist></label>
+                <label className="field">ROM / Penyimpanan<input list={`rom-${item.key}`} value={item.rom} onChange={e => updateItem(item.key, { rom: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="PILIH ATAU KETIK ROM" /><datalist id={`rom-${item.key}`}>{romOptions.map(value => <option key={value} value={value} />)}</datalist></label>
+                <label className="field">Warna<input value={item.color} onChange={e => updateItem(item.key, { color: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="WARNA" /></label>
+                <label className="field">Garansi<select value={item.warranty} onChange={e => updateItem(item.key, { warranty: e.target.value })}><option>Distributor</option><option>Resmi</option><option>Personal</option><option>Tanpa Garansi</option></select></label>
+              </div>}
 
               {item.units.length > 0 && <>
               <div className="panel-heading" style={{ marginTop: 22 }}>
