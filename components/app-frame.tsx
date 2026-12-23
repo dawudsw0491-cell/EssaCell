@@ -147,17 +147,20 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [sales, receipts, audits, ledger, opname, expenses, withdrawals] = await Promise.all([
+    const [sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals] = await Promise.all([
       supabase.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("sales_invoices").select("id,invoice_number,transaction_id,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("stock_receipts").select("id,receipt_number,source_type,source_name,created_by,received_at,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_unit_audit").select("id,inventory_unit_id,action,reason,before_data,after_data,changed_by,changed_at").order("changed_at", { ascending: false }).limit(15),
       supabase.from("stock_ledger").select("id,movement_type,direction,source_type,source_id,created_by,occurred_at").in("movement_type", ["RETURN", "STOCK_ADJUSTMENT", "REVERSAL"]).order("occurred_at", { ascending: false }).limit(15),
       supabase.from("stock_opname_sessions").select("id,opname_number,status,expected_units,counted_units,missing_units,created_by,posted_by,created_at,posted_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_expenses").select("id,category,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
+      supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").eq("source_type", "OPENING_CAPITAL").order("created_at", { ascending: false }).limit(10),
     ]);
 
-    const responses = [sales, receipts, audits, ledger, opname, expenses, withdrawals];
+    const responses = [sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
@@ -171,6 +174,20 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.transaction_number ?? row.id,
+        href: "/sales",
+      });
+    }
+
+    for (const row of (invoices.data ?? []) as any[]) {
+      events.push({
+        id: "invoice:" + row.id,
+        category: "sales",
+        title: "Invoice diterbitkan",
+        description: row.invoice_number,
+        detail: "Invoice dibuat untuk transaksi " + shortReference(row.transaction_id) + ". Invoice bersifat dokumen tambahan dan tidak membuat transaksi penjualan baru.",
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.invoice_number ?? row.id,
         href: "/sales",
       });
     }
@@ -266,6 +283,34 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.id,
+        href: "/accounting",
+      });
+    }
+
+    for (const row of (closebooks.data ?? []) as any[]) {
+      events.push({
+        id: "closebook:" + row.id,
+        category: "accounting",
+        title: "Periode akuntansi ditutup",
+        description: row.period_start + " sampai " + row.period_end,
+        detail: "Omzet periode " + formatActivityAmount(row.revenue) + " · laba bersih " + formatActivityAmount(row.net_profit) + ".",
+        createdAt: row.closed_at,
+        actorId: row.closed_by ?? null,
+        sourceId: row.id,
+        href: "/accounting",
+      });
+    }
+
+    for (const row of (journals.data ?? []) as any[]) {
+      events.push({
+        id: "opening-capital:" + row.id,
+        category: "accounting",
+        title: "Modal awal dicatat",
+        description: row.journal_number,
+        detail: row.description,
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.journal_number ?? row.id,
         href: "/accounting",
       });
     }
