@@ -235,6 +235,23 @@ export default function StockInputPage() {
     setItems(current => current.map(item => item.key === key ? { ...item, ...patch } : item));
   }
 
+  function updateItemQty(key: string, rawQty: string) {
+    const qty = Number(rawQty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 100) return;
+    setItems(current => current.map(item => {
+      if (item.key !== key) return item;
+      if (qty < item.units.length) {
+        const removedRows = item.units.slice(qty);
+        if (removedRows.some(unit => unit.identifier.trim() || unit.unit_cost.trim())) {
+          setError("Kosongkan IMEI/SN dan harga modal pada unit yang akan dihapus sebelum mengurangi Qty.");
+          return item;
+        }
+        return { ...item, units: item.units.slice(0, qty) };
+      }
+      return { ...item, units: [...item.units, ...Array.from({ length: qty - item.units.length }, blankUnit)] };
+    }));
+  }
+
   async function refreshCatalog() {
     const [productResult, variantResult] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition").order("name"),
@@ -416,7 +433,10 @@ export default function StockInputPage() {
               {item.units.length > 0 && <>
               <div className="panel-heading" style={{ marginTop: 22 }}>
                 <h3 className="panel-title">Identitas unit dan harga modal</h3>
-                <button className="secondary-button add-item-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
+                <div className="unit-quantity-control">
+                  <label className="field">Qty unit<input type="number" min="1" max="100" step="1" value={item.units.length} onChange={e => updateItemQty(item.key, e.target.value)} /></label>
+                  <button className="secondary-button add-item-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
+                </div>
               </div>
               <div className="unit-list">
                 {item.units.map((unit, unitIndex) => (
