@@ -54,6 +54,30 @@ function isNavActive(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
 }
 
+function playActivityNotificationSound() {
+  try {
+    const AudioContextClass = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    if (context.state === "suspended") void context.resume();
+    const now = context.currentTime;
+    [0, 0.16].forEach((offset, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = index === 0 ? 880 : 1175;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + offset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(now + offset);
+      oscillator.stop(now + offset + 0.12);
+    });
+    window.setTimeout(() => { void context.close(); }, 700);
+  } catch { /* Audio may be blocked until the user interacts with the page. */ }
+}
+
 function formatActivityDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Waktu tidak tersedia";
@@ -97,6 +121,9 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const notificationWrapRef = useRef<HTMLDivElement | null>(null);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundEnabledRef = useRef(false);
+  const seenNotificationIdsRef = useRef<Set<string> | null>(null);
   const [selectedNotification, setSelectedNotification] = useState<ActivityNotification | null>(null);
 
   useEffect(() => {
@@ -198,7 +225,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     }
   }, [authUserId, pathname]);
 
-  const loadNotifications = useCallback(async () => {
+  const loadNotifications = useCallback(async (announceNew = false) => {
     if (!authUserId || !signedIn) return;
     setNotificationsLoading(true);
     setNotificationsError("");
@@ -502,17 +529,65 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     }
 
     events.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const nextIds = new Set(events.map((event) => event.id));
+    const previousIds = seenNotificationIdsRef.current;
+    if (announceNew && previousIds && soundEnabledRef.current && events.some((event) => !previousIds.has(event.id))) playActivityNotificationSound();
+    seenNotificationIdsRef.current = nextIds;
     setNotifications(events.slice(0, 40));
     if (hasError) setNotificationsError("Sebagian sumber aktivitas tidak dapat dimuat. Data yang tersedia tetap ditampilkan.");
     setNotificationsLoading(false);
   }, [authUserId, signedIn, supabase]);
 
   useEffect(() => {
+    if (!authUserId || pathname === "/login" || pathname === "/setup") {
+      soundEnabledRef.current = false;
+      setSoundEnabled(false);
+      seenNotificationIdsRef.current = null;
+      return;
+    }
+    try {
+      const enabled = window.localStorage.getItem("esa-cell:notification-sound:" + authUserId) === "true";
+      soundEnabledRef.current = enabled;
+      setSoundEnabled(enabled);
+    } catch {
+      soundEnabledRef.current = false;
+      setSoundEnabled(false);
+    }
+  }, [authUserId, pathname]);
+
+  useEffect(() => {
     if (!signedIn || !authUserId || pathname === "/login" || pathname === "/setup") return;
+    seenNotificationIdsRef.current = null;
     void loadNotifications();
-    const timer = window.setInterval(() => void loadNotifications(), 60000);
-    return () => window.clearInterval(timer);
-  }, [authUserId, loadNotifications, pathname, signedIn]);
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => void loadNotifications(true), 250);
+    };
+    const channel = supabase.channel("esa-cell-activity-feed")
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "product_variants" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "inventory_units" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "sales_transactions" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "sales_transaction_items" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "sales_transaction_payments" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "sales_invoices" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stock_receipts" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stock_receipt_items" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "inventory_unit_audit" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stock_ledger" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stock_opname_sessions" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stock_opname_lines" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_expenses" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_profit_withdrawals" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_closebooks" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_journals" }, refresh)
+      .subscribe();
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      void supabase.removeChannel(channel);
+    };
+  }, [authUserId, loadNotifications, pathname, signedIn, supabase]);
 
   useEffect(() => {
     if (!notificationsOpen) return;
@@ -525,6 +600,14 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     document.addEventListener("pointerdown", dismissOnOutsideTap);
     return () => document.removeEventListener("pointerdown", dismissOnOutsideTap);
   }, [notificationsOpen]);
+
+  function toggleNotificationSound() {
+    const next = !soundEnabledRef.current;
+    soundEnabledRef.current = next;
+    setSoundEnabled(next);
+    if (authUserId) { try { window.localStorage.setItem("esa-cell:notification-sound:" + authUserId, String(next)); } catch {} }
+    if (next) playActivityNotificationSound();
+  }
 
   function persistReadIds(nextIds: string[]) {
     setReadNotificationIds(nextIds);
@@ -636,6 +719,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                   </div>
                   <div className="notification-toolbar">
                     <span>{unreadCount} belum dibaca</span>
+                    <button type="button" onClick={toggleNotificationSound}>{soundEnabled ? "Matikan suara" : "Aktifkan suara"}</button>
                     <button type="button" onClick={markAllNotificationsRead} disabled={unreadCount === 0}>Tandai semua dibaca</button>
                     <button type="button" onClick={() => void loadNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Memuat..." : "Muat ulang"}</button>
                   </div>
@@ -661,7 +745,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                       </button>
                     ))}
                   </div>
-                  <div className="notification-panel-footer">Aktivitas diperbarui otomatis setiap 60 detik.</div>
+                  <div className="notification-panel-footer">Aktivitas diperbarui otomatis melalui koneksi realtime.</div>
                 </div>
               )}
             </div>
