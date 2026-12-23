@@ -141,7 +141,7 @@ export default function StockBalancePage() {
   }
 
   return (
-    <main className="content">
+    <main className="content stock-balance-page">
       <section className="panel" style={{ marginTop: 0 }}>
         <div className="panel-heading">
           <div><h2 className="panel-title">Daftar stok tersedia</h2><p className="panel-copy">Setiap baris mewakili satu unit fisik dengan SKU dan IMEI/SN unik.</p></div>
