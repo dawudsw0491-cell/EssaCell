@@ -249,3 +249,64 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
  body{background:#fff!important;color:#18212b!important}
  .invoice-sheet{background:#fff!important;color:#18212b!important}
 }
+
+
+/* Stage 2 — workspace navigation, page header and account identity */
+.brand-lockup{min-height:54px;padding:2px 9px 19px;gap:12px}
+.brand-mark{width:40px;height:40px;border:1px solid #42658c;border-radius:12px;background:linear-gradient(145deg,#1c4c80,#102d50);box-shadow:inset 0 1px #ffffff20,0 6px 18px #02081255}
+.brand-copy{display:grid;gap:2px}
+.brand{font-size:16px;letter-spacing:.13em}
+.brand-subtitle{font-size:9px;letter-spacing:.1em}
+.sidebar-nav{padding:3px 1px 8px}
+.nav-group{margin:10px 0 23px}
+.nav-label{display:flex;align-items:center;gap:9px;padding:0 12px;margin:0 0 9px;font-size:9px;letter-spacing:.16em}
+.nav-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#304a67,transparent)}
+.nav-item{position:relative;min-height:42px;margin:3px 0;padding:10px 13px 10px 15px;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:600;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.nav-item:hover{border-color:#2b4969;background:#17334f;color:#fff}
+.nav-item.active{border-color:#31577f;background:linear-gradient(100deg,#173f70,#142f4b);color:#fff;box-shadow:inset 3px 0 #75adf4,0 5px 14px #02081230}
+.nav-item-label{overflow:hidden;text-overflow:ellipsis}
+.nav-active-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#8fc0ff;box-shadow:0 0 0 3px #8fc0ff20,0 0 10px #8fc0ff80}
+.sidebar-footer{padding:14px 11px 3px}
+.sidebar-footer-label{font-size:9px;letter-spacing:.14em;color:#d6e2f0}
+.sidebar-footer-copy{font-size:10px;letter-spacing:.02em}
+.topbar{height:76px;padding:0 32px;gap:20px}
+.topbar-heading{min-width:0;display:grid;gap:5px}
+.topbar .eyebrow{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.13em}
+.topbar-breadcrumb-separator{color:#536b86}
+.topbar strong{margin:0;font-size:16px;letter-spacing:-.01em}
+.topbar-user{gap:15px}
+.user-profile{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 11px 6px 7px;border:1px solid #2a435f;border-radius:11px;background:linear-gradient(135deg,#142d48,#10243b)}
+.user-avatar{width:33px;height:33px;display:grid;place-items:center;flex:0 0 33px;border:1px solid #45688e;border-radius:9px;background:linear-gradient(145deg,#28598d,#17385f);color:#fff;font-size:13px;font-weight:800}
+.user-profile-copy{display:grid;gap:3px;min-width:0}
+.user-profile-caption{color:#8298b3;font-size:8px;font-weight:800;letter-spacing:.13em}
+.user-identity{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e2eaf4;font-size:11px;font-weight:700}
+.topbar-action{min-height:36px;gap:7px;padding:0 12px;border-color:#3a526e;border-radius:9px;background:#172f49;color:#dce7f5;font-size:11px;transition:background .16s ease,border-color .16s ease}
+.topbar-action:hover:not(:disabled){background:#203e5e;border-color:#58799d}
+.topbar-action:disabled{opacity:.55;cursor:wait}
+.logout-symbol{font-size:15px;line-height:1;color:#a9c9ef}
+@media(max-width:760px){
+ .sidebar{padding:12px 14px 10px;border-right:0;border-bottom:1px solid var(--border)}
+ .brand-lockup{min-height:43px;padding:0 5px 10px}
+ .brand-mark{width:34px;height:34px}
+ .sidebar-nav{padding:0 0 3px}
+ .sidebar-nav:before{content:"MENU";align-self:center;padding:0 4px;color:#7f94ae;font-size:8px;font-weight:800;letter-spacing:.13em}
+ .nav-group{gap:5px;margin:2px 0 0}
+ .nav-item{min-height:35px;padding:8px 10px;font-size:11px}
+ .nav-item.active{box-shadow:inset 0 -2px #75adf4}
+ .nav-active-dot{width:6px;height:6px;flex-basis:6px}
+ .topbar{height:66px;padding:0 18px;gap:10px}
+ .topbar-user{gap:7px}
+ .user-profile{gap:7px;padding:4px 7px 4px 4px}
+ .user-avatar{width:29px;height:29px;flex-basis:29px}
+ .user-profile-caption{display:none}
+ .user-identity{max-width:92px;font-size:10px}
+ .topbar-action{min-height:33px;padding:0 9px;font-size:10px}
+}
+@media(max-width:420px){
+ .topbar{padding:0 12px}
+ .topbar .eyebrow{font-size:8px;gap:5px}
+ .topbar strong{font-size:14px}
+ .user-profile{border:0;background:transparent;padding:0}
+ .user-identity{max-width:68px}
+ .topbar-action{padding:0 7px}
+}
