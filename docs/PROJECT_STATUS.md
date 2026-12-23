@@ -53,7 +53,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 10. Document numbering is not isolated: Stock Opname consumes `sales_transaction_number_seq`, while accounting journals consume `sales_invoice_number_seq`. This creates interleaved number series for different document types; separate sequences should be considered during the next database-baseline migration.
 
 ## Database security correction — 2026-12-23
-- Reconciled GitHub migration filenames to the exact 37 pre-existing migration versions recorded in the live database; after adding this security migration, the live ledger and GitHub both contain 38 versions/files. The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
+- Reconciled GitHub migration filenames to the exact 37 pre-existing migration versions recorded in the live database; after adding this security migration, the live ledger and GitHub both contain 39 versions/files. The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
 - Added migration `20261222184824_secure_sensitive_rpc_invoker_wrappers.sql` and applied it to Supabase.
 - Converted the nine exposed Stock Opname/Accounting/Inventory correction RPCs into `SECURITY INVOKER` public wrappers that delegate to private `SECURITY DEFINER` implementations.
 - The private implementations require an authenticated user with an active `user_profiles` row. `set_stock_opname_count` was corrected to enforce the same active-profile check.
@@ -82,7 +82,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 
 ## Verification status
 - Database reset: completed and verified.
-- GitHub migration baseline and security migration: committed to the working branch and aligned with the live Supabase migration ledger (38 versions/files).
+- GitHub migration baseline and security migration: committed to the working branch and aligned with the live Supabase migration ledger (39 versions/files).
 - Database security RPC correction: applied and verified against PostgreSQL metadata and Supabase Security Advisor.
 - Point 1 database security tests: completed; see `docs/POINT1_DATABASE_SECURITY_TEST.md`. The nine RPC authorization paths and anon/authenticated execute grants were verified in Supabase. This is not an end-to-end UI or full business-workflow test.
 - Point 2 database validation: corrected, applied, and negative-path tested in Supabase; see `docs/POINT2_SALES_PRESENCE_TEST.md`.
