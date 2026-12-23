@@ -31,6 +31,7 @@ export default function StockInputPage() {
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
   const [sourceName, setSourceName] = useState("");
+  const [sourceNameHistory, setSourceNameHistory] = useState<string[]>([]);
   const [receivedAt, setReceivedAt] = useState(new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -55,14 +56,17 @@ export default function StockInputPage() {
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
 
   const refreshCatalog = useCallback(async () => {
-    const [productResult, variantResult] = await Promise.all([
+    const [productResult, variantResult, sourceHistoryResult] = await Promise.all([
       supabase.from("products").select("id,name,brand,condition").order("name"),
-      supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
+      supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku"),
+      supabase.from("stock_receipts").select("source_name").order("received_at", { ascending: false }).limit(200)
     ]);
     if (productResult.error) throw productResult.error;
     if (variantResult.error) throw variantResult.error;
+    if (sourceHistoryResult.error) throw sourceHistoryResult.error;
     setProducts((productResult.data ?? []) as Product[]);
     setVariants((variantResult.data ?? []) as Variant[]);
+    setSourceNameHistory([...new Set((sourceHistoryResult.data ?? []).map(row => row.source_name?.trim()).filter((name): name is string => Boolean(name))) ]);
   }, [supabase]);
 
   useEffect(() => {
@@ -373,7 +377,8 @@ export default function StockInputPage() {
               </select>
             </label>
             <label className="field">Nama sumber / supplier
-              <input required value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
+              <input required list="stock-input-source-history" autoComplete="off" value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="PILIH RIWAYAT ATAU MASUKKAN NAMA BARU" />
+              <datalist id="stock-input-source-history">{sourceNameHistory.map(name => <option key={name} value={name} />)}</datalist>
             </label>
             <label className="field">Tanggal penerimaan
               <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
