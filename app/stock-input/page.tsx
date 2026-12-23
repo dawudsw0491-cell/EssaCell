@@ -339,7 +339,7 @@ export default function StockInputPage() {
   const totalValue = items.reduce((sum, item) => sum + item.units.reduce((sub, unit) => sub + (Number(unit.unit_cost) || 0), 0), 0);
 
   return (
-    <main className="content">
+    <main className="content stock-input-page">
       <p className="page-description">Daftarkan atau pilih Product dan Variant, lalu input setiap unit fisik beserta IMEI/SN dan harga modal dalam satu penerimaan. Setiap item wajib memiliki minimal satu unit fisik.</p>
 
       <form onSubmit={handleSubmit}>
