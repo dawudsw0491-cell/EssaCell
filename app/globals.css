@@ -1461,3 +1461,73 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  .dashboard-monitor-grid>.dashboard-monitor-card{min-height:138px;padding:13px}
  .dashboard-monitor-card .panel-title{font-size:13px}
 }
+
+
+/* Interactive daily sales chart — Blue Steel visual system */
+.sales-chart-card{
+ margin:0 0 20px;
+ padding:18px 20px 14px;
+ border:1px solid #c5d8eb;
+ border-radius:15px;
+ background:linear-gradient(145deg,#ffffff 0%,#f5f9fe 100%);
+ box-shadow:0 9px 24px rgba(23,59,96,.09),inset 0 1px 0 #fff;
+ color:#183b60;
+}
+.sales-chart-header{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:16px;
+ margin-bottom:12px;
+}
+.sales-chart-header h2{margin:0;color:#183b60;font-size:16px;font-weight:750}
+.sales-chart-header p{margin:5px 0 0;color:#627b95;font-size:11px;line-height:1.5}
+.sales-chart-ranges{
+ display:inline-flex;align-items:center;gap:4px;padding:3px;
+ border:1px solid #d0deec;border-radius:10px;background:#eaf1f9;
+}
+.sales-chart-ranges button{
+ min-height:29px;padding:0 10px;border:0;border-radius:7px;
+ background:transparent;color:#536e89;font-size:10px;font-weight:700;cursor:pointer;
+}
+.sales-chart-ranges button.active{
+ background:#173f68;color:#fff;box-shadow:0 2px 6px rgba(18,54,91,.18);
+}
+.sales-chart-body{position:relative;min-width:0}
+.sales-chart-svg{display:block;width:100%;height:auto;min-height:190px;overflow:visible}
+.sales-chart-gridline{stroke:#dce6f0;stroke-width:1;stroke-dasharray:3 5}
+.sales-chart-axis{fill:#70869d;font-size:10px;font-family:var(--font-roboto),Roboto,Arial,sans-serif}
+.sales-chart-area{fill:url(#sales-chart-fill);fill:#d8e9fa;opacity:.65}
+.sales-chart-line{fill:none;stroke:#286ca8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sales-chart-point-hit{fill:transparent;stroke:transparent;cursor:pointer}
+.sales-chart-point{fill:#fff;stroke:#286ca8;stroke-width:2.5;pointer-events:none}
+.sales-chart-point-hit:focus{outline:none}
+.sales-chart-point-hit:focus .sales-chart-point{stroke:#123e70;stroke-width:4}
+.sales-chart-tooltip{
+ position:absolute;z-index:2;top:4px;right:8px;display:grid;gap:3px;
+ min-width:130px;padding:9px 12px;border:1px solid #c7d9eb;border-radius:10px;
+ background:#fff;box-shadow:0 6px 18px rgba(23,59,96,.12);pointer-events:none;
+}
+.sales-chart-tooltip strong{color:#244b70;font-size:10px}
+.sales-chart-tooltip span{color:#173b60;font-size:14px;font-weight:800}
+.sales-chart-tooltip small{color:#70869d;font-size:9px}
+.sales-chart-state{
+ min-height:190px;display:grid;place-items:center;padding:20px;
+ border:1px dashed #c5d6e7;border-radius:11px;background:#f3f7fc;
+ color:#5d7690;font-size:12px;text-align:center;
+}
+.sales-chart-error{color:#9b3547}
+.sales-chart-footer{
+ display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+ padding:10px 4px 0;border-top:1px solid #dce6f0;
+ color:#6b8198;font-size:10px;
+}
+.sales-chart-footer strong{color:#173b60;font-size:14px;font-weight:800}
+.sales-chart-footer span:last-child{margin-left:auto}
+@media(max-width:600px){
+ .sales-chart-card{padding:14px 12px 12px}
+ .sales-chart-header{flex-direction:column;gap:10px}
+ .sales-chart-ranges{align-self:flex-start}
+ .sales-chart-svg{min-height:165px}
+ .sales-chart-footer span:last-child{margin-left:0;width:100%}
+}
