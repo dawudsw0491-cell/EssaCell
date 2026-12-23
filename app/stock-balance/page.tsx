@@ -1,72 +1,63 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
-type Unit = { id: string; product_id: string; variant_id: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string };
+type Unit = { id: string; product_id: string; variant_id: string; unit_sku: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string };
 type StockRow = { product: Product; variant: Variant; unit: Unit };
 
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
-const variantLabel = (variant: Variant) => [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan";
+const specs = (variant: Variant) => [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan";
 
 export default function StockBalancePage() {
-  const supabase = useMemo(() => createClient(), []);
-  const router = useRouter();
+  const db = useMemo(() => createClient(), []);
   const [rows, setRows] = useState<StockRow[]>([]);
+  const [variants, setVariants] = useState<Variant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [detail, setDetail] = useState<StockRow | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [ram, setRam] = useState("");
+  const [rom, setRom] = useState("");
+  const [color, setColor] = useState("");
+  const [cost, setCost] = useState("");
+  const [reason, setReason] = useState("");
 
   const loadBalance = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      const { data: { user }, error: authError } = await db.auth.getUser();
       if (authError) throw authError;
-      if (!user) { router.replace("/login"); return; }
-
-      const [productResult, variantResult] = await Promise.all([
-        supabase.from("products").select("id,name,brand").order("name"),
-        supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
+      if (!user) { window.location.assign("/login"); return; }
+      const [productsResult, variantsResult, unitsResult] = await Promise.all([
+        db.from("products").select("id,name,brand").order("name"),
+        db.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku"),
+        db.from("inventory_units").select("id,product_id,variant_id,unit_sku,identifier_type,identifier,acquisition_cost,status,is_present,received_at").eq("status", "AVAILABLE").eq("is_present", true).order("received_at", { ascending: false }).order("id", { ascending: true })
       ]);
-      if (productResult.error) throw productResult.error;
-      if (variantResult.error) throw variantResult.error;
-
-      const allUnits: Unit[] = [];
-      const pageSize = 1000;
-      for (let from = 0; ; from += pageSize) {
-        const { data, error: unitError } = await supabase
-          .from("inventory_units")
-          .select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,status,is_present,received_at")
-          .eq("status", "AVAILABLE")
-          .eq("is_present", true)
-          .order("received_at", { ascending: false })
-          .order("id", { ascending: true })
-          .range(from, from + pageSize - 1);
-        if (unitError) throw unitError;
-        const page = (data ?? []) as Unit[];
-        allUnits.push(...page);
-        if (page.length < pageSize) break;
-      }
-
-      const productMap = new Map((productResult.data ?? []).map((product: Product) => [product.id, product]));
-      const variantMap = new Map((variantResult.data ?? []).map((variant: Variant) => [variant.id, variant]));
-      setRows(allUnits.flatMap(unit => {
+      if (productsResult.error) throw productsResult.error;
+      if (variantsResult.error) throw variantsResult.error;
+      if (unitsResult.error) throw unitsResult.error;
+      const productMap = new Map((productsResult.data ?? []).map((item: Product) => [item.id, item]));
+      const variantList = (variantsResult.data ?? []) as Variant[];
+      setVariants(variantList);
+      const variantMap = new Map(variantList.map(item => [item.id, item]));
+      setRows(((unitsResult.data ?? []) as Unit[]).flatMap(unit => {
         const product = productMap.get(unit.product_id);
         const variant = variantMap.get(unit.variant_id);
         return product && variant ? [{ product, variant, unit }] : [];
       }));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat Stock Balance.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Gagal memuat Stock Balance.");
     } finally {
       setLoading(false);
     }
-  }, [router, supabase]);
+  }, [db]);
 
   useEffect(() => { void loadBalance(); }, [loadBalance]);
 
@@ -74,42 +65,148 @@ export default function StockBalancePage() {
     const query = search.trim().toLocaleLowerCase("id-ID");
     if (!query) return rows;
     return rows.filter(({ product, variant, unit }) => [
-      product.name, product.brand, variant.sku, variant.network, variant.ram, variant.rom,
-      variant.color, variant.warranty_type, unit.identifier_type, unit.identifier
+      product.name, product.brand, unit.unit_sku, variant.sku, variant.network, variant.ram,
+      variant.rom, variant.color, variant.warranty_type, unit.identifier_type, unit.identifier
     ].filter(Boolean).join(" ").toLocaleLowerCase("id-ID").includes(query));
   }, [rows, search]);
+
+  function openDetail(row: StockRow) {
+    setDetail(row);
+    setEditing(false);
+    setError("");
+  }
+
+  function openEdit() {
+    if (!detail) return;
+    setRam(detail.variant.ram ?? "");
+    setRom(detail.variant.rom ?? "");
+    setColor(detail.variant.color ?? "");
+    setCost(String(Number(detail.unit.acquisition_cost)));
+    setReason("");
+    setEditing(true);
+    setError("");
+  }
+
+  async function saveEdit() {
+    if (!detail) return;
+    setSaving(true);
+    setError("");
+    try {
+      const nextRam = ram.trim().toUpperCase() || null;
+      const nextRom = rom.trim().toUpperCase() || null;
+      const nextColor = color.trim().toUpperCase() || null;
+      const nextCost = Number(cost);
+      if (!Number.isFinite(nextCost) || nextCost < 0) throw new Error("Harga modal harus berupa angka nol atau lebih.");
+      if (reason.trim().length < 3) throw new Error("Alasan koreksi wajib diisi minimal 3 karakter.");
+
+      let target = variants.find(item =>
+        item.product_id === detail.product.id &&
+        item.network === detail.variant.network &&
+        item.ram === nextRam && item.rom === nextRom &&
+        item.color === nextColor && item.warranty_type === detail.variant.warranty_type
+      );
+      if (!target) {
+        const { data, error: createError } = await db.from("product_variants").insert({
+          product_id: detail.product.id,
+          network: detail.variant.network,
+          ram: nextRam,
+          rom: nextRom,
+          color: nextColor,
+          warranty_type: detail.variant.warranty_type
+        }).select("id,product_id,sku,network,ram,rom,color,warranty_type").single();
+        if (createError) throw createError;
+        target = data as Variant;
+      }
+
+      const { error: updateError } = await db.rpc("edit_inventory_unit_detail", {
+        p_unit_id: detail.unit.id,
+        p_variant_id: target.id,
+        p_identifier: detail.unit.identifier,
+        p_acquisition_cost: nextCost,
+        p_reason: reason.trim()
+      });
+      if (updateError) throw updateError;
+
+      setDetail(null);
+      setEditing(false);
+      await loadBalance();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Perubahan unit gagal disimpan.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <main className="content">
       <section className="panel" style={{ marginTop: 0 }}>
         <div className="panel-heading">
-          <div><h2 className="panel-title">Daftar stok tersedia</h2><p className="panel-copy">Satu baris mewakili satu unit fisik. SKU membuka detail Product.</p></div>
+          <div><h2 className="panel-title">Daftar stok tersedia</h2><p className="panel-copy">Setiap baris mewakili satu unit fisik dengan SKU dan IMEI/SN unik.</p></div>
         </div>
         <div className="balance-filters" style={{ gridTemplateColumns: "minmax(240px, 1fr)" }}>
           <label className="field balance-search">Cari IMEI / SN / Product / Brand / SKU / spesifikasi
             <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Ketik untuk mencari otomatis..." style={{ background: "#ffffff", borderColor: "#64748b", color: "#173454" }} />
           </label>
         </div>
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && !detail && <p className="error-message" role="alert">{error}</p>}
         {loading ? <p className="panel-copy">Memuat stok tersedia...</p> : filteredRows.length === 0 ? <p className="balance-empty">{rows.length === 0 ? "Belum ada unit AVAILABLE." : "Tidak ada unit yang sesuai dengan pencarian."}</p> : (
           <div className="balance-table-wrap">
             <table className="balance-table">
               <thead><tr><th>Product</th><th>Kode SKU</th><th>IMEI / Serial Number</th><th>Qty</th><th>Nilai modal</th><th>Status</th><th>Diterima</th></tr></thead>
-              <tbody>{filteredRows.map(({ product, variant, unit }) => (
-                <tr key={unit.id}>
-                  <td style={{ textAlign: "left" }}><strong>{product.name}</strong><span className="balance-subtext">{product.brand}</span></td>
-                  <td style={{ textAlign: "left" }}><Link className="stock-balance-sku-link" href={"/products/" + product.id + "?sku=" + variant.id}>{variant.sku}</Link><span className="balance-subtext">{variantLabel(variant)}</span></td>
-                  <td><strong>{unit.identifier}</strong></td>
+              <tbody>{filteredRows.map(row => (
+                <tr key={row.unit.id}>
+                  <td style={{ textAlign: "left" }}><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand}</span></td>
+                  <td style={{ textAlign: "left" }}><button type="button" className="stock-balance-sku-link" onClick={() => openDetail(row)}>{row.unit.unit_sku}</button><span className="balance-subtext">{specs(row.variant)}</span></td>
+                  <td><strong>{row.unit.identifier}</strong></td>
                   <td>1</td>
-                  <td>{money(Number(unit.acquisition_cost))}</td>
+                  <td>{money(Number(row.unit.acquisition_cost))}</td>
                   <td><span className="balance-status status-available">AVAILABLE</span></td>
-                  <td>{date(unit.received_at)}</td>
+                  <td>{date(row.unit.received_at)}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
         )}
       </section>
+
+      {detail && (
+        <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label={editing ? "Edit unit stok" : "Detail unit stok"} onMouseDown={event => { if (event.target === event.currentTarget && !saving) { setDetail(null); setEditing(false); } }}>
+          <section className="scanner-dialog" style={{ width: "min(560px, calc(100vw - 32px))", maxHeight: "90vh", overflowY: "auto" }}>
+            <div className="scanner-heading">
+              <div><h2 className="panel-title">{editing ? "Edit unit stok" : "Detail unit stok"}</h2><p className="panel-copy">{detail.product.name} · {detail.product.brand}</p></div>
+              <button className="remove-button" type="button" disabled={saving} onClick={() => { setDetail(null); setEditing(false); }}>Tutup</button>
+            </div>
+            {!editing ? (
+              <>
+                <dl style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, margin: "18px 0" }}>
+                  <div><dt className="panel-copy">Kode SKU</dt><dd><strong>{detail.unit.unit_sku}</strong></dd></div>
+                  <div><dt className="panel-copy">IMEI / Serial Number</dt><dd><strong>{detail.unit.identifier}</strong></dd></div>
+                  <div><dt className="panel-copy">RAM</dt><dd>{detail.variant.ram ?? "—"}</dd></div>
+                  <div><dt className="panel-copy">ROM</dt><dd>{detail.variant.rom ?? "—"}</dd></div>
+                  <div><dt className="panel-copy">Warna</dt><dd>{detail.variant.color ?? "—"}</dd></div>
+                  <div><dt className="panel-copy">Harga modal</dt><dd>{money(Number(detail.unit.acquisition_cost))}</dd></div>
+                  <div><dt className="panel-copy">Qty</dt><dd>1</dd></div>
+                  <div><dt className="panel-copy">Diterima</dt><dd>{date(detail.unit.received_at)}</dd></div>
+                </dl>
+                <button className="primary-button" type="button" onClick={openEdit}>Edit</button>
+              </>
+            ) : (
+              <div className="form-grid" style={{ marginTop: 18 }}>
+                <label className="field">RAM<input value={ram} onChange={event => setRam(event.target.value)} /></label>
+                <label className="field">ROM<input value={rom} onChange={event => setRom(event.target.value)} /></label>
+                <label className="field">Warna<input value={color} onChange={event => setColor(event.target.value)} /></label>
+                <label className="field">Harga modal (Rp)<input type="number" min="0" step="1" value={cost} onChange={event => setCost(event.target.value)} /></label>
+                <label className="field" style={{ gridColumn: "1 / -1" }}>Alasan koreksi<input value={reason} onChange={event => setReason(event.target.value)} placeholder="Alasan perubahan unit" /></label>
+                <div style={{ display: "flex", gap: 8, gridColumn: "1 / -1", justifyContent: "flex-end" }}>
+                  <button className="secondary-button" type="button" disabled={saving} onClick={() => setEditing(false)}>Batal</button>
+                  <button className="primary-button" type="button" disabled={saving} onClick={() => void saveEdit()}>{saving ? "Menyimpan..." : "Simpan perubahan"}</button>
+                </div>
+              </div>
+            )}
+            {error && <p className="error-message" role="alert">{error}</p>}
+          </section>
+        </div>
+      )}
     </main>
   );
 }
