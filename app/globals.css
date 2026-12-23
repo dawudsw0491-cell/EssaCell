@@ -1371,7 +1371,7 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 
 
 /* Dashboard product movement — interactive Blue Steel glass cards */
-.dashboard-monitor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 14px;align-items:stretch}
+.dashboard-monitor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px;align-items:stretch}
 .dashboard-monitor-tile{
  position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:166px;padding:16px;
  display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;
@@ -1394,13 +1394,13 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 .monitor-tile-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b9cee1;font-size:9px}
 .monitor-tile-action{color:#e4f3ff;font-size:10px;font-weight:700;white-space:nowrap}
 .monitor-tile-action>span{padding-left:4px;color:#74c3fb;font-size:16px;vertical-align:-1px}
-.dashboard-monitor-card{display:flex;flex-direction:column;min-width:0;min-height:150px;height:100%;margin:0;padding:16px;border:1px solid #315779;border-radius:14px;background:linear-gradient(145deg,#173b60 0%,#102b48 100%);color:#f3f7fc;box-shadow:0 10px 24px rgba(17,48,80,.16),inset 0 1px 0 rgba(255,255,255,.07)}
+.dashboard-monitor-card{margin:0 0 18px;padding:16px;border:1px solid #315779;border-radius:14px;background:linear-gradient(145deg,#173b60 0%,#102b48 100%);color:#f3f7fc;box-shadow:0 10px 24px rgba(17,48,80,.16),inset 0 1px 0 rgba(255,255,255,.07)}
 .dashboard-monitor-card .panel-heading{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
 .dashboard-monitor-card .panel-heading>div{min-width:0}
 .dashboard-monitor-card .panel-title{color:#f7fbff!important;font-size:14px;line-height:1.35}
 .dashboard-monitor-card .panel-copy{margin:5px 0 0;color:#c9d8e8!important;font-size:11px;line-height:1.45}
 .dashboard-monitor-count{flex:0 0 auto;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid #6f91b3;border-radius:9px;background:#244d73;color:#fff!important;font-size:13px;font-weight:750;line-height:1}
-.dashboard-monitor-empty{display:flex;flex:1;align-items:center;justify-content:center;min-height:72px;margin:0;padding:14px;color:#e1ebf5;font-size:11px;line-height:1.5;text-align:center}
+.dashboard-monitor-empty{margin:4px 0 0;color:#e1ebf5;font-size:11px;line-height:1.5}
 .dashboard-monitor-list{max-height:220px;overflow:auto;border:1px solid #3c5d7d;border-radius:9px}
 .dashboard-monitor-card .balance-table{min-width:480px;font-size:11px}
 .dashboard-monitor-card .balance-table th{position:sticky;top:0;z-index:1;background:#173b60;color:#fff;border-color:#315779}
@@ -1409,7 +1409,7 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 .dashboard-monitor-card .balance-table td{border-color:#afc4da;color:#244563}
 .dashboard-monitor-card .balance-table td strong{color:#173b60}
 .dashboard-monitor-card .balance-subtext{color:#526d89}
-@media(max-width:1000px){.dashboard-monitor-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media(max-width:1000px){.dashboard-monitor-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}}
 @media(max-width:760px){.dashboard-monitor-grid{grid-template-columns:1fr;gap:9px}.dashboard-monitor-tile{min-height:145px;padding:13px}.dashboard-monitor-card{padding:12px}}
  
 /* Interactive daily sales chart — Blue Steel visual system */

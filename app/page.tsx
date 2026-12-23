@@ -8,7 +8,6 @@ type Monitoring={fast_moving:MonitorItem[];slow_moving:MonitorItem[];unsold_five
 type MonitorUnit={id:string;product_id:string;variant_id:string;identifier_type:"IMEI"|"SN";identifier:string;acquisition_cost:number|string};
 type SalesPoint={date:string;revenue:number;transactionCount:number};
 type PaymentMix={method:string;amount:number};
-type RecentSale={id:string;transaction_number:string;customer_name:string|null;total_amount:number;created_at:string};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const modules=[["Stock Input","Pusat pembentukan produk, varian, SKU, identitas IMEI/SN, dan penerimaan unit.","/stock-input"],["Stock Balance","Saldo persediaan yang dihitung dari seluruh pergerakan Stock Ledger.","/stock-balance"],["Stock Opname","Sesi hitung fisik, rekonsiliasi, dan penyesuaian terotorisasi.","/stock-opname"],["Sales","Penjualan unit dan pengakuan omzet serta HPP.","/sales"],["Accounting","Modal, jurnal debit-kredit, closebook, dan penarikan laba.","/accounting"]];
 function ProductList({title,caption,items,units}:{title:string;caption:string;items:MonitorItem[];units:MonitorUnit[]}){
