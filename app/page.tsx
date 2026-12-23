@@ -69,7 +69,7 @@ export default function HomePage(){
    <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
   </article>
  </section>
- <div className="panel-heading dashboard-monitor-heading"><div><div className="eyebrow">Inventory Intelligence</div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
+ <div className="panel-heading dashboard-monitor-heading"><div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
  <ProductList title="Fast Moving" caption="SKU yang sama terjual pada dua hari kalender berturut-turut." items={monitor.fast_moving??[]} kind="fast"/>
  <ProductList title="Slow Moving" caption="SKU yang tidak mengalami penjualan selama 3–4 hari dan masih memiliki stok AVAILABLE." items={monitor.slow_moving??[]} kind="slow"/>
  <ProductList title="Tidak Terjual 5 Hari" caption="SKU yang tidak mengalami penjualan selama minimal 5 hari. Produk dipindahkan dari daftar Slow Moving." items={monitor.unsold_five_days??[]} kind="aged"/> </main>;
