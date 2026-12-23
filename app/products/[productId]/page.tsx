@@ -58,26 +58,14 @@ export default function ProductDetailPage() {
   return (
     <main className="content">
       <div className="balance-title-row">
-        <div><p className="eyebrow">Inventory / Product Detail</p><h1 className="page-title">{product?.name ?? "Detail Product"}</h1><p className="page-description">{product ? product.brand + " · " + product.category + " · " + product.condition : "Informasi Product dan unit persediaan."}</p></div>
+        <div><h1 className="page-title">{product?.name ?? "Detail Product"}</h1><p className="page-description">{product ? product.brand + " · " + product.category + " · " + product.condition : "Informasi Product dan unit persediaan."}</p></div>
         <Link className="secondary-button" href="/stock-balance">Kembali ke Stock Balance</Link>
       </div>
       {error && <p className="error-message" role="alert">{error}</p>}
       {loading ? <p className="panel-copy">Memuat detail Product...</p> : product && (
         <>
-          <section className="balance-stats">
-            <article className="stat-card balance-stat-card"><div className="stat-label">SKU terdaftar</div><div className="stat-value">{variants.length.toLocaleString("id-ID")}</div></article>
-            <article className="stat-card balance-stat-card"><div className="stat-label">Unit tersedia</div><div className="stat-value">{visibleUnits.length.toLocaleString("id-ID")}</div></article>
-            <article className="stat-card balance-stat-card"><div className="stat-label">Nilai modal tersedia</div><div className="stat-value balance-money">{money(totalValue)}</div></article>
-          </section>
           <section className="panel">
-            <div className="panel-heading"><div><h2 className="panel-title">Daftar SKU Product</h2><p className="panel-copy">Pilih kode SKU untuk memfilter unit fisik pada Product ini.</p></div></div>
-            <div className="product-detail-sku-list">
-              <button type="button" className={selectedSku === "" ? "product-detail-sku active" : "product-detail-sku"} onClick={() => setSelectedSku("")}>Semua SKU</button>
-              {variants.map(variant => <button type="button" key={variant.id} className={selectedSku === variant.id ? "product-detail-sku active" : "product-detail-sku"} onClick={() => setSelectedSku(variant.id)}><strong>{variant.sku}</strong><span>{specs(variant)}</span></button>)}
-            </div>
-          </section>
-          <section className="panel">
-            <div className="panel-heading"><div><h2 className="panel-title">Unit tersedia</h2><p className="panel-copy">Hanya unit AVAILABLE yang hadir secara fisik.</p></div><span className="balance-result-count">{visibleUnits.length} unit</span></div>
+            <div className="panel-heading"><h2 className="panel-title">Daftar SKU Product</h2></div>
             {visibleUnits.length === 0 ? <p className="balance-empty">Tidak ada unit AVAILABLE pada SKU ini.</p> : (
               <div className="balance-table-wrap">
                 <table className="balance-table">
@@ -85,9 +73,9 @@ export default function ProductDetailPage() {
                   <tbody>{visibleUnits.map(unit => {
                     const variant = variantMap.get(unit.variant_id);
                     return <tr key={unit.id}>
-                      <td><strong>{variant?.sku ?? "—"}</strong></td>
+                      <td style={{ textAlign: "left" }}><strong>{variant?.sku ?? "—"}</strong></td>
                       <td>{variant ? specs(variant) : "—"}</td>
-                      <td><strong>{unit.identifier_type}: {unit.identifier}</strong></td>
+                      <td><strong>{unit.identifier}</strong></td>
                       <td>1</td>
                       <td>{money(Number(unit.acquisition_cost))}</td>
                       <td><span className="balance-status status-available">AVAILABLE</span></td>
