@@ -1925,7 +1925,7 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 .product-detail-sku strong{color:#173967;font-size:12px}
 .product-detail-sku span{color:var(--muted);font-size:10px;line-height:1.5}
 .product-detail-sku.active{border-color:#315f9b;background:#eaf1fa}
-.stock-balance-sku-link{color:#24578e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.stock-balance-sku-link{display:inline;padding:0;border:0;background:transparent;color:#24578e;font:inherit;font-weight:800;text-align:left;cursor:pointer}
 @media(max-width:760px){.product-detail-sku-list{grid-template-columns:1fr}}
 
 .balance-search input::placeholder{color:#7b8796;font-style:italic;opacity:1}
