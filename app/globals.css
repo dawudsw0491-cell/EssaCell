@@ -114,18 +114,18 @@
 .invoice-heading{text-align:right;display:grid;gap:6px}
 .invoice-heading span{font-size:10px;letter-spacing:.2em;font-weight:800;color:#65717d}
 .invoice-heading strong{font-size:18px;letter-spacing:.04em}
-.invoice-information{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:22px 0;border-bottom:1px solid #d8dde3}
+.invoice-information{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:22px 0;border-bottom:1px solid #d8dde3}
 .invoice-information div{display:grid;gap:6px;min-width:0}
 .invoice-information span,.invoice-payment>span,.invoice-grand-total>span,.invoice-note>span{font-size:9px;letter-spacing:.12em;font-weight:800;color:#697582}
 .invoice-information strong{font-size:12px;overflow-wrap:anywhere}
 .invoice-items-wrap{width:100%;overflow-x:auto}
-.invoice-items{width:100%;border-collapse:collapse;font-size:11px;text-align:left}
-.invoice-items th{padding:12px 9px;border-bottom:1px solid #7b8792;background:#f1f3f5;color:#3f4a55;font-size:9px;letter-spacing:.08em;white-space:nowrap}
-.invoice-items td{padding:13px 9px;border-bottom:1px solid #e1e5e9;vertical-align:top}
+.invoice-items{width:100%;border-collapse:collapse;font-size:11px;text-align:center;background:#fff;color:#18212b}
+.invoice-items th{padding:13px 10px;border:1px solid #d4dbe2;background:#fff;color:#263746;text-align:center;font-size:9px;font-weight:850;letter-spacing:.08em;white-space:nowrap}
+.invoice-items td{padding:14px 10px;border:1px solid #e0e5ea;background:#fff;color:#263746;text-align:center;vertical-align:middle}
 .invoice-items td strong,.invoice-items td span{display:block}
 .invoice-items td strong{font-size:11px}
 .invoice-items td span{margin-top:4px;color:#697582;font-size:9px}
-.invoice-number-cell{text-align:right;white-space:nowrap}
+.invoice-number-cell{text-align:center;white-space:nowrap}
 .invoice-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.7fr);gap:28px;padding:22px 0;border-bottom:1px solid #d8dde3}
 .invoice-payment{display:grid;align-content:start;gap:9px}
 .invoice-payment>div{display:flex;justify-content:space-between;gap:12px;font-size:11px}
@@ -240,10 +240,10 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .sales-totals div{color:#cbd6e4}
 .sales-match{color:#65d69a}.sales-mismatch{color:#ff8a96}
 .sales-cart-row{border-color:#304965}
-.invoice-create-strip,.invoice-list-section{background:#122a43;border-color:#304965;color:#f1f5fb}
-.invoice-create-strip>div span,.invoice-list-heading span{color:#a7b3c4}
-.invoice-list-heading{border-color:#304965}
-.invoice-create-strip select{border-radius:8px}
+.invoice-create-strip,.invoice-list-section{background:#fff;border-color:#cbd5df;color:#1c2b3a}
+.invoice-create-strip>div span,.invoice-list-heading span{color:#64748b}
+.invoice-list-heading{border-color:#d8e0e8}
+.invoice-create-strip select{border-radius:5px;background:#fff;color:#1c2b3a;border-color:#cbd5df}
 .invoice-sheet{background:#fff;color:#18212b}
 @media(max-width:760px){
  .sidebar{background:#0d2037}
