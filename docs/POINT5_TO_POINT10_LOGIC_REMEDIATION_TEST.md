@@ -11,7 +11,7 @@ Supabase project: `vlxwlglohllpcsaxvllb`
 | 5 | SKU correction always created a new Variant, even for price-only edits | Fixed. Unchanged specifications retain the same SKU; changed specifications reuse/create the target SKU. Only AVAILABLE + physically present units are changed. SOLD and absent units are preserved. |
 | 6 | Database Stock Input accepted zero-unit master-only items | Fixed. Every item must contain at least one physical unit. Active profile is required. |
 | 7 | Database accepted IMEI by length only | Fixed. IMEI requires exactly 15 numeric digits; SN remains 3–100 characters. |
-| 8 | Module-specific role restrictions were not defined | Not changed. No permission matrix exists in the verified project context; inventing role restrictions would risk locking out valid users. This remains a policy decision, not a safe code correction. |
+| 8 | Role-based access for Stock Opname and Accounting | Resolved by user clarification: no special role restriction; all authenticated users with an active profile can access. Existing authenticated grants and active-profile checks remain; no `access_role` gate is added. |
 | 9 | Profit withdrawal could be backdated into a closed period | Fixed. Withdrawal date is checked against closed accounting periods before journal/withdrawal writes. |
 | 10 | Sales, invoice, journal, and Stock Opname number series were mixed | Fixed. Dedicated sequences now exist for Sales transaction, invoice, accounting journal, and Stock Opname. Existing suffix maxima initialize the new sequences to avoid reusing existing numbers. |
 
@@ -50,7 +50,7 @@ All four sequences were initialized from existing document suffixes. Existing do
 
 ## Remaining constraints and limitations
 
-1. Point 8 requires an explicit role-to-module permission matrix before implementation. No role restriction has been guessed or added.
+1. Point 8 policy is confirmed: no special role-based restriction for Stock Opname or Accounting. All authenticated users with an active profile can access; `anon` remains denied.
 2. Supabase Security Advisor still reports:
    - `public.user_profiles` RLS enabled without client policies (intentional deny-by-default).
    - Auth Leaked Password Protection disabled (must be enabled in Supabase Dashboard → Authentication → Password Security).
