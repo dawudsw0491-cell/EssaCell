@@ -310,3 +310,41 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
  .user-identity{max-width:68px}
  .topbar-action{padding:0 7px}
 }
+
+
+/* Header, navigation and active account — component alignment */
+.topbar{gap:20px}
+.topbar-heading{min-width:0;display:grid;gap:4px}
+.topbar-heading .eyebrow{display:flex;align-items:center;gap:9px}
+.topbar-breadcrumb-separator{color:#60758f}
+.topbar-heading>strong{margin:0;font-size:15px;line-height:1.3}
+.brand-copy{display:grid;gap:4px;min-width:0}
+.brand-lockup{min-width:0}
+.nav-item{position:relative;transition:background .16s ease,color .16s ease}
+.nav-item.active{font-weight:750}
+.nav-item:focus-visible,.topbar-action:focus-visible{outline:2px solid #79b4ff;outline-offset:3px}
+.topbar-user{min-width:0}
+.user-profile{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 11px;border:1px solid #304965;border-radius:12px;background:#122a43}
+.user-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#1b4d83,#2b6da9);color:#fff;font-size:13px;font-weight:850}
+.user-profile-copy{display:grid;gap:3px;min-width:0}
+.user-profile-caption{color:#8fa4bd;font-size:8px;font-weight:800;letter-spacing:.13em}
+.user-identity{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e5edf7;font-size:11px;font-weight:750}
+.topbar-action{gap:8px;min-height:38px;border-radius:10px;background:#1a3552;border-color:#36516f;color:#f2f6fc}
+.topbar-action:disabled{opacity:.6;cursor:wait}
+.logout-symbol{font-size:15px;line-height:1;transform:rotate(45deg)}
+@media(max-width:760px){
+ .topbar{gap:10px;align-items:center}
+ .topbar-heading .eyebrow{gap:6px;font-size:9px}
+ .topbar-heading>strong{font-size:13px}
+ .topbar-user{gap:7px}
+ .user-profile{gap:0;padding:4px;border-radius:10px}
+ .user-avatar{width:31px;height:31px;flex-basis:31px}
+ .user-profile-copy{display:none}
+ .topbar-action{min-height:34px;padding:0 9px;font-size:11px}
+ .logout-symbol{display:none}
+}
+@media(max-width:420px){
+ .topbar{padding:0 12px}
+ .topbar-heading .eyebrow span:last-child{display:none}
+ .user-identity{max-width:70px}
+}
