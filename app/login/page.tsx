@@ -13,11 +13,11 @@ export default function LoginPage(){
   if(sessionError)throw sessionError;router.replace("/");router.refresh();
  }catch(err){setError(err instanceof Error?err.message:"Login gagal.");}finally{setBusy(false);}}
  return <main className="login-shell"><form className="login-card" onSubmit={submit}>
-  <div className="login-brand">ESA CELL</div><div className="login-brand-tagline"><span>Interprise</span> <strong>Sistem Workflow</strong></div><div className="login-brand-subtitle">Powered by HexaCore</div>
-  <div className="login-heading"><h1>Masuk</h1></div>
+  <div className="login-brand">ESA CELL</div>
   <label className="field">ID / Username<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="ID atau username"/></label>
   <label className="field">Password<input type="password" inputMode="text" autoComplete="current-password" minLength={4} maxLength={4} required value={password} onChange={e=>setPassword(e.target.value.slice(0,4))} placeholder="Contoh: 1234"/></label>
   {error&&<p className="error-message" role="alert">{error}</p>}<button className="primary-button login-submit" disabled={busy||password.length!==4}>{busy?"Memverifikasi...":"Login"}</button>
   <p className="login-footnote">Belum memiliki akun? <a href="/setup">Create Account</a></p>
+  <div className="login-brand-subtitle">Powered by HexaCore</div>
  </form></main>;
 }
