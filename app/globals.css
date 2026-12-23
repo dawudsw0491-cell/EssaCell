@@ -1957,3 +1957,6 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 :where(div,section,main,aside,nav,textarea,pre)::-webkit-scrollbar-thumb:hover{
  background:#7189a3;
 }
+
+.stock-opname-note{background:#fff!important;color:#17243b!important}
+.stock-opname-note::placeholder{color:#64748b;font-style:italic;opacity:1}
