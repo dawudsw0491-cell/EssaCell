@@ -78,7 +78,12 @@ function shortReference(value: string | null | undefined) {
 
 export default function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
   const router = useRouter();
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
   const supabase = useMemo(() => createClient(), []);
   const [authChecked, setAuthChecked] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
@@ -147,7 +152,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       setAuthUserId(data.user?.id ?? null);
       setIdentity(data.user?.user_metadata?.role_id ?? "Pengguna");
       setAuthChecked(true);
-      if (!valid && pathname !== "/login" && pathname !== "/setup") router.replace("/login");
+      if (!valid && pathnameRef.current !== "/login" && pathnameRef.current !== "/setup") router.replace("/login");
     }
 
     void load();
