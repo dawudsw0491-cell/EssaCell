@@ -23,16 +23,17 @@ export default function StockBalancePage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
   const [activeAction, setActiveAction] = useState<{ unit: Unit; action: "EDIT" | "VOID" } | null>(null);
+  const [costDraft, setCostDraft] = useState("");
+  const [reasonDraft, setReasonDraft] = useState("");
+  const [skuDraft, setSkuDraft] = useState({ network: "", ram: "", rom: "", color: "", warranty_type: "" });
+  const [savingUnit, setSavingUnit] = useState(false);
   useEffect(() => {
     if (!activeAction) return;
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !savingUnit) setActiveAction(null); };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeAction, savingUnit]);
-  const [costDraft, setCostDraft] = useState("");
-  const [reasonDraft, setReasonDraft] = useState("");
-  const [skuDraft, setSkuDraft] = useState({ network: "", ram: "", rom: "", color: "", warranty_type: "" });
-  const [savingUnit, setSavingUnit] = useState(false);
+
 
   const loadBalance = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true); else setLoading(true);
