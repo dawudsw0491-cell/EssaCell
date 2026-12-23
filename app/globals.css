@@ -1929,3 +1929,31 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 @media(max-width:760px){.product-detail-sku-list{grid-template-columns:1fr}}
 
 .balance-search input::placeholder{color:#7b8796;font-style:italic;opacity:1}
+
+
+/* Global compact auto-reveal scrollbars */
+:where(div,section,main,aside,nav,textarea,pre){
+ scrollbar-width:thin;
+ scrollbar-color:transparent transparent;
+}
+:where(div,section,main,aside,nav,textarea,pre):hover{
+ scrollbar-color:#9aaec3 transparent;
+}
+:where(div,section,main,aside,nav,textarea,pre)::-webkit-scrollbar{
+ width:4px;
+ height:4px;
+}
+:where(div,section,main,aside,nav,textarea,pre)::-webkit-scrollbar-track{
+ background:transparent;
+}
+:where(div,section,main,aside,nav,textarea,pre)::-webkit-scrollbar-thumb{
+ border:0;
+ border-radius:999px;
+ background:transparent;
+}
+:where(div,section,main,aside,nav,textarea,pre):hover::-webkit-scrollbar-thumb{
+ background:#9aaec3;
+}
+:where(div,section,main,aside,nav,textarea,pre)::-webkit-scrollbar-thumb:hover{
+ background:#7189a3;
+}
