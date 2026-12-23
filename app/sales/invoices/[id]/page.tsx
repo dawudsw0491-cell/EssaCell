@@ -55,7 +55,8 @@ export default function InvoiceDetail(){
    <section className="invoice-information">
     <div><span>TANGGAL</span><strong>{new Date(invoice.created_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})}</strong></div>
     <div><span>NO. TRANSAKSI</span><strong>{tx.transaction_number}</strong></div>
-    <div><span>PELANGGAN</span><strong>{tx.customer_name||"Pelanggan umum"}</strong></div>\n    <div><span>STATUS PEMBAYARAN</span><strong>{paymentStatus}</strong></div>
+    <div><span>PELANGGAN</span><strong>{tx.customer_name||"Pelanggan umum"}</strong></div>
+    <div><span>STATUS PEMBAYARAN</span><strong>{paymentStatus}</strong></div>
    </section>
    <div className="invoice-items-wrap">
     <table className="invoice-items">
