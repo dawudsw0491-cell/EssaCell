@@ -92,15 +92,47 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const [selectedNotification, setSelectedNotification] = useState<ActivityNotification | null>(null);
+  const routeProgressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const identityInitial = (identity.trim().charAt(0) || "P").toUpperCase();
   const unreadCount = notifications.filter((item) => !readNotificationIds.includes(item.id)).length;
 
-  useEffect(() => {
-    if (pathname === "/login" || pathname === "/setup") {
-      setAuthChecked(true);
-      return;
-    }
+  const startRouteProgress = useCallback(() => {
+    if (routeProgressTimer.current) clearTimeout(routeProgressTimer.current);
+    document.documentElement.classList.add("app-route-loading");
+    routeProgressTimer.current = setTimeout(() => {
+      document.documentElement.classList.remove("app-route-loading");
+    }, 12000);
+  }, []);
 
+  useEffect(() => {
+    function handleInternalNavigation(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.target || anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === pathname) return;
+      startRouteProgress();
+    }
+    function handlePopState() { startRouteProgress(); }
+    document.addEventListener("click", handleInternalNavigation, true);
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      document.removeEventListener("click", handleInternalNavigation, true);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [pathname, startRouteProgress]);
+
+  useEffect(() => {
+    document.documentElement.classList.remove("app-route-loading");
+    if (routeProgressTimer.current) clearTimeout(routeProgressTimer.current);
+    return () => {
+      if (routeProgressTimer.current) clearTimeout(routeProgressTimer.current);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
     let active = true;
     async function load() {
       const { data, error } = await supabase.auth.getUser();
@@ -110,10 +142,9 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       setAuthUserId(data.user?.id ?? null);
       setIdentity(data.user?.user_metadata?.role_id ?? "Pengguna");
       setAuthChecked(true);
-      if (!valid) router.replace("/login");
+      if (!valid && pathname !== "/login" && pathname !== "/setup") router.replace("/login");
     }
 
-    setAuthChecked(false);
     void load();
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
@@ -121,14 +152,16 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       setSignedIn(valid);
       setAuthUserId(session?.user?.id ?? null);
       setIdentity(session?.user?.user_metadata?.role_id ?? "Pengguna");
-      if (!valid) router.replace("/login");
+      if (!valid && pathname !== "/login" && pathname !== "/setup") router.replace("/login");
     });
 
     return () => {
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, [pathname, router, supabase]);
+  // Authentication is checked once for the persistent application shell, not on every route.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, supabase]);
 
   useEffect(() => {
     if (!authUserId || pathname === "/login" || pathname === "/setup") {
@@ -401,21 +434,17 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setSigningOut(false);
     if (!error) {
       router.replace("/login");
-      router.refresh();
     }
   }
 
   if (pathname === "/login" || pathname === "/setup") return <>{children}</>;
   if (!authChecked || !signedIn) {
-    return (
-      <main className="login-shell">
-        <div className="login-card" role="status">Memeriksa akses akun...</div>
-      </main>
-    );
+    return <div className="app-route-boot" aria-hidden="true"><span /></div>;
   }
 
   return (
     <div className="app-shell">
+      <div className="app-route-progress" aria-hidden="true"><span /></div>
       <aside className="sidebar">
         <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
           
