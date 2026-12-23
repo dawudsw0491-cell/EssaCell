@@ -1907,3 +1907,31 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
  .main-area .content .activity-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
  .main-area .content .invoice-meta{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Stock Input: clean route/data loading surface, isolated from application chrome. */
+.stock-input-loader{
+ position:fixed;inset:0;z-index:11000;display:grid;place-items:center;
+ background:#f4f8fd;opacity:1;transition:opacity .12s ease;
+}
+.stock-input-loader-track{
+ position:absolute;top:0;left:0;width:100%;height:3px;overflow:hidden;background:#dceafa;
+}
+.stock-input-loader-track>span{
+ display:block;width:34%;height:100%;background:#3186d8;
+ box-shadow:0 0 12px rgba(49,134,216,.38);
+ animation:stock-input-loader-progress 1.05s ease-in-out infinite;
+}
+.stock-input-loader.is-done .stock-input-loader-track>span{
+ width:100%;animation:none;transition:width .18s ease;
+}
+.stock-input-loader-done{
+ color:#2877bd;font-size:11px;font-weight:700;letter-spacing:.18em;
+}
+@keyframes stock-input-loader-progress{
+ 0%{transform:translateX(-110%)}
+ 100%{transform:translateX(310%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .stock-input-loader-track>span{animation:none;width:100%}
+}
