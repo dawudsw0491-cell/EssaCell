@@ -203,7 +203,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals] = await Promise.all([
+    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,received_at").order("received_at", { ascending: false }).limit(300),
@@ -217,9 +217,13 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
       supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").eq("source_type", "OPENING_CAPITAL").order("created_at", { ascending: false }).limit(10),
+      supabase.from("sales_transaction_items").select("transaction_id,product_name,brand,sku,variant_label,identifier_type,identifier,unit_cost,sale_price,gross_profit").order("created_at", { ascending: false }).limit(300),
+      supabase.from("sales_payment_lines").select("transaction_id,method,amount").order("created_at", { ascending: false }).limit(100),
+      supabase.from("stock_receipt_items").select("receipt_id,product_id,variant_id,identifier_type,identifier,unit_cost").order("created_at", { ascending: false }).limit(300),
+      supabase.from("stock_opname_lines").select("session_id,product_id,variant_id,identifier,is_counted").limit(500),
     ]);
 
-    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals];
+    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
@@ -227,6 +231,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     const variantRows = (variants.data ?? []) as any[];
     const unitRows = (units.data ?? []) as any[];
     const productsById = new Map(productRows.map((row) => [row.id, row]));
+    const variantsById = new Map(variantRows.map((row) => [row.id, row]));
 
     for (const row of variantRows) {
       const product = productsById.get(row.product_id);
@@ -284,7 +289,25 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "sales",
         title: "Penjualan berhasil dicatat",
         description: row.transaction_number + (row.customer_name ? " · " + row.customer_name : ""),
-        detail: "Total transaksi " + formatActivityAmount(row.total_amount) + ". Transaksi tercatat sebagai satu aktivitas penjualan.",
+        detail: [
+          "Nomor transaksi: " + row.transaction_number,
+          "Customer: " + (row.customer_name || "Umum / tanpa nama"),
+          "Rincian unit:",
+          ...((saleItems.data ?? []) as any[]).filter((item) => item.transaction_id === row.id).map((item, index) =>
+            (index + 1) + ". " + item.sku + " · " + (item.variant_label || "Varian tidak tersedia")
+            + "\\n   " + item.identifier_type + ": " + item.identifier
+            + "\\n   HPP: " + formatActivityAmount(item.unit_cost)
+            + " · Harga jual: " + formatActivityAmount(item.sale_price)
+            + " · Laba: " + formatActivityAmount(item.gross_profit)
+          ),
+          "Total HPP: " + formatActivityAmount(row.total_cost),
+          "Total penjualan: " + formatActivityAmount(row.total_amount),
+          "Laba kotor: " + formatActivityAmount(row.gross_profit),
+          "Pembayaran:",
+          ...((salePayments.data ?? []) as any[]).filter((payment) => payment.transaction_id === row.id).map((payment) =>
+            (payment.method === "CASH" ? "Tunai" : payment.method === "TRANSFER" ? "Transfer" : payment.method) + ": " + formatActivityAmount(payment.amount)
+          ),
+        ].join("\\n"),
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.transaction_number ?? row.id,
@@ -312,7 +335,22 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: "Penerimaan stok dicatat",
         description: row.receipt_number + " · " + row.source_name,
-        detail: "Sumber penerimaan: " + row.source_type + ". Penerimaan unit tersimpan pada dokumen ini.",
+        detail: [
+          "Nomor penerimaan: " + row.receipt_number,
+          "Sumber: " + row.source_type + (row.source_name ? " · " + row.source_name : ""),
+          "Tanggal penerimaan: " + formatActivityDate(row.received_at ?? row.created_at),
+          "Catatan: " + (row.notes || "—"),
+          "Rincian unit diterima:",
+          ...((receiptItems.data ?? []) as any[]).filter((item) => item.receipt_id === row.id).map((item, index) => {
+            const product = productsById.get(item.product_id);
+            const variant = variantsById.get(item.variant_id);
+            const specs = variant ? [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" · ") : "Varian tidak tersedia";
+            return (index + 1) + ". " + (product ? product.name : "Produk") + " · " + (variant?.sku ?? "SKU tidak tersedia")
+              + "\\n   " + specs + "\\n   " + item.identifier_type + ": " + item.identifier
+              + " · HPP: " + formatActivityAmount(item.unit_cost);
+          }),
+          "Jumlah unit: " + ((receiptItems.data ?? []) as any[]).filter((item) => item.receipt_id === row.id).length,
+        ].join("\\n"),
         createdAt: row.received_at ?? row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.receipt_number ?? row.id,
@@ -332,7 +370,14 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: actionLabels[row.action] ?? "Perubahan unit inventory",
         description: "Unit " + shortReference(row.inventory_unit_id),
-        detail: row.reason + " · Perubahan detail unit tercatat pada audit inventory.",
+        detail: [
+          "Unit ID: " + row.inventory_unit_id,
+          "Alasan perubahan: " + (row.reason || "Tidak dicantumkan"),
+          "Data sebelum perubahan:",
+          JSON.stringify(row.before_data ?? {}, null, 2),
+          "Data setelah perubahan:",
+          JSON.stringify(row.after_data ?? {}, null, 2),
+        ].join("\\n"),
         createdAt: row.changed_at,
         actorId: row.changed_by ?? null,
         sourceId: row.inventory_unit_id ?? row.id,
@@ -351,7 +396,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: movementLabels[row.movement_type] ?? "Pergerakan stok",
         description: row.source_type + " · " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"),
-        detail: "Referensi sumber: " + shortReference(row.source_id) + ". Pergerakan dicatat pada Stock Ledger.",
+        detail: ["Jenis pergerakan: " + row.movement_type, "Arah: " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"), "Kuantitas: " + row.quantity + " unit", "Unit ID: " + (row.inventory_unit_id ?? "—"), "Referensi sumber: " + shortReference(row.source_id), "Dicatat pada: Stock Ledger."].join("\\n"),
         createdAt: row.occurred_at,
         actorId: row.created_by ?? null,
         sourceId: row.source_id ?? row.id,
@@ -365,7 +410,20 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "opname",
         title: "Aktivitas stock opname",
         description: row.opname_number + " · " + row.status,
-        detail: "Ekspektasi " + row.expected_units + " unit, terhitung " + row.counted_units + " unit, selisih tidak ditemukan " + row.missing_units + " unit.",
+        detail: [
+          "Nomor sesi: " + row.opname_number,
+          "Status: " + row.status,
+          "Unit fisik: " + row.expected_units,
+          "Ditemukan: " + row.counted_units,
+          "Tidak ditemukan: " + row.missing_units,
+          "Rincian hasil hitung:",
+          ...((opnameLines.data ?? []) as any[]).filter((line) => line.session_id === row.id).map((line, index) => {
+            const product = productsById.get(line.product_id);
+            const variant = variantsById.get(line.variant_id);
+            return (index + 1) + ". " + (product?.name ?? "Produk") + " · " + (variant?.sku ?? "SKU tidak tersedia")
+              + " · " + line.identifier + " · " + (line.is_counted ? "Ditemukan" : "Tidak ditemukan");
+          }),
+        ].join("\\n"),
         createdAt: row.posted_at ?? row.created_at,
         actorId: row.posted_by ?? row.created_by ?? null,
         sourceId: row.opname_number ?? row.id,
