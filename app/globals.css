@@ -224,7 +224,7 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .balance-subtext{color:#9cacc0}
 .balance-qty-zero{background:#26384d;color:#bdc9d8}
 .balance-status{background:#26384d;color:#d4deeb}
-.status-available{background:#164b3a;color:#b8f2d4}
+.status-available{background:#16a34a;color:#fff}
 .status-sold{background:#183d68;color:#c7e0ff}
 .status-returned_out{background:#533a22;color:#ffdfb0}
 .balance-details summary{color:#8bbcff}
