@@ -219,9 +219,9 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .balance-modal-heading,.balance-modal-actions{border-color:#304965}
 .balance-modal-backdrop{background:#020812c9}
 .balance-table th{background:#1b3551;color:#d8e4f2}
-.balance-table td{border-color:#d4e0ec;color:#173454}
-.balance-table td strong{color:#173454}
-.balance-subtext{color:#60758d}
+.balance-table td{border-color:#304965;color:#e6edf7}
+.balance-table td strong{color:#ffffff}
+.balance-subtext{color:#b7c7da}
 .balance-qty-zero{background:#26384d;color:#bdc9d8}
 .balance-status{background:#26384d;color:#d4deeb}
 .status-available{background:#16a34a;color:#fff}
