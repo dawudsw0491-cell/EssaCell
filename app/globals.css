@@ -1995,7 +1995,7 @@ html:hover,body:hover{scrollbar-color:#9aaec3 transparent}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:5px;height:5px}
 html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:transparent}
 html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radius:999px;background:#9aaec3}
-.stock-opname-detail-backdrop{z-index:1100;padding:18px;overflow-y:auto}
+.stock-opname-detail-backdrop{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:18px;overflow-y:auto;background:rgba(5,18,34,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .stock-opname-detail-modal{width:min(1120px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;margin:auto;padding:22px;background:#fff;border:1px solid #dbe3ed;border-radius:14px;box-shadow:0 24px 80px #0005}
 .stock-opname-detail-modal .panel-heading{align-items:center;gap:14px}
 .stock-opname-detail-modal .panel-heading .secondary-button{flex-shrink:0}
