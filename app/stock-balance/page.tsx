@@ -106,8 +106,12 @@ export default function StockBalancePage() {
         item.color === nextColor && item.warranty_type === detail.variant.warranty_type
       );
       if (!target) {
+        const { data: { user }, error: userError } = await db.auth.getUser();
+        if (userError) throw userError;
+        if (!user) throw new Error("Sesi login tidak ditemukan.");
         const { data, error: createError } = await db.from("product_variants").insert({
           product_id: detail.product.id,
+          created_by: user.id,
           network: detail.variant.network,
           ram: nextRam,
           rom: nextRom,
