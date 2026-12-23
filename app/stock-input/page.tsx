@@ -330,7 +330,6 @@ export default function StockInputPage() {
 
   if (!userId) return (
     <main className="content"><div className="panel">
-      <h1 className="page-title">Stock Input</h1>
       <p className="page-description">Login diperlukan untuk membuat penerimaan stok.</p>
       <Link className="status-pill" href="/login">Buka Login</Link>
     </div></main>
@@ -368,7 +367,7 @@ export default function StockInputPage() {
           return (
             <section className="panel" key={item.key}>
               <div className="panel-heading">
-                <h2 className="panel-title">Item produk {itemIndex + 1}</h2>
+                <h2 className="panel-title">Item produk</h2>
                 <button className="remove-button compact-remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
               </div>
               <label className="field-label">
