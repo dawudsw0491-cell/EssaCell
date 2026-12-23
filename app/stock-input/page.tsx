@@ -4,11 +4,11 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-type Product = { id: string; name: string; brand: string };
+type Product = { id: string; name: string; brand: string; condition: "NEW" | "SECOND" };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type UnitRow = { identifier: string; identifier_type: "IMEI" | "SN"; unit_cost: string };
 type ReceiptItem = {
-  key: string; product_id: string; create_product: boolean; product_name: string; brand: string;
+  key: string; condition: "NEW" | "SECOND"; product_id: string; create_product: boolean; product_name: string; brand: string;
   variant_id: string; create_variant: boolean;
   network: string; ram: string; rom: string; color: string; warranty: string; units: UnitRow[];
 };
@@ -17,7 +17,7 @@ const ramOptions = ["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","3
 const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"];
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
 const blankItem = (): ReceiptItem => ({
-  key: crypto.randomUUID(), product_id: "", create_product: false, product_name: "", brand: "",
+  key: crypto.randomUUID(), condition: "NEW", product_id: "", create_product: false, product_name: "", brand: "",
   variant_id: "", create_variant: false,
   network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()]
 });
@@ -56,7 +56,7 @@ export default function StockInputPage() {
 
   const refreshCatalog = useCallback(async () => {
     const [productResult, variantResult] = await Promise.all([
-      supabase.from("products").select("id,name,brand").order("name"),
+      supabase.from("products").select("id,name,brand,condition").order("name"),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
     ]);
     if (productResult.error) throw productResult.error;
@@ -309,7 +309,7 @@ export default function StockInputPage() {
             name: item.product_name.trim().toLocaleUpperCase("id-ID"),
             brand: item.brand.trim().toLocaleUpperCase("id-ID"),
             category: "Lainnya",
-            condition: "NEW"
+            condition: item.condition
           } : null,
           create_variant: item.create_product || item.create_variant,
           variant_id: item.create_product || item.create_variant ? null : item.variant_id,
@@ -390,6 +390,12 @@ export default function StockInputPage() {
                 <h2 className="panel-title">Item produk</h2>
                 <button className="remove-button compact-remove-button" type="button" disabled={items.length === 1} onClick={() => setItems(current => current.filter(row => row.key !== item.key))}>Hapus item</button>
               </div>
+              <div className="form-grid">
+              <label className="field">Kondisi
+                <select value={item.condition} onChange={e => updateItem(item.key, { condition: e.target.value as ReceiptItem["condition"], product_id: "", variant_id: "", create_product: false, create_variant: false })}>
+                  <option value="NEW">New</option><option value="SECOND">Second</option>
+                </select>
+              </label>
               <label className="field">Product
                 <select required value={item.create_product ? "__NEW_PRODUCT__" : item.product_id} onChange={e => {
                   const value = e.target.value;
@@ -398,10 +404,11 @@ export default function StockInputPage() {
                     : { create_product: false, product_id: value, variant_id: "", create_variant: false, product_name: "", brand: "", ram: "", rom: "", color: "", units: [blankUnit()] });
                 }}>
                   <option value="">Pilih product terdaftar</option>
-                  {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand}</option>)}
+                  {products.filter(product => product.condition === item.condition).map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand}</option>)}
                   <option value="__NEW_PRODUCT__">+ Buat product baru</option>
                 </select>
               </label>
+              </div>
               {item.create_product && <div className="form-grid">
                 <label className="field">Nama product<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUCT" /></label>
                 <label className="field">Brand<input required value={item.brand} onChange={e => updateItem(item.key, { brand: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="BRAND" /></label>
