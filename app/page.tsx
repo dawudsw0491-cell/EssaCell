@@ -9,6 +9,15 @@ type MonitorUnit={id:string;product_id:string;variant_id:string;identifier_type:
 type SalesPoint={date:string;revenue:number;transactionCount:number};
 type PaymentMix={method:string;amount:number};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+const JAKARTA_OFFSET_MS=7*60*60*1000;
+const DAY_MS=24*60*60*1000;
+function getJakartaSalesWindow(nowMs=Date.now()){
+ const jakarta=new Date(nowMs+JAKARTA_OFFSET_MS);
+ const cutoffToday=Date.UTC(jakarta.getUTCFullYear(),jakarta.getUTCMonth(),jakarta.getUTCDate(),0,1)-JAKARTA_OFFSET_MS;
+ const startMs=nowMs>=cutoffToday?cutoffToday:cutoffToday-DAY_MS;
+ return {start:new Date(startMs),end:new Date(startMs+DAY_MS),nextReset:startMs+DAY_MS,asOf:new Date(nowMs+JAKARTA_OFFSET_MS).toISOString().slice(0,10)};
+}
+
 const modules=[["Stock Input","Pusat pembentukan produk, varian, SKU, identitas IMEI/SN, dan penerimaan unit.","/stock-input"],["Stock Balance","Saldo persediaan yang dihitung dari seluruh pergerakan Stock Ledger.","/stock-balance"],["Stock Opname","Sesi hitung fisik, rekonsiliasi, dan penyesuaian terotorisasi.","/stock-opname"],["Sales","Penjualan unit dan pengakuan omzet serta HPP.","/sales"],["Accounting","Modal, jurnal debit-kredit, closebook, dan penarikan laba.","/accounting"]];
 function ProductList({title,caption,items,units}:{title:string;caption:string;items:MonitorItem[];units:MonitorUnit[]}){
  const rows=items.flatMap(item=>units.filter(unit=>unit.variant_id===item.variant_id).map(unit=>({item,unit})));
@@ -74,25 +83,52 @@ export default function HomePage(){
   void loadDashboardPanels();
   return()=>{active=false;};
  },[db]);
- useEffect(()=>{let active=true;async function load(){
-  setLoading(true);setError("");
-  const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);
-  const asOf=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-  const [today,total,stock,monitoring,accounting]=await Promise.all([
-   db.rpc("get_sales_daily_summary",{p_start:start.toISOString(),p_end:end.toISOString()}),
-   db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
-   db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
-   db.rpc("get_inventory_product_monitoring",{p_as_of:asOf}),
-   db.rpc("get_accounting_summary")
-  ]);
-  if(!active)return;
-  const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
-  if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
-  const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[];
-  setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockValue:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0),stockUnits:units.length,capital:Number((accounting.data as any)?.capital??0)});
-  if(monitoring.data)setMonitor(monitoring.data as Monitoring);
-  setLoading(false);
- }void load();return()=>{active=false;};},[db]);
+ useEffect(()=>{
+  let active=true;
+  let resetTimer:ReturnType<typeof setTimeout>|undefined;
+  let refreshTimer:ReturnType<typeof setTimeout>|undefined;
+  async function load(){
+   setLoading(true);setError("");
+   const window=getJakartaSalesWindow();
+   const [today,total,stock,monitoring,accounting]=await Promise.all([
+    db.rpc("get_sales_daily_summary",{p_start:window.start.toISOString(),p_end:window.end.toISOString()}),
+    db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
+    db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
+    db.rpc("get_inventory_product_monitoring",{p_as_of:window.asOf}),
+    db.rpc("get_accounting_summary")
+   ]);
+   if(!active)return;
+   const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
+   if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
+   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[];
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockValue:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0),stockUnits:units.length,capital:Number((accounting.data as any)?.capital??0)});
+   if(monitoring.data)setMonitor(monitoring.data as Monitoring);
+   setLoading(false);
+  }
+  function scheduleReset(){
+   if(resetTimer)clearTimeout(resetTimer);
+   const {nextReset}=getJakartaSalesWindow();
+   resetTimer=setTimeout(()=>{
+    void load();
+    scheduleReset();
+   },Math.max(0,nextReset-Date.now()+100));
+  }
+  function scheduleRealtimeRefresh(){
+   if(refreshTimer)clearTimeout(refreshTimer);
+   refreshTimer=setTimeout(()=>{void load();},300);
+  }
+  void load();
+  scheduleReset();
+  const channel=db.channel("dashboard-sales-daily-live")
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_transactions"},scheduleRealtimeRefresh)
+   .subscribe();
+  return()=>{
+   active=false;
+   if(resetTimer)clearTimeout(resetTimer);
+   if(refreshTimer)clearTimeout(refreshTimer);
+   void db.removeChannel(channel);
+  };
+ },[db]);
  return <main className="content dashboard-content">
  <section className="welcome-card" aria-label="Selamat datang">
   <div className="welcome-copy">
