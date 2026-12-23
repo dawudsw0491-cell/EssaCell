@@ -1,7 +1,6 @@
 "use client";
 
 import {useCallback,useEffect,useMemo,useState} from "react";
-import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 
 type SaleRow={id:string;transaction_number:string;customer_name:string|null;total_amount:number|string;total_cost:number|string;gross_profit:number|string;created_at:string};
@@ -53,10 +52,9 @@ export default function SalesHistoryPanel(){
  async function more(){setLoadingMore(true);await loadPage(rows.length,false);setLoadingMore(false);}
  const summaryCards=[["Omzet keseluruhan",money(lifetime.revenue)],["HPP keseluruhan",money(lifetime.cost)],["Laba keseluruhan",money(lifetime.profit)]] as const;
  return <section className="sales-history-panel">
-  <div className="balance-title-row"><div><div className="eyebrow">Sales / Riwayat</div><h2 className="panel-title">Daftar Penjualan</h2><p className="panel-copy">Rincian setiap unit terjual, termasuk varian, IMEI, HPP, harga jual, dan laba.</p></div><Link className="secondary-button" href="/sales/invoices">Daftar Invoice</Link></div>
-  <section className="sales-summary">{summaryCards.map(([label,value])=><article className="stat-card" key={label}><div className="stat-label">{label}</div><div className="stat-value">{String(value)}</div></article>)}</section>
+  <div className="sales-history-heading"><h2 className="panel-title">Daftar Penjualan</h2></div>
   <section className="panel">
-   <div className="panel-heading"><div><h3 className="panel-title">History transaksi</h3><p className="panel-copy">Setiap baris unit menyimpan snapshot HPP dan harga jual pada saat transaksi.</p></div><span className="balance-result-count">{filtered.length} transaksi tampil</span></div>
+   <div className="panel-heading"><h3 className="panel-title">History transaksi</h3></div>
    <div className="balance-title-row sales-history-filters"><label className="field">Cari transaksi / produk / SKU / IMEI<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Ketik kata kunci..."/></label><label className="field">Dari tanggal<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label className="field">Sampai tanggal<input type="date" value={to} min={from||undefined} onChange={e=>setTo(e.target.value)}/></label><button className="secondary-button" onClick={()=>void refresh()}>Terapkan</button></div>
    {error&&<p className="error-message" role="alert">{error}</p>}
    {loading?<p className="panel-copy">Memuat history penjualan...</p>:!filtered.length?<p className="panel-copy">Tidak ada transaksi sesuai filter.</p>:<div className="balance-table-wrap"><table className="balance-table sales-history-table"><thead><tr><th>Tanggal / Transaksi</th><th>Customer</th><th>Produk / Varian / IMEI</th><th>HPP</th><th>Harga Jual</th><th>Laba</th><th>Pembayaran</th></tr></thead><tbody>{filtered.map(r=><tr key={r.id}><td><strong>{r.transaction_number}</strong><span className="balance-subtext">{new Date(r.created_at).toLocaleString("id-ID")}</span></td><td>{r.customer_name||"Umum / tanpa nama"}</td><td>{(items[r.id]??[]).map((x,i)=><div className="sales-history-unit" key={x.identifier}><strong>{x.product_name}</strong><span>{x.brand} · {x.sku}</span><span>{x.variant_label||"Varian tidak tersedia"}</span><b>{x.identifier_type}: {x.identifier}</b></div>)}</td><td>{(items[r.id]??[]).map(x=><div className="sales-history-unit" key={x.identifier}>{money(Number(x.unit_cost))}</div>)}</td><td>{(items[r.id]??[]).map(x=><div className="sales-history-unit" key={x.identifier}>{money(Number(x.sale_price))}</div>)}</td><td>{(items[r.id]??[]).map(x=><div className={"sales-history-unit "+(Number(x.gross_profit)<0?"sales-mismatch":"sales-match")} key={x.identifier}>{money(Number(x.gross_profit))}</div>)}</td><td>{(payments[r.id]??[]).map((p,i)=><div key={i}>{p.method==="CASH"?"Tunai":p.method==="TRANSFER"?"Transfer":"Paylater"}: {money(Number(p.amount))}</div>)}</td></tr>)}</tbody></table></div>}
