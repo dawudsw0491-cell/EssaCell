@@ -9,7 +9,7 @@ type Monitoring={fast_moving:MonitorItem[];slow_moving:MonitorItem[];unsold_five
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const modules=[["Stock Input","Pusat pembentukan produk, varian, SKU, identitas IMEI/SN, dan penerimaan unit.","/stock-input"],["Stock Balance","Saldo persediaan yang dihitung dari seluruh pergerakan Stock Ledger.","/stock-balance"],["Stock Opname","Sesi hitung fisik, rekonsiliasi, dan penyesuaian terotorisasi.","/stock-opname"],["Sales","Penjualan unit dan pengakuan omzet serta HPP.","/sales"],["Accounting","Modal, jurnal debit-kredit, closebook, dan penarikan laba.","/accounting"]];
 function ProductList({title,caption,items,kind}:{title:string;caption:string;items:MonitorItem[];kind:"fast"|"slow"|"aged"}){
- return <section className="panel"><div className="panel-heading"><div><h2 className="panel-title">{title}</h2><p className="panel-copy">{caption}</p></div><strong>{items.length}</strong></div>{items.length===0?<p className="panel-copy">Tidak ada produk pada kategori ini.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Produk / SKU</th><th>Varian</th><th>Stok tersedia</th><th>{kind==="fast"?"Penjualan": "Hari tanpa penjualan"}</th></tr></thead><tbody>{items.map(x=><tr key={x.product_id+"-"+x.variant_id}><td><strong>{x.product_name}</strong><span className="balance-subtext">{x.brand} · {x.sku}</span></td><td>{x.variant_label||"—"}</td><td>{x.available_units}</td><td>{kind==="fast"?"Terjual 2 hari berturut-turut":x.days_without_sale+" hari"}</td></tr>)}</tbody></table></div>}</section>;
+ return <section className="panel dashboard-monitor-card"><div className="panel-heading"><div><h2 className="panel-title">{title}</h2><p className="panel-copy">{caption}</p></div><strong className="dashboard-monitor-count" aria-label={items.length+" produk"}>{items.length}</strong></div>{items.length===0?<p className="dashboard-monitor-empty">Tidak ada produk pada kategori ini.</p>:<div className="balance-table-wrap dashboard-monitor-list"><table className="balance-table"><thead><tr><th>Produk / SKU</th><th>Varian</th><th>Stok tersedia</th><th>{kind==="fast"?"Penjualan": "Hari tanpa penjualan"}</th></tr></thead><tbody>{items.map(x=><tr key={x.product_id+"-"+x.variant_id}><td><strong>{x.product_name}</strong><span className="balance-subtext">{x.brand} · {x.sku}</span></td><td>{x.variant_label||"—"}</td><td>{x.available_units}</td><td>{kind==="fast"?"Terjual 2 hari berturut-turut":x.days_without_sale+" hari"}</td></tr>)}</tbody></table></div>}</section>;
 }
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
@@ -70,7 +70,9 @@ export default function HomePage(){
   </article>
  </section>
  <div className="panel-heading dashboard-monitor-heading"><div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
- <ProductList title="Fast Moving" caption="SKU yang sama terjual pada dua hari kalender berturut-turut." items={monitor.fast_moving??[]} kind="fast"/>
- <ProductList title="Slow Moving" caption="SKU yang tidak mengalami penjualan selama 3–4 hari dan masih memiliki stok AVAILABLE." items={monitor.slow_moving??[]} kind="slow"/>
- <ProductList title="Tidak Terjual 5 Hari" caption="SKU yang tidak mengalami penjualan selama minimal 5 hari. Produk dipindahkan dari daftar Slow Moving." items={monitor.unsold_five_days??[]} kind="aged"/> </main>;
+ <section className="dashboard-monitor-grid" aria-label="Ringkasan pergerakan produk">
+  <ProductList title="Fast Moving" caption="Terjual pada dua hari berturut-turut." items={monitor.fast_moving??[]} kind="fast"/>
+  <ProductList title="Slow Moving" caption="Tidak terjual selama 3–4 hari." items={monitor.slow_moving??[]} kind="slow"/>
+  <ProductList title="Tidak Terjual 5 Hari" caption="Tidak terjual minimal 5 hari." items={monitor.unsold_five_days??[]} kind="aged"/>
+ </section> </main>;
 }
