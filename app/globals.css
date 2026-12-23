@@ -1907,3 +1907,163 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
  .main-area .content .activity-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
  .main-area .content .invoice-meta{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* FINAL THEME CONSISTENCY AUDIT — Midnight Blue / Blue Steel
+   Normalize every module surface and its text contrast. Invoice paper remains
+   intentionally white for printing, with dark ink for legibility. */
+:root{
+  color-scheme:dark;
+  --background:#091321;
+  --foreground:#edf3fb;
+  --navy:#102f59;
+  --navy-strong:#081a30;
+  --muted:#a7b7ca;
+  --border:#2a405b;
+  --surface:#122a43;
+  --surface-raised:#183550;
+  --accent-blue:#4c91df;
+  --text-primary:#f2f6fc;
+  --text-secondary:#b6c4d5;
+}
+html,body{background-color:var(--background);color:var(--foreground)}
+.main-area,.main-area>.content,.content{color:var(--text-primary)}
+.main-area>.content{background:transparent}
+.page-title,.panel-title,.section-title,.panel-heading h2,.panel-heading h3{color:var(--text-primary)!important}
+.page-description,.panel-copy,.eyebrow,.balance-result-count,.balance-footnote{color:var(--text-secondary)!important}
+
+/* Shared module surfaces */
+.panel,.balance-panel,.sales-history-panel,.sales-stock-panel,.sales-checkout,
+.invoice-list-section,.invoice-create-strip,.dashboard-panel,
+.dashboard-content .welcome-card,.dashboard-content .dashboard-summary-card,
+.dashboard-content .dashboard-panel{
+  background:linear-gradient(145deg,#142d48 0%,#10243a 100%)!important;
+  color:var(--text-primary)!important;
+  border:1px solid #304965!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.035)!important;
+}
+.dashboard-content{background:transparent!important}
+.dashboard-content .welcome-kicker,.dashboard-content .welcome-copy h1,
+.dashboard-content .welcome-copy p,.dashboard-content .welcome-date,
+.dashboard-content .summary-label,.dashboard-content .summary-value,
+.dashboard-content .dashboard-summary-card small,
+.dashboard-content .dashboard-summary-dual div span,
+.dashboard-content .dashboard-summary-dual div strong,
+.dashboard-panel .sales-chart-header h2,.dashboard-panel .sales-chart-header p,
+.dashboard-panel .sales-chart-header>a,.payment-mix-label,
+.payment-mix-label b,.payment-mix-row small,
+.dashboard-activity-row strong,.dashboard-low-stock-row strong,
+.dashboard-activity-row small,.dashboard-low-stock-row small,
+.dashboard-activity-row>b{color:var(--text-primary)!important}
+.dashboard-content .welcome-date{background:#1b3855!important;border-color:#3a5877!important}
+.dashboard-panel .sales-chart-state,.dashboard-panel-empty{
+  background:#0d2035!important;border-color:#38516d!important;color:#bdcadd!important;
+}
+.dashboard-activity-row,.dashboard-low-stock-row{border-color:#30465f!important}
+.dashboard-activity-icon,.dashboard-stock-icon{background:#1d3c5c!important;border-color:#3b5b7c!important;color:#cfe3fa!important}
+
+/* Summary cards always use white foreground on navy surfaces */
+.stat-card,.dashboard-content .stat-card,.balance-stat-card{
+  background:linear-gradient(135deg,#102e57 0%,#174577 100%)!important;
+  border:1px solid #3a6594!important;color:#fff!important;
+}
+.stat-card *,.balance-stat-card *{color:#f5f8ff!important}
+.stat-label{color:#d4e3f5!important}
+.stat-value{color:#fff!important}
+
+/* Inputs and labels */
+.field,.field label,.field-label,.items-toolbar-label{color:#dbe5f1!important}
+.field input,.field select,.field textarea,.balance-search input,
+.balance-reason-field textarea,.invoice-create-strip select,
+input,select,textarea{
+  background:#0b1c30;color:#f1f5fb;border-color:#3a526e;
+}
+input::placeholder,textarea::placeholder{color:#8296ad!important;opacity:1}
+input:disabled,select:disabled,textarea:disabled,
+input[readonly],select[readonly],textarea[readonly]{
+  background:#142b43!important;color:#9fb0c4!important;
+}
+.field input:focus,.field select:focus,.field textarea:focus,
+.balance-reason-field textarea:focus{
+  border-color:#75adf1;box-shadow:0 0 0 3px rgba(117,173,241,.18);
+}
+
+/* Tables: blue-steel header, readable body, clear row separation */
+.balance-table,.invoice-items,.invoice-list-table{background:#10243a;color:#eaf1fa}
+.balance-table th,.invoice-items th,.invoice-list-table th{
+  background:#1c3b5c!important;color:#eaf2fc!important;border-color:#3a5673!important;
+}
+.balance-table td,.invoice-items td,.invoice-list-table td{
+  background:#10243a;color:#e7eef8;border-color:#2a405b!important;
+}
+.balance-table tbody tr:nth-child(even) td,
+.invoice-list-table tbody tr:nth-child(even) td{background:#142c45}
+.balance-table td strong,.balance-table td b,
+.invoice-items td strong,.invoice-list-table td strong{color:#f4f7fc!important}
+.balance-subtext,.sales-history-unit span,.sales-history-unit small,
+.invoice-meta span,.invoice-items td span{color:#afbed0!important}
+.balance-details summary,.module-link,.invoice-list-heading a{color:#8fc1ff!important}
+
+/* Stock Input and Sales item rows */
+.sales-unit-card,.unit-row,.unit-list,.sales-cart-row,
+.sales-payment-row,.sales-totals,.balance-edit-context,
+.balance-edit-comparison>div,.balance-cost-delta{
+  background:#10263e!important;border-color:#304965!important;color:#eaf1fa!important;
+}
+.sales-unit-main strong,.sales-unit-main b,.sales-cart-row strong,
+.sales-cart-row b,.unit-row strong,.unit-row b{color:#f3f7fc!important}
+.sales-unit-main span,.sales-cart-row span,.sales-cart-row small,
+.unit-row small{color:#b1c0d1!important}
+.sales-empty,.balance-empty{color:#b6c4d5!important}
+.items-toolbar{color:#dce7f4}
+.scanner-dialog,.balance-edit-modal{
+  background:#122a43!important;border-color:#3a526e!important;color:#f1f5fb!important;
+}
+.scanner-heading h2,.balance-modal-heading h2,
+.balance-edit-section-title{color:#f4f7fc!important}
+.balance-edit-context strong,.balance-edit-comparison strong,
+.balance-cost-delta strong,.balance-edit-comparison span,
+.balance-edit-context span,.balance-cost-delta span{color:#dce7f4!important}
+
+/* Buttons share one contrast rule; destructive actions remain red */
+.primary-button,.sales-validate,.add-item-button{
+  background:linear-gradient(110deg,#174b88,#2563a8)!important;
+  color:#fff!important;border:1px solid #3976b4!important;
+}
+.secondary-button,.topbar-action{
+  background:#203c59!important;color:#eaf2fc!important;border:1px solid #3b5877!important;
+}
+.remove-button,.compact-remove-button,.unit-remove-button{
+  background:#512b36!important;color:#ffe1e6!important;border:1px solid #874354!important;
+}
+button:disabled{opacity:.55}
+
+/* Statuses retain semantic color but always maintain readable contrast */
+.status-pill,.balance-status{background:#263d57;color:#e2ecf8;border:1px solid #405b78}
+.status-available,.sales-available{background:#164b3a!important;color:#c5f4dc!important}
+.status-sold{background:#183d68!important;color:#d2e6ff!important}
+.status-returned_out{background:#533a22!important;color:#ffe0b5!important}
+.balance-qty-positive{background:#164b3a!important;color:#c5f4dc!important}
+.balance-qty-zero{background:#26384d!important;color:#d1dbe8!important}
+.error-message,.invoice-error,.sales-chart-inline-error{background:#48232c!important;color:#ffe0e5!important;border-color:#874354!important}
+.success-message{background:#153d35!important;color:#c9f6df!important;border-color:#276b56!important}
+
+/* Invoice preview is a deliberate print-paper exception: dark ink on white. */
+.invoice-sheet{
+  background:#fff!important;color:#18212b!important;border:1px solid #cbd5df!important;
+}
+.invoice-sheet *{color:inherit}
+.invoice-company,.invoice-heading span,.invoice-information span,
+.invoice-payment>span,.invoice-grand-total>span,.invoice-note>span,
+.invoice-meta span,.invoice-items th,.invoice-items td,
+.invoice-sheet-footer,.invoice-company-caption{color:#263443!important}
+.invoice-items th{background:#eaf0f6!important;border-color:#9aaabd!important}
+.invoice-items td{background:#fff!important;color:#18212b!important;border-color:#d5dde6!important}
+.invoice-items td span,.invoice-sheet-footer{color:#64748b!important}
+.invoice-create-strip{color:#f1f5fb!important}
+.invoice-create-strip>div span,.invoice-list-heading span{color:#b6c4d5!important}
+
+@media(max-width:760px){
+  .panel,.balance-panel,.sales-history-panel,.sales-stock-panel,.sales-checkout,
+  .invoice-list-section,.invoice-create-strip,.dashboard-panel{color:#f1f5fb!important}
+}
