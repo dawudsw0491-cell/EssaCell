@@ -1258,35 +1258,35 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  -webkit-backdrop-filter:blur(5px);
 }
 .scanner-dialog,.balance-edit-modal,.activity-detail-modal{
- background:linear-gradient(145deg,#173b60 0%,#102b48 100%);
- border:1px solid #52779c;
- border-radius:17px;
- color:#f3f7fc;
- box-shadow:0 24px 72px rgba(4,18,34,.42),inset 0 1px 0 rgba(255,255,255,.12);
+ background:#ffffff;
+ border:1px solid #c9d9e9;
+ border-radius:16px;
+ color:#183b60;
+ box-shadow:0 22px 64px rgba(17,48,80,.24),inset 0 1px 0 #ffffff;
 }
 .scanner-heading h2,.balance-modal-heading h2,.activity-detail-heading h2{
- color:#f6f9fd;
+ color:#183b60;
 }
 .scanner-heading .panel-copy,.balance-modal-heading .panel-copy,
-.activity-detail-description{color:#d5e3f2}
-.activity-detail-text{color:#c0d0e1}
+.activity-detail-description{color:#345879}
+.activity-detail-text{color:#536d87}
 .balance-modal-heading,.balance-modal-actions,.activity-detail-heading,.activity-detail-actions{
- border-color:#426181;
+ border-color:#d4e2ef;
 }
 .balance-edit-context,.balance-edit-comparison>div,.balance-cost-delta,
 .activity-detail-meta{
- background:linear-gradient(145deg,#edf4fc 0%,#dce9f7 100%);
- border:1px solid #b8cde2;
- color:#193b5c;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
+ background:#f7faff;
+ border:1px solid #d4e2ef;
+ color:#183b60;
+ box-shadow:inset 0 1px 0 #ffffff;
 }
 .balance-edit-context span,.balance-edit-comparison span,.balance-cost-delta span,
 .activity-detail-meta dt{color:#58718c}
 .balance-edit-context strong,.balance-edit-comparison strong,.balance-cost-delta strong,
 .activity-detail-meta dd{color:#183b60}
 .balance-cost-delta small{color:#607892}
-.balance-edit-section-title{color:#dceafb}
-.balance-edit-modal .field{color:#e3edf8}
+.balance-edit-section-title{color:#244f79}
+.balance-edit-modal .field{color:#244765}
 .balance-edit-modal .field input,.balance-edit-modal .field select,
 .balance-edit-modal textarea{
  background:#f5f9fe;
@@ -1305,16 +1305,16 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 .balance-edit-modal .balance-table td{border-color:#d4e0ec;color:#294b6b}
 .balance-edit-modal .balance-table td strong{color:#183b60}
 .balance-edit-modal .balance-subtext{color:#617b96}
-.activity-detail-meta{background:linear-gradient(145deg,#f5f9fe,#e2edf8)}
+.activity-detail-meta{background:#f7faff}
 .activity-detail-meta div{padding:4px}
 .scanner-dialog .scanner-video{border:1px solid #476987}
 .scanner-dialog .secondary-button,.balance-edit-modal .secondary-button,
 .activity-detail-modal .secondary-button{
- background:#dce8f5;color:#21486f;border:1px solid #b5c9de;
+ background:#edf4fb;color:#244b70;border:1px solid #c7d9e9;
 }
 .scanner-dialog .primary-button,.balance-edit-modal .primary-button,
 .activity-detail-modal .primary-button{
- background:linear-gradient(110deg,#24639b,#347fc5);color:#fff;border:1px solid #79a9d5;
+ background:#286ca8;color:#fff;border:1px solid #286ca8;
 }
 .notification-panel{
  border:1px solid #b8cde2;
