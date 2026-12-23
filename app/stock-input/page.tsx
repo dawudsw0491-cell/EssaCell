@@ -238,29 +238,24 @@ export default function StockInputPage() {
   function updateItemQty(key: string, rawQty: string) {
     const qty = Number(rawQty);
     if (!Number.isInteger(qty) || qty < 1 || qty > 100) return;
+    const currentItem = items.find(item => item.key === key);
+    if (!currentItem) return;
+    if (qty < currentItem.units.length) {
+      const removedRows = currentItem.units.slice(qty);
+      if (removedRows.some(unit => unit.identifier.trim() || unit.unit_cost.trim())) {
+        setError("Kosongkan IMEI/SN dan harga modal pada unit yang akan dihapus sebelum mengurangi Qty.");
+        return;
+      }
+    }
     setItems(current => current.map(item => {
       if (item.key !== key) return item;
-      if (qty < item.units.length) {
-        const removedRows = item.units.slice(qty);
-        if (removedRows.some(unit => unit.identifier.trim() || unit.unit_cost.trim())) {
-          setError("Kosongkan IMEI/SN dan harga modal pada unit yang akan dihapus sebelum mengurangi Qty.");
-          return item;
-        }
-        return { ...item, units: item.units.slice(0, qty) };
-      }
-      return { ...item, units: [...item.units, ...Array.from({ length: qty - item.units.length }, blankUnit)] };
+      return {
+        ...item,
+        units: qty < item.units.length
+          ? item.units.slice(0, qty)
+          : [...item.units, ...Array.from({ length: qty - item.units.length }, blankUnit)]
+      };
     }));
-  }
-
-  async function refreshCatalog() {
-    const [productResult, variantResult] = await Promise.all([
-      supabase.from("products").select("id,name,brand,category,condition").order("name"),
-      supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
-    ]);
-    if (productResult.error) throw productResult.error;
-    if (variantResult.error) throw variantResult.error;
-    setProducts((productResult.data ?? []) as Product[]);
-    setVariants((variantResult.data ?? []) as Variant[]);
   }
 
   function updateUnit(key: string, index: number, field: keyof UnitRow, value: string) {
