@@ -54,7 +54,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 10. Document numbering is not isolated: Stock Opname consumes `sales_transaction_number_seq`, while accounting journals consume `sales_invoice_number_seq`. This creates interleaved number series for different document types; separate sequences should be considered during the next database-baseline migration.
 
 ## Database security correction — 2026-12-23
-- Reconciled GitHub migration filenames to the exact 37 pre-existing migration versions recorded in the live database; subsequent security, Sales-presence, and Paylater corrections bring the live ledger to 41 versions/files (verify current branch files before future migrations). The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
+- Reconciled GitHub migration filenames to the exact 37 pre-existing migration versions recorded in the live database; subsequent security, Sales-presence, Paylater, and Stock Balance corrections bring the live ledger to 41 versions/files (verify current branch files before future migrations). The same migration name `stock_input_product_sku_master_without_stock` is recorded twice in Supabase and is represented by two versioned, idempotent migration files in GitHub.
 - Added migration `20261222184824_secure_sensitive_rpc_invoker_wrappers.sql` and applied it to Supabase.
 - Converted the nine exposed Stock Opname/Accounting/Inventory correction RPCs into `SECURITY INVOKER` public wrappers that delegate to private `SECURITY DEFINER` implementations.
 - The private implementations require an authenticated user with an active `user_profiles` row. `set_stock_opname_count` was corrected to enforce the same active-profile check.
@@ -97,7 +97,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 - Point 2 database validation: corrected, applied, and negative-path tested in Supabase; see `docs/POINT2_SALES_PRESENCE_TEST.md`.
 - Point 3 Paylater classification: account 1020 renamed, invoice status logic corrected, and migration/report saved; see `docs/POINT3_PAYLATER_ACCOUNTING_TEST.md`. No merchant settlement or customer repayment feature was added.
 - Point 4 Stock Balance correction: active-profile guard and physical-presence filter applied; audit action constraint reconciled. Authentication path verified; unit movement not exercised because live inventory was empty. See `docs/POINT4_STOCK_BALANCE_SKU_CORRECTION_TEST.md`.
-- Remaining database logic blockers above (excluding resolved Points 2 and 3) remain open; UI validation does not replace database-side validation.
+- Remaining database logic blockers above (excluding resolved Points 2, 3, and 4, plus the audit-constraint dependency resolved with Point 4) remain open; UI validation does not replace database-side validation.
 
 ## Change control
 - Supabase is the source of live database state.
