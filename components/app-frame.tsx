@@ -367,9 +367,11 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "sales",
         title: "Penjualan berhasil dicatat",
         description: row.transaction_number + (row.customer_name ? " · " + row.customer_name : ""),
-        detail: transactionItems.map((item) =>
-          item.product_name + " · SKU " + item.sku + " · Harga jual " + formatActivityAmount(item.sale_price)
-        ).join("\\n"),
+        detail: transactionItems.map((item) => [
+          "Product: " + item.product_name,
+          "SKU: " + item.sku,
+          "Harga jual: " + formatActivityAmount(item.sale_price),
+        ].join("\n")).join("\n"),
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.transaction_number ?? row.id,
@@ -383,7 +385,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "sales",
         title: "Invoice diterbitkan",
         description: row.invoice_number,
-        detail: "No. Invoice: " + row.invoice_number + "\\nStatus invoice: Diterbitkan",
+        detail: [
+          "No. Invoice: " + row.invoice_number,
+          "Status invoice: Diterbitkan",
+        ].join("\n"),
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.invoice_number ?? row.id,
@@ -439,7 +444,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         title: actionLabels[row.action] ?? "Perubahan unit inventory",
         description: auditedProduct ? auditedProduct.name : "Unit " + shortReference(row.inventory_unit_id),
         detail: [
-          auditedProduct ? "Product: " + auditedProduct.name : "",
           changes,
           row.reason ? "Alasan: " + row.reason : "",
         ].filter(Boolean).join("\n"),
