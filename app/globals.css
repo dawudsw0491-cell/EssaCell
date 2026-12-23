@@ -613,3 +613,30 @@ body{font-weight:var(--font-regular)}
 /* Centered, concise login heading */
 .login-heading{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin:12px 0 5px}
 .login-heading h1{text-align:center;width:100%;margin:0}
+
+
+/* Compact login layout */
+.login-card{
+  width:min(360px,100%);
+  gap:12px;
+  padding:26px 28px 20px;
+  border-radius:20px;
+}
+.login-brand{margin:0 0 3px;text-align:center}
+.login-card .field{gap:6px}
+.login-card .field input{min-height:40px;padding:9px 11px}
+.login-submit{min-height:42px;margin-top:1px}
+.login-footnote{margin:2px 0 0}
+.login-card .login-brand-subtitle{
+  margin:0;
+  padding-top:10px;
+  border-top:1px solid rgba(89,133,181,.16);
+  color:#5d7896;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.015em;
+  text-align:center;
+}
+@media(max-width:480px){
+  .login-card{width:min(340px,100%);padding:23px 20px 18px;gap:11px}
+}
