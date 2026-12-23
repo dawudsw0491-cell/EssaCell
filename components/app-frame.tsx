@@ -526,11 +526,11 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                 <span className="user-identity">{identity}</span>
               </span>
             </div>
-            </div>
-            <button className="topbar-action" disabled={signingOut} onClick={() => void logout()}>
+            <button className="topbar-action" disabled={signingOut} onClick={() => void logout()} aria-label={signingOut ? "Sedang keluar" : "Keluar dari akun"}>
               <span className="logout-symbol" aria-hidden="true">⏻</span>
               {signingOut ? "Keluar..." : "Keluar"}
             </button>
+            </div>
           </div>
         </header>
         {children}
