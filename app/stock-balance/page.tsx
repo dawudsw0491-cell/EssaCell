@@ -121,7 +121,6 @@ export default function StockBalancePage() {
       const { error: updateError } = await db.rpc("edit_inventory_unit_detail", {
         p_unit_id: detail.unit.id,
         p_variant_id: target.id,
-        p_identifier: detail.unit.identifier,
         p_acquisition_cost: nextCost,
         p_reason: reason.trim()
       });
