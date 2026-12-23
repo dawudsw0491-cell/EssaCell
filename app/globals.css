@@ -2087,3 +2087,8 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .sales-page .sales-unit-card:disabled{opacity:.72;cursor:default}
 .sales-page .sales-unit-card[aria-pressed="true"]{border-color:#86b99a;background:#f1faf4}
 .sales-page .sales-unit-card[aria-pressed="true"] .sales-available{background:#d9f2e2;color:#176b38}
+
+.sales-page .sales-totals{background:linear-gradient(110deg,#174b88,#2563a8);border-color:#2563a8;color:#ffffff}
+.sales-page .sales-totals div,
+.sales-page .sales-totals span,
+.sales-page .sales-totals strong{color:#ffffff}
