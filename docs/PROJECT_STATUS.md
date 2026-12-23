@@ -48,7 +48,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 4. [RESOLVED 2026-12-23] Stock Balance SKU correction requires an active profile, transfers only AVAILABLE + physically present units, and uses the aligned `UNIT_DETAILS_UPDATED` audit action. See `docs/POINT4_STOCK_BALANCE_SKU_CORRECTION_TEST.md`.
 5. [RESOLVED 2026-12-23] SKU specification edits are separated from acquisition-cost-only edits. Unchanged specifications retain the same Variant/SKU; changed specifications reuse or create the target Variant. Only eligible units are changed, with audit records.
 6. [RESOLVED 2026-12-23] Database Stock Input validates IMEI as exactly 15 numeric digits and SN as 3–100 characters.
-7. [PENDING POLICY INPUT] Module-specific `access_role` restrictions for Stock Opname and Accounting are not implemented because the role-to-module permission matrix has not been defined. Do not infer or invent access rules. This is the only remaining logic-policy decision in the current audit.
+7. [RESOLVED — USER CONFIRMED 2026-12-23] Stock Opname and Accounting have no special role-based access restrictions. All authenticated users with an active `user_profiles` row may access these modules. Do not add `access_role` gates. Public RPC wrappers deny `anon` and grant `authenticated`; private implementations retain the active-profile check.
 8. [RESOLVED 2026-12-23] Profit withdrawal now rejects dates inside an already closed accounting period.
 9. [RESOLVED 2026-12-23] Sales transactions, optional invoices, accounting journals, and Stock Opname now use independent number sequences. Existing document suffixes initialize the dedicated sequences to avoid reusing existing numbers.
 
@@ -97,7 +97,7 @@ There are no Purchasing or Returns application routes in the current branch tree
 - Point 3 Paylater classification: account 1020 renamed, invoice status logic corrected, and migration/report saved; see `docs/POINT3_PAYLATER_ACCOUNTING_TEST.md`. No merchant settlement or customer repayment feature was added.
 - Point 4 Stock Balance correction: active-profile guard and physical-presence filter applied; audit action constraint reconciled. Authentication path verified; unit movement not exercised because live inventory was empty. See `docs/POINT4_STOCK_BALANCE_SKU_CORRECTION_TEST.md`.
 - Points 5–10: SKU edit semantics, Stock Input unit/IMEI guards, closed-period withdrawal guard, and independent document sequences applied and regression-tested. See `docs/POINT5_TO_POINT10_LOGIC_REMEDIATION_TEST.md`.
-- Point 8 remains pending only for an explicit role-to-module permission matrix. No access policy was guessed.
+- Point 8 policy confirmed by user: no special role restrictions for Stock Opname and Accounting; all authenticated users with an active profile may access them. Existing `authenticated` grants and active-profile checks are retained.
 - No browser-driven UI acceptance test or Next.js build was run in this database remediation pass; application-level acceptance testing remains separate.
 
 ## Change control
