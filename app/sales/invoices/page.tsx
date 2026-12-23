@@ -53,7 +53,6 @@ export default function SalesInvoices(){
  }
 
  return <main className="content invoice-page">
-  <div className="eyebrow">SALES / DOKUMEN PENJUALAN</div>
   <div className="balance-title-row"><div><h1 className="page-title">Invoice</h1><p className="page-description">Daftar invoice dari transaksi penjualan.</p></div><Link className="secondary-button" href="/sales">Kembali ke Sales</Link></div>
   <section className="invoice-create-strip">
    <div><strong>Buat invoice</strong><span>Pilih transaksi yang belum memiliki invoice.</span></div>
@@ -62,7 +61,7 @@ export default function SalesInvoices(){
   </section>
   {error&&<p className="error-message">{error}</p>}{success&&<p className="success-message">{success}</p>}
   <section className="invoice-list-section">
-   <div className="invoice-list-heading"><strong>Daftar invoice</strong><span>{rows.length} dokumen</span></div>
+   <div className="invoice-list-heading"><strong>Daftar invoice</strong></div>
    {loading?<p className="panel-copy">Memuat invoice...</p>:!rows.length?<p className="panel-copy">Belum ada invoice.</p>:
     <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th>STATUS</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td>{!x.hasPayment?<span className="sales-mismatch">PEMBAYARAN TIDAK TERVERIFIKASI</span>:Number(x.paymentTotal)<Number(x.sales_transactions?.total_amount??0)?<span className="sales-mismatch">PEMBAYARAN TIDAK LENGKAP</span>:<span className="sales-available">LUNAS</span>}</td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
   </section>
