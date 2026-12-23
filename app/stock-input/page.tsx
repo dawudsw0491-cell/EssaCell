@@ -404,12 +404,13 @@ export default function StockInputPage() {
               <label className="field">Product
                 <select required value={item.create_product ? "__NEW_PRODUCT__" : item.product_id} onChange={e => {
                   const value = e.target.value;
+                  const selectedProduct = products.find(product => product.id === value);
                   updateItem(item.key, value === "__NEW_PRODUCT__"
                     ? { create_product: true, product_id: "", variant_id: "", create_variant: true, product_name: "", brand: "", network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()] }
-                    : { create_product: false, product_id: value, variant_id: "", create_variant: false, product_name: "", brand: "", ram: "", rom: "", color: "", units: [blankUnit()] });
+                    : { create_product: false, condition: selectedProduct?.condition ?? item.condition, product_id: value, variant_id: "", create_variant: false, product_name: "", brand: "", ram: "", rom: "", color: "", units: [blankUnit()] });
                 }}>
                   <option value="">Pilih product terdaftar</option>
-                  {products.filter(product => product.condition === item.condition).map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand}</option>)}
+                  {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand} · {product.condition === "SECOND" ? "Second" : "New"}</option>)}
                   <option value="__NEW_PRODUCT__">+ Buat product baru</option>
                 </select>
               </label>
