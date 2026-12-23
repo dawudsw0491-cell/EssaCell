@@ -19,6 +19,7 @@ export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
  const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockValue:0,stockUnits:0,capital:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
+ const [activeMonitor,setActiveMonitor]=useState<"fast"|"slow"|"aged"|null>(null);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  const [chartRange,setChartRange]=useState<7|30|90>(7);
  const [salesSeries,setSalesSeries]=useState<SalesPoint[]>([]);
@@ -207,9 +208,5 @@ export default function HomePage(){
  </section>
 
  <div className="panel-heading dashboard-monitor-heading"><div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
- <section className="dashboard-monitor-grid" aria-label="Ringkasan pergerakan produk">
-  <ProductList title="Fast Moving" caption="Terjual pada dua hari berturut-turut." items={monitor.fast_moving??[]} kind="fast"/>
-  <ProductList title="Slow Moving" caption="Tidak terjual selama 3–4 hari." items={monitor.slow_moving??[]} kind="slow"/>
-  <ProductList title="Tidak Terjual 5 Hari" caption="Tidak terjual minimal 5 hari." items={monitor.unsold_five_days??[]} kind="aged"/>
- </section> </main>;
+ {(()=>{const total=(monitor.fast_moving?.length??0)+(monitor.slow_moving?.length??0)+(monitor.unsold_five_days?.length??0);const cards=[{id:"fast" as const,title:"FAST MOVING",caption:"Terjual pada dua hari berturut-turut.",items:monitor.fast_moving??[],kind:"fast" as const,icon:<svg viewBox="0 0 24 24"><path d="m4 16 5-5 3 3 8-9"/><path d="M14 5h6v6"/></svg>},{id:"slow" as const,title:"SLOW MOVING",caption:"Tidak terjual selama 3–4 hari.",items:monitor.slow_moving??[],kind:"slow" as const,icon:<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>},{id:"aged" as const,title:"TIDAK TERJUAL 5 HARI",caption:"Tidak terjual minimal 5 hari.",items:monitor.unsold_five_days??[],kind:"aged" as const,icon:<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg>}];return <><section className="dashboard-monitor-grid" aria-label="Ringkasan pergerakan produk">{cards.map(card=>{const percent=total?Math.round(card.items.length/total*100):0;return <button type="button" key={card.id} className={"dashboard-monitor-tile"+(activeMonitor===card.id?" is-active":"")} aria-expanded={activeMonitor===card.id} onClick={()=>setActiveMonitor(activeMonitor===card.id?null:card.id)}><div className="monitor-tile-top"><span className="monitor-tile-icon" aria-hidden="true">{card.icon}</span><span className="monitor-tile-count">{card.items.length.toLocaleString("id-ID")}</span></div><span className="monitor-tile-title">{card.title}</span><span className="monitor-tile-caption">{card.caption}</span><span className="monitor-tile-progress"><span style={{width:percent+"%"}}/></span><span className="monitor-tile-foot"><span>{percent}% dari kategori terpantau</span><span className="monitor-tile-action">{activeMonitor===card.id?"Tutup":"Lihat produk"} <span aria-hidden="true">›</span></span></span></button>})}</section>{activeMonitor&&<ProductList title={cards.find(card=>card.id===activeMonitor)!.title} caption="Daftar produk berdasarkan hasil monitoring aktual." items={cards.find(card=>card.id===activeMonitor)!.items} kind={cards.find(card=>card.id===activeMonitor)!.kind}/>}</>})()} </main>;
 }
