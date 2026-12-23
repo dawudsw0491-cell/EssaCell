@@ -457,7 +457,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         UNIT_DETAILS_UPDATED: "Detail unit diperbarui",
       };
       const auditedUnit = unitRows.find((unit) => unit.id === row.inventory_unit_id);
-      const auditedProduct = auditedUnit ? productsById.get(auditedUnit.product_id) : null;
+      const beforeSnapshot = row.before_data && typeof row.before_data === "object" ? row.before_data as Record<string, unknown> : {};
+      const afterSnapshot = row.after_data && typeof row.after_data === "object" ? row.after_data as Record<string, unknown> : {};
+      const auditedProductId = String(afterSnapshot.product_id ?? beforeSnapshot.product_id ?? auditedUnit?.product_id ?? "");
+      const auditedProduct = auditedProductId ? productsById.get(auditedProductId) : null;
       const changes = formatAuditChanges(row.before_data, row.after_data);
       events.push({
         id: "unit-audit:" + row.id,
