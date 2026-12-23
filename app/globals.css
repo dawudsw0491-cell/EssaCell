@@ -1671,3 +1671,36 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  .dashboard-panel{padding:13px}
  .dashboard-panel .sales-chart-svg{min-height:155px}
 }
+
+
+/* Keep the daily sales chart and payment composition panels equal in height */
+.dashboard-analytics-grid{
+ align-items:stretch;
+}
+.dashboard-analytics-grid>.dashboard-panel{
+ height:100%;
+ min-height:332px;
+ box-sizing:border-box;
+}
+.dashboard-analytics-grid>.sales-chart-card{
+ display:flex;
+ flex-direction:column;
+}
+.dashboard-analytics-grid>.sales-chart-card .sales-chart-body{
+ display:flex;
+ flex:1;
+ min-height:0;
+ flex-direction:column;
+}
+.dashboard-analytics-grid>.sales-composition-card{
+ display:flex;
+ flex-direction:column;
+}
+.dashboard-analytics-grid>.sales-composition-card>.dashboard-panel-empty{
+ flex:1;
+ min-height:0;
+}
+@media(max-width:760px){
+ .dashboard-analytics-grid>.dashboard-panel{height:auto;min-height:0}
+ .dashboard-analytics-grid>.sales-composition-card>.dashboard-panel-empty{min-height:145px}
+}
