@@ -1924,12 +1924,6 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
  box-shadow:0 0 12px rgba(49,134,216,.38);
  animation:stock-input-loader-progress 1.05s ease-in-out infinite;
 }
-.stock-input-loader.is-done .stock-input-loader-track>span{
- width:100%;animation:none;transition:width .18s ease;
-}
-.stock-input-loader-done{
- color:#2877bd;font-size:11px;font-weight:700;letter-spacing:.18em;
-}
 @keyframes stock-input-loader-progress{
  0%{transform:translateX(-110%)}
  100%{transform:translateX(310%)}
