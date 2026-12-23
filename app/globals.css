@@ -576,14 +576,14 @@ body{font-weight:var(--font-regular)}
 /* Login identity refinement */
 .login-brand{
   font-size:clamp(25px,4vw,30px);
-  font-weight:800;
+  font-weight:700;
   letter-spacing:.045em;
-  color:transparent;
-  background:linear-gradient(100deg,#123b72 0%,#2d7bc2 54%,#17365f 100%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-stroke:1px rgba(17,55,101,.58);
-  text-shadow:0 1px 1px rgba(255,255,255,.95),0 2px 5px rgba(21,64,111,.20);
+  color:#173f73;
+  background:none;
+  -webkit-background-clip:initial;
+  background-clip:initial;
+  -webkit-text-stroke:0;
+  text-shadow:0 1px 2px rgba(0,0,0,.18);
 }
 .login-brand-tagline{
   justify-self:center;
