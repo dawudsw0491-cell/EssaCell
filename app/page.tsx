@@ -6,20 +6,23 @@ import {createClient} from "@/lib/supabase/client";
 
 type MonitorItem={product_id:string;variant_id:string;product_name:string;brand:string;sku:string;variant_label:string;available_units:number;days_without_sale?:number;last_sale_date?:string|null;first_received_date?:string|null};
 type Monitoring={fast_moving:MonitorItem[];slow_moving:MonitorItem[];unsold_five_days:MonitorItem[];as_of:string};
+type MonitorUnit={id:string;product_id:string;variant_id:string;identifier_type:"IMEI"|"SN";identifier:string;acquisition_cost:number|string};
 type SalesPoint={date:string;revenue:number;transactionCount:number};
 type PaymentMix={method:string;amount:number};
 type RecentSale={id:string;transaction_number:string;customer_name:string|null;total_amount:number;created_at:string};
 type LowStock={key:string;name:string;brand:string;sku:string;variant:string;units:number};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const modules=[["Stock Input","Pusat pembentukan produk, varian, SKU, identitas IMEI/SN, dan penerimaan unit.","/stock-input"],["Stock Balance","Saldo persediaan yang dihitung dari seluruh pergerakan Stock Ledger.","/stock-balance"],["Stock Opname","Sesi hitung fisik, rekonsiliasi, dan penyesuaian terotorisasi.","/stock-opname"],["Sales","Penjualan unit dan pengakuan omzet serta HPP.","/sales"],["Accounting","Modal, jurnal debit-kredit, closebook, dan penarikan laba.","/accounting"]];
-function ProductList({title,caption,items,kind}:{title:string;caption:string;items:MonitorItem[];kind:"fast"|"slow"|"aged"}){
- return <section className="panel dashboard-monitor-card"><div className="panel-heading"><div><h2 className="panel-title">{title}</h2><p className="panel-copy">{caption}</p></div><strong className="dashboard-monitor-count" aria-label={items.length+" produk"}>{items.length}</strong></div>{items.length===0?<p className="dashboard-monitor-empty">Tidak ada produk pada kategori ini.</p>:<div className="balance-table-wrap dashboard-monitor-list"><table className="balance-table"><thead><tr><th>Produk / SKU</th><th>Varian</th><th>Stok tersedia</th><th>{kind==="fast"?"Penjualan": "Hari tanpa penjualan"}</th></tr></thead><tbody>{items.map(x=><tr key={x.product_id+"-"+x.variant_id}><td><strong>{x.product_name}</strong><span className="balance-subtext">{x.brand} · {x.sku}</span></td><td>{x.variant_label||"—"}</td><td>{x.available_units}</td><td>{kind==="fast"?"Terjual 2 hari berturut-turut":x.days_without_sale+" hari"}</td></tr>)}</tbody></table></div>}</section>;
+function ProductList({title,caption,items,units}:{title:string;caption:string;items:MonitorItem[];units:MonitorUnit[]}){
+ const rows=items.flatMap(item=>units.filter(unit=>unit.variant_id===item.variant_id).map(unit=>({item,unit})));
+ return <section className="panel dashboard-monitor-card"><div className="panel-heading"><div><h2 className="panel-title">{title}</h2><p className="panel-copy">{caption}</p></div><strong className="dashboard-monitor-count" aria-label={items.length+" produk"}>{items.length}</strong></div>
+ {items.length===0?<p className="dashboard-monitor-empty">Tidak ada produk pada kategori ini.</p>:rows.length===0?<p className="dashboard-monitor-empty">Unit fisik tidak ditemukan pada hasil pemantauan.</p>:<div className="balance-table-wrap dashboard-monitor-list"><table className="balance-table"><thead><tr><th>Nama Product / SKU</th><th>IMEI / Serial Number</th><th>Harga Modal</th><th>Qty Stok</th></tr></thead><tbody>{rows.map(({item,unit})=><tr key={unit.id}><td><strong>{item.product_name}</strong><span className="balance-subtext">{item.brand} · {item.sku}{item.variant_label?" · "+item.variant_label:""}</span></td><td><strong>{unit.identifier_type}: {unit.identifier}</strong></td><td>{money(Number(unit.acquisition_cost||0))}</td><td>{item.available_units.toLocaleString("id-ID")}</td></tr>)}</tbody></table></div>}</section>;
 }
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
  const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockValue:0,stockUnits:0,capital:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
- const [activeMonitor,setActiveMonitor]=useState<"fast"|"slow"|"aged"|null>(null);
+ const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  const [chartRange,setChartRange]=useState<7|30|90>(7);
  const [salesSeries,setSalesSeries]=useState<SalesPoint[]>([]);
@@ -63,12 +66,13 @@ export default function HomePage(){
    const [sales,payments,units]=await Promise.all([
     db.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_at").order("created_at",{ascending:false}).limit(5),
     db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}).limit(500),
-    db.from("inventory_units").select("id,product_id,variant_id").eq("status","AVAILABLE").eq("is_present",true)
+    db.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true)
    ]);
    if(!active)return;
    const failures=[sales.error,payments.error,units.error].filter(Boolean);
    if(failures.length)setOverviewError(failures.map(x=>x!.message).join(" · "));
    setRecentSales((sales.data??[]) as RecentSale[]);
+   setMonitorUnits((units.data??[]) as MonitorUnit[]);
    const mix=new Map<string,number>();
    for(const row of payments.data??[]){const method=String(row.method||"Lainnya");mix.set(method,(mix.get(method)||0)+Number(row.amount||0));}
    setPaymentMix(Array.from(mix,([method,amount])=>({method,amount})).sort((a,b)=>b.amount-a.amount));
@@ -208,5 +212,10 @@ export default function HomePage(){
  </section>
 
  <div className="panel-heading dashboard-monitor-heading"><div><h2 className="panel-title">Monitoring Pergerakan Produk</h2><p className="panel-copy">Tanggal analisis: {monitor.as_of||"—"}. Perhitungan menggunakan transaksi penjualan yang sudah berhasil diposting.</p></div></div>
- {(()=>{const total=(monitor.fast_moving?.length??0)+(monitor.slow_moving?.length??0)+(monitor.unsold_five_days?.length??0);const cards=[{id:"fast" as const,title:"FAST MOVING",caption:"Terjual pada dua hari berturut-turut.",items:monitor.fast_moving??[],kind:"fast" as const,icon:<svg viewBox="0 0 24 24"><path d="m4 16 5-5 3 3 8-9"/><path d="M14 5h6v6"/></svg>},{id:"slow" as const,title:"SLOW MOVING",caption:"Tidak terjual selama 3–4 hari.",items:monitor.slow_moving??[],kind:"slow" as const,icon:<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>},{id:"aged" as const,title:"TIDAK TERJUAL 5 HARI",caption:"Tidak terjual minimal 5 hari.",items:monitor.unsold_five_days??[],kind:"aged" as const,icon:<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg>}];return <><section className="dashboard-monitor-grid" aria-label="Ringkasan pergerakan produk">{cards.map(card=>{const percent=total?Math.round(card.items.length/total*100):0;return <button type="button" key={card.id} className={"dashboard-monitor-tile"+(activeMonitor===card.id?" is-active":"")} aria-expanded={activeMonitor===card.id} onClick={()=>setActiveMonitor(activeMonitor===card.id?null:card.id)}><div className="monitor-tile-top"><span className="monitor-tile-icon" aria-hidden="true">{card.icon}</span><span className="monitor-tile-count">{card.items.length.toLocaleString("id-ID")}</span></div><span className="monitor-tile-title">{card.title}</span><span className="monitor-tile-caption">{card.caption}</span><span className="monitor-tile-progress"><span style={{width:percent+"%"}}/></span><span className="monitor-tile-foot"><span>{percent}% dari kategori terpantau</span><span className="monitor-tile-action">{activeMonitor===card.id?"Tutup":"Lihat produk"} <span aria-hidden="true">›</span></span></span></button>})}</section>{activeMonitor&&<ProductList title={cards.find(card=>card.id===activeMonitor)!.title} caption="Daftar produk berdasarkan hasil monitoring aktual." items={cards.find(card=>card.id===activeMonitor)!.items} kind={cards.find(card=>card.id===activeMonitor)!.kind}/>}</>})()} </main>;
+ <section className="dashboard-monitor-grid" aria-label="Monitoring pergerakan produk">
+  <ProductList title="FAST MOVING" caption="Terjual pada dua hari berturut-turut." items={monitor.fast_moving??[]} units={monitorUnits}/>
+  <ProductList title="SLOW MOVING" caption="Tidak terjual selama 3–4 hari." items={monitor.slow_moving??[]} units={monitorUnits}/>
+  <ProductList title="TIDAK TERJUAL 5 HARI" caption="Tidak terjual minimal 5 hari." items={monitor.unsold_five_days??[]} units={monitorUnits}/>
+ </section>
+</main>;
 }
