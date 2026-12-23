@@ -340,7 +340,6 @@ export default function StockInputPage() {
 
   return (
     <main className="content">
-      <h1 className="page-title">Stock Input</h1>
       <p className="page-description">Daftarkan atau pilih Product dan Variant, lalu input setiap unit fisik beserta IMEI/SN dan harga modal dalam satu penerimaan. Setiap item wajib memiliki minimal satu unit fisik.</p>
 
       <form onSubmit={handleSubmit}>
