@@ -439,6 +439,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         title: actionLabels[row.action] ?? "Perubahan unit inventory",
         description: auditedProduct ? auditedProduct.name : "Unit " + shortReference(row.inventory_unit_id),
         detail: [
+          auditedProduct ? "Product: " + auditedProduct.name : "",
           changes,
           row.reason ? "Alasan: " + row.reason : "",
         ].filter(Boolean).join("\n"),
@@ -812,7 +813,12 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                 const value = separator >= 0 ? line.slice(separator + 1).trim() : line;
                 const parts = value.split("\\u001f");
                 return label
-                  ? <div className="activity-detail-field" key={index}><span className="activity-detail-label">{label}</span><span className="activity-detail-value">{parts.length === 3 ? <><del>{parts[1]}</del> {parts[2]}</> : value}</span></div>
+                  ? <div className="activity-detail-field" key={index}>
+                      <span className="activity-detail-label">{label}</span>
+                      {parts.length === 3
+                        ? <span className="activity-detail-value"><del>{parts[1]}</del><strong>{parts[2]}</strong></span>
+                        : <span className="activity-detail-value">{value}</span>}
+                    </div>
                   : <div key={index}>{line}</div>;
               })}
             </div>
