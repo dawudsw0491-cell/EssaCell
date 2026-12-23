@@ -1989,3 +1989,15 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 .stock-opname-page>.success-message,
 .stock-opname-page>.error-message{position:fixed;right:24px;bottom:24px;z-index:1200;max-width:min(440px,calc(100vw - 32px));margin:0;padding:13px 17px;border:1px solid #c8d8e8;border-radius:9px;background:#ffffff;color:#17324f;box-shadow:0 8px 24px rgba(12,35,58,.16);font-weight:650}
 .stock-opname-page>.error-message{border-color:#e6b7b7;color:#8f2424}
+
+html,body{scrollbar-width:thin;scrollbar-color:transparent transparent}
+html:hover,body:hover{scrollbar-color:#9aaec3 transparent}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:5px;height:5px}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radius:999px;background:#9aaec3}
+.stock-opname-detail-backdrop{z-index:1100;padding:18px;overflow-y:auto}
+.stock-opname-detail-modal{width:min(1120px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;margin:auto;padding:22px;background:#fff;border:1px solid #dbe3ed;border-radius:14px;box-shadow:0 24px 80px #0005}
+.stock-opname-detail-modal .panel-heading{align-items:center;gap:14px}
+.stock-opname-detail-modal .panel-heading .secondary-button{flex-shrink:0}
+.stock-opname-detail-modal .balance-table-wrap{max-height:52dvh;overflow:auto}
+@media(max-width:600px){.stock-opname-detail-backdrop{padding:8px}.stock-opname-detail-modal{max-height:calc(100dvh - 16px);padding:14px}.stock-opname-detail-modal .panel-heading{align-items:flex-start;flex-direction:column}.stock-opname-detail-modal .panel-heading .secondary-button{width:100%}}
