@@ -136,11 +136,6 @@ function formatAuditChanges(beforeValue: unknown, afterValue: unknown) {
     status: "Status",
     is_present: "Keberadaan",
     acquisition_cost: "Harga modal",
-    network: "Jaringan",
-    ram: "RAM",
-    rom: "Penyimpanan",
-    color: "Warna",
-    warranty_type: "Garansi",
   };
   const display = (key: string, value: unknown) => {
     if (value === null || value === undefined || value === "") return "—";
@@ -461,14 +456,17 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         UNIT_MARKED_MISSING: "Unit ditandai tidak ditemukan",
         UNIT_DETAILS_UPDATED: "Detail unit diperbarui",
       };
+      const auditedUnit = unitRows.find((unit) => unit.id === row.inventory_unit_id);
+      const auditedProduct = auditedUnit ? productsById.get(auditedUnit.product_id) : null;
+      const changes = formatAuditChanges(row.before_data, row.after_data);
       events.push({
         id: "unit-audit:" + row.id,
         category: "inventory",
         title: actionLabels[row.action] ?? "Perubahan unit inventory",
-        description: "Unit " + shortReference(row.inventory_unit_id),
+        description: auditedProduct ? auditedProduct.name : "Unit " + shortReference(row.inventory_unit_id),
         detail: [
+          changes,
           row.reason ? "Alasan: " + row.reason : "",
-          formatAuditChanges(row.before_data, row.after_data),
         ].filter(Boolean).join("\n"),
         createdAt: row.changed_at,
         actorId: row.changed_by ?? null,
