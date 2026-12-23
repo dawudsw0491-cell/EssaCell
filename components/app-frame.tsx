@@ -150,8 +150,8 @@ function formatAuditChanges(beforeValue: unknown, afterValue: unknown) {
   const changes = Object.entries(labels)
     .filter(([key]) => Object.prototype.hasOwnProperty.call(before, key) || Object.prototype.hasOwnProperty.call(after, key))
     .filter(([key]) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null))
-    .map(([key, label]) => label + ": " + display(key, before[key]) + " → " + display(key, after[key]));
-  return changes.length ? changes.join("\n") : "Tidak ada perubahan detail.";
+    .map(([key, label]) => label + ":\\u001f" + display(key, before[key]) + "\\u001f" + display(key, after[key]));
+  return changes.length ? changes.join("\n") : "";
 }
 
 export default function AppFrame({ children }: { children: ReactNode }) {
@@ -833,7 +833,14 @@ export default function AppFrame({ children }: { children: ReactNode }) {
               <button type="button" className="notification-close" aria-label="Tutup detail" onClick={() => setSelectedNotification(null)}>×</button>
             </div>
             <p className="activity-detail-description">{selectedNotification.description}</p>
-            <p className="activity-detail-text">{selectedNotification.detail}</p>
+            <div className="activity-detail-text">
+              {selectedNotification.detail.split("\n").filter(Boolean).map((line, index) => {
+                const parts = line.split("\\u001f");
+                return parts.length === 3
+                  ? <div key={index}>{parts[0]}<del>{parts[1]}</del> {parts[2]}</div>
+                  : <div key={index}>{line}</div>;
+              })}
+            </div>
             <dl className="activity-detail-meta">
               <div><dt>Waktu</dt><dd>{formatActivityDate(selectedNotification.createdAt)}</dd></div>
               <div><dt>Pengguna</dt><dd>{selectedNotification.actorId === authUserId ? (identity.trim() || "Tidak tersedia") : selectedNotification.actorId ? "Peran tidak tersedia" : "Tidak tercatat"}</dd></div>
