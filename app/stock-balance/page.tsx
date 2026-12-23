@@ -19,12 +19,11 @@ export default function StockBalancePage() {
   const router = useRouter();
   const [rows, setRows] = useState<StockRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
 
-  const loadBalance = useCallback(async (quiet = false) => {
-    if (quiet) setRefreshing(true); else setLoading(true);
+  const loadBalance = useCallback(async () => {
+    setLoading(true);
     setError("");
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -66,7 +65,6 @@ export default function StockBalancePage() {
       setError(e instanceof Error ? e.message : "Gagal memuat Stock Balance.");
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, [router, supabase]);
 
@@ -89,11 +87,6 @@ export default function StockBalancePage() {
 
   return (
     <main className="content">
-      <div className="balance-title-row">
-        <p className="page-description">Daftar unit fisik yang masih tersedia. Pencarian berjalan otomatis berdasarkan IMEI, Serial Number, Product, Brand, SKU, dan spesifikasi.</p>
-        <button className="secondary-button" type="button" onClick={() => void loadBalance(true)} disabled={loading || refreshing}>{refreshing ? "Memuat..." : "Refresh"}</button>
-      </div>
-
       <section className="balance-stats">
         <article className="stat-card balance-stat-card"><div className="stat-label">Unit tersedia</div><div className="stat-value">{totals.availableQty.toLocaleString("id-ID")}</div></article>
         <article className="stat-card balance-stat-card"><div className="stat-label">Nilai modal tersedia</div><div className="stat-value balance-money">{money(totals.availableValue)}</div></article>
