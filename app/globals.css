@@ -1361,3 +1361,94 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 .dashboard-monitor-heading .panel-copy{
  color:#526b84!important;
 }
+
+
+/* Dashboard product movement — compact horizontal, data-driven summary cards */
+.dashboard-monitor-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ align-items:stretch;
+ gap:12px;
+ margin:0 0 18px;
+}
+.dashboard-monitor-grid>.dashboard-monitor-card{
+ min-width:0;
+ min-height:150px;
+ height:auto;
+ margin:0;
+ padding:16px;
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+}
+.dashboard-monitor-card .panel-heading{
+ display:flex;
+ align-items:flex-start;
+ gap:10px;
+ margin:0;
+}
+.dashboard-monitor-card .panel-heading>div{min-width:0}
+.dashboard-monitor-card .panel-title{
+ color:#f7fbff!important;
+ font-size:14px;
+ line-height:1.35;
+}
+.dashboard-monitor-card .panel-copy{
+ margin:5px 0 0;
+ color:#c9d8e8!important;
+ font-size:11px;
+ line-height:1.45;
+}
+.dashboard-monitor-count{
+ flex:0 0 auto;
+ min-width:30px;
+ height:30px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ padding:0 8px;
+ border:1px solid #6f91b3;
+ border-radius:9px;
+ background:#244d73;
+ color:#ffffff!important;
+ font-size:13px;
+ font-weight:750;
+ line-height:1;
+}
+.dashboard-monitor-empty{
+ margin:4px 0 0;
+ color:#e1ebf5;
+ font-size:11px;
+ line-height:1.5;
+}
+.dashboard-monitor-list{
+ max-height:220px;
+ overflow:auto;
+ border:1px solid #3c5d7d;
+ border-radius:9px;
+}
+.dashboard-monitor-card .balance-table{
+ min-width:480px;
+ font-size:11px;
+}
+.dashboard-monitor-card .balance-table th{
+ position:sticky;
+ top:0;
+ z-index:1;
+ background:#244d73;
+ color:#f0f6fc;
+}
+.dashboard-monitor-card .balance-table td{
+ border-color:#355575;
+ color:#dce8f4;
+}
+.dashboard-monitor-card .balance-table td strong{color:#ffffff}
+.dashboard-monitor-card .balance-subtext{color:#bdcfe1}
+@media(max-width:1000px){
+ .dashboard-monitor-grid{grid-template-columns:repeat(3,minmax(260px,1fr));overflow-x:auto;padding-bottom:5px}
+}
+@media(max-width:760px){
+ .dashboard-monitor-grid{grid-template-columns:repeat(3,minmax(270px,1fr));overflow-x:auto;gap:10px}
+ .dashboard-monitor-grid>.dashboard-monitor-card{min-height:138px;padding:13px}
+ .dashboard-monitor-card .panel-title{font-size:13px}
+}
