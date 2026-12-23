@@ -60,7 +60,7 @@ export default function InvoiceDetail(){
  const paymentStatus=payments.length===0?"PEMBAYARAN TIDAK TERVERIFIKASI":paymentTotal<Number(tx.total_amount??0)?"PEMBAYARAN TIDAK LENGKAP":"LUNAS";
  return <main className="content invoice-page">
   <div className="balance-title-row invoice-actions">
-   <div><div className="eyebrow">SALES / DOKUMEN PENJUALAN</div><h1 className="page-title">Invoice</h1><p className="page-description">Dokumen transaksi penjualan ESA CELL.</p></div>
+   <div><h1 className="page-title">Invoice</h1></div>
    <div className="invoice-toolbar"><button className="secondary-button" type="button" onClick={()=>window.print()}>Cetak</button><button className="primary-button" type="button" onClick={()=>window.print()}>Simpan PDF</button><a className="secondary-button invoice-whatsapp-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Kirim WhatsApp</a><Link className="secondary-button" href="/sales/invoices">Kembali</Link></div>
   </div>
   <article className="invoice-sheet">
