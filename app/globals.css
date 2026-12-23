@@ -640,13 +640,13 @@ body{font-weight:var(--font-regular)}
 .login-brand-tagline span{color:#235f9c;font-weight:600}
 .login-brand-tagline strong{color:#102f59;font-weight:700}
 .login-card .field{gap:7px}
-.login-card .field input{min-height:46px;padding:11px 13px}
-.login-submit{min-height:46px;margin-top:2px}
+.login-card .field input{min-height:52px;padding:13px 14px}
+.login-submit{min-height:48px;margin-top:2px}
 .login-footnote{margin:2px 0 0}
 .login-card .login-brand-subtitle{
   margin:0;
-  padding-top:9px;
-  border-top:1px solid rgba(89,133,181,.16);
+  padding-top:2px;
+  border-top:0;
   color:#5d7896;
   font-size:10px;
   font-weight:500;
@@ -655,5 +655,5 @@ body{font-weight:var(--font-regular)}
 }
 @media(max-width:480px){
   .login-card{width:min(390px,100%);padding:24px 22px 18px;gap:12px}
-  .login-card .field input{min-height:44px}
+  .login-card .field input{min-height:50px}
 }
