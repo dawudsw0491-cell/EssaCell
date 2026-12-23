@@ -106,14 +106,14 @@ export default function StockBalancePage() {
         </div>
         <div className="balance-filters" style={{ gridTemplateColumns: "minmax(240px, 1fr)" }}>
           <label className="field balance-search">Cari IMEI / SN / Product / Brand / SKU / spesifikasi
-            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Ketik untuk mencari otomatis..." style={{ background: "#ffffff", borderColor: "#cbd5e1", color: "#173454" }} />
+            <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Ketik untuk mencari otomatis..." style={{ background: "#ffffff", borderColor: "#64748b", color: "#173454" }} />
           </label>
         </div>
         {error && <p className="error-message" role="alert">{error}</p>}
         {loading ? <p className="panel-copy">Memuat stok tersedia...</p> : filteredRows.length === 0 ? <p className="balance-empty">{rows.length === 0 ? "Belum ada unit AVAILABLE." : "Tidak ada unit yang sesuai dengan pencarian."}</p> : (
           <div className="balance-table-wrap">
             <table className="balance-table">
-              <thead><tr><th style={{ textAlign: "center" }}>Product</th><th style={{ textAlign: "center" }}>Kode SKU</th><th style={{ textAlign: "center" }}>IMEI / Serial Number</th><th style={{ textAlign: "center" }}>Qty</th><th style={{ textAlign: "center" }}>Nilai modal</th><th style={{ textAlign: "center" }}>Status</th><th style={{ textAlign: "center" }}>Diterima</th></tr></thead>
+              <thead><tr><th>Product</th><th>Kode SKU</th><th>IMEI / Serial Number</th><th>Qty</th><th>Nilai modal</th><th>Status</th><th>Diterima</th></tr></thead>
               <tbody>{filteredRows.map(({ product, variant, unit }) => (
                 <tr key={unit.id}>
                   <td style={{ textAlign: "left" }}><strong>{product.name}</strong><span className="balance-subtext">{product.brand}</span></td>
