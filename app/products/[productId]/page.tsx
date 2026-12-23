@@ -53,7 +53,6 @@ export default function ProductDetailPage() {
 
   const variantMap = useMemo(() => new Map(variants.map(variant => [variant.id, variant])), [variants]);
   const visibleUnits = useMemo(() => units.filter(unit => !selectedSku || unit.variant_id === selectedSku), [units, selectedSku]);
-  const totalValue = visibleUnits.reduce((sum, unit) => sum + Number(unit.acquisition_cost || 0), 0);
 
   return (
     <main className="content">
