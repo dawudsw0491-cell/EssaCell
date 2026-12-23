@@ -28,7 +28,7 @@ export default function HomePage(){
  const [salesSeries,setSalesSeries]=useState<SalesPoint[]>([]);
  const [salesChartLoading,setSalesChartLoading]=useState(true),[salesChartError,setSalesChartError]=useState("");
  const [activeSalesPoint,setActiveSalesPoint]=useState<number|null>(null);
- const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]),[recentSales,setRecentSales]=useState<RecentSale[]>([]),[lowStock,setLowStock]=useState<LowStock[]>([]);
+ const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]),[recentSales,setRecentSales]=useState<RecentSale[]>([]),[lowStock,setLowStock]=useState<LowStock[]>([]),[reorderSkuCount,setReorderSkuCount]=useState(0);
  const [overviewLoading,setOverviewLoading]=useState(true),[overviewError,setOverviewError]=useState("");
  useEffect(()=>{
   let active=true;
@@ -76,22 +76,28 @@ export default function HomePage(){
    const mix=new Map<string,number>();
    for(const row of payments.data??[]){const method=String(row.method||"Lainnya");mix.set(method,(mix.get(method)||0)+Number(row.amount||0));}
    setPaymentMix(Array.from(mix,([method,amount])=>({method,amount})).sort((a,b)=>b.amount-a.amount));
-   const grouped=new Map<string,{productId:string;variantId:string;units:number}>();
-   for(const unit of units.data??[]){const key=unit.product_id+":"+unit.variant_id;const item=grouped.get(key)||{productId:unit.product_id,variantId:unit.variant_id,units:0};item.units++;grouped.set(key,item);}
-   const low=Array.from(grouped.values()).filter(item=>item.units>0&&item.units<=5).sort((a,b)=>a.units-b.units).slice(0,6);
-   const productIds=Array.from(new Set(low.map(x=>x.productId)));
-   const variantIds=Array.from(new Set(low.map(x=>x.variantId)));
+   const availableByVariant=new Map<string,number>();
+   for(const unit of units.data??[]){
+    availableByVariant.set(unit.variant_id,(availableByVariant.get(unit.variant_id)||0)+1);
+   }
    const [products,variants]=await Promise.all([
-    productIds.length?db.from("products").select("id,name,brand").in("id",productIds):Promise.resolve({data:[],error:null}),
-    variantIds.length?db.from("product_variants").select("id,sku,ram,rom,color").in("id",variantIds):Promise.resolve({data:[],error:null})
+    db.from("products").select("id,name,brand").order("name"),
+    db.from("product_variants").select("id,product_id,sku,ram,rom,color").order("sku")
    ]);
    if(!active)return;
-   const productMap=new Map((products.data??[]).map((x:any)=>[x.id,x]));
-   const variantMap=new Map((variants.data??[]).map((x:any)=>[x.id,x]));
-   setLowStock(low.map(item=>{
-    const product=productMap.get(item.productId) as any,variant=variantMap.get(item.variantId) as any;
-    return {key:item.productId+":"+item.variantId,name:product?.name||"Produk",brand:product?.brand||"",sku:variant?.sku||"—",variant:[variant?.ram,variant?.rom,variant?.color].filter(Boolean).join(" / ")||"Varian",units:item.units};
-   }));
+   if(products.error||variants.error){
+    setOverviewError([products.error?.message,variants.error?.message].filter(Boolean).join(" · "));
+    setLowStock([]);
+    setReorderSkuCount(0);
+   }else{
+    const productMap=new Map((products.data??[]).map((x:any)=>[x.id,x]));
+    const needsReorder=(variants.data??[]).filter((variant:any)=>(availableByVariant.get(variant.id)||0)===0);
+    setReorderSkuCount(needsReorder.length);
+    setLowStock(needsReorder.slice(0,6).map((variant:any)=>{
+     const product=productMap.get(variant.product_id) as any;
+     return {key:variant.product_id+":"+variant.id,name:product?.name||"Produk",brand:product?.brand||"",sku:variant.sku||"—",variant:[variant.ram,variant.rom,variant.color].filter(Boolean).join(" / ")||"Varian",units:0};
+    }));
+   }
    setOverviewLoading(false);
   }
   void loadDashboardPanels();
@@ -196,11 +202,12 @@ export default function HomePage(){
    </div>}
   </section>
  </section>
- <section className="dashboard-operations-grid dashboard-operations-grid-single" aria-label="Persediaan">  <section className="dashboard-low-stock-card dashboard-panel">
-   <div className="sales-chart-header"><div><h2>Persediaan Terbatas (≤ 5 Unit)</h2><p>Varian dengan jumlah unit tersedia maksimal 5 unit.</p></div><Link href="/stock-balance">Lihat stok</Link></div>
-   {overviewLoading?<div className="dashboard-panel-empty">Memuat stok...</div>:lowStock.length===0?<div className="dashboard-panel-empty">Tidak ada varian dalam kategori persediaan terbatas.</div>:<div className="dashboard-low-stock-list">
-    {lowStock.map(item=><div className="dashboard-low-stock-row" key={item.key}><span className="dashboard-stock-icon">▣</span><div><strong>{item.name}</strong><small>{item.brand} · {item.sku} · {item.variant}</small></div><b>{item.units}</b></div>)}
+ <section className="dashboard-operations-grid dashboard-operations-grid-single" aria-label="Monitoring kebutuhan pengadaan">  <section className="dashboard-low-stock-card dashboard-panel">
+   <div className="sales-chart-header"><div><h2>Monitoring Kebutuhan Pengadaan</h2><p>SKU tanpa unit tersedia dan perlu ditindaklanjuti untuk pengadaan.</p></div><div className="dashboard-reorder-summary"><strong>{reorderSkuCount}</strong><span>SKU perlu pengadaan</span></div><Link href="/stock-balance">Lihat stok</Link></div>
+   {overviewLoading?<div className="dashboard-panel-empty">Memuat status persediaan...</div>:lowStock.length===0?<div className="dashboard-panel-empty">Tidak ada SKU yang kehabisan persediaan.</div>:<div className="dashboard-low-stock-list">
+    {lowStock.map(item=><div className="dashboard-low-stock-row" key={item.key}><span className="dashboard-stock-icon">▣</span><div><strong>{item.name}</strong><small>{item.brand} · {item.sku} · {item.variant}</small></div><b>HABIS</b></div>)}
    </div>}
+   {reorderSkuCount>lowStock.length&&<p className="dashboard-reorder-more">Menampilkan {lowStock.length} dari {reorderSkuCount} SKU. Buka Stock Balance untuk daftar lengkap.</p>}
   </section>
  </section>
 
