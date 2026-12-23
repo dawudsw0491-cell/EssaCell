@@ -2034,3 +2034,7 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .stock-balance-page .balance-table .balance-subtext{color:#64748b}
 .stock-balance-page .stock-balance-sku-link{color:#24578e}
 .stock-balance-page .balance-status.status-available{color:#ffffff}
+
+.stock-opname-detail-modal input[type="checkbox"]{width:16px;height:16px;accent-color:#16a34a;cursor:pointer}
+.stock-opname-detail-modal input[type="checkbox"]:checked{accent-color:#16a34a}
+.stock-opname-detail-modal input[type="checkbox"]:checked:disabled{accent-color:#16a34a;opacity:1;filter:none}
