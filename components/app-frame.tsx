@@ -127,6 +127,36 @@ function shortReference(value: string | null | undefined) {
   return value ? value.slice(0, 8).toUpperCase() : "—";
 }
 
+function formatAuditSnapshot(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "Tidak ada data";
+  const data = value as Record<string, unknown>;
+  const labels: Record<string, string> = {
+    unit_sku: "SKU unit",
+    identifier: "IMEI / Serial Number",
+    identifier_type: "Jenis identitas",
+    status: "Status stok",
+    is_present: "Keberadaan unit",
+    acquisition_cost: "Harga modal",
+    network: "Jaringan",
+    ram: "RAM",
+    rom: "Penyimpanan",
+    color: "Warna",
+    warranty_type: "Garansi",
+  };
+  const fields = Object.entries(labels)
+    .filter(([key]) => Object.prototype.hasOwnProperty.call(data, key))
+    .map(([key, label]) => {
+      const raw = data[key];
+      let display = "—";
+      if (typeof raw === "boolean") display = raw ? "Ya" : "Tidak";
+      else if (raw !== null && raw !== undefined && raw !== "") {
+        display = key === "acquisition_cost" ? formatActivityAmount(raw) : String(raw);
+      }
+      return label + ": " + display;
+    });
+  return fields.length ? fields.join("\\n") : "Tidak ada perubahan pada field yang ditampilkan.";
+}
+
 export default function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
@@ -441,9 +471,9 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           "Unit ID: " + row.inventory_unit_id,
           "Alasan perubahan: " + (row.reason || "Tidak dicantumkan"),
           "Data sebelum perubahan:",
-          JSON.stringify(row.before_data ?? {}, null, 2),
+          formatAuditSnapshot(row.before_data),
           "Data setelah perubahan:",
-          JSON.stringify(row.after_data ?? {}, null, 2),
+          formatAuditSnapshot(row.after_data),
         ].join("\n"),
         createdAt: row.changed_at,
         actorId: row.changed_by ?? null,
