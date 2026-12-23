@@ -643,12 +643,16 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     function dismissOnOutsideTap(event: PointerEvent) {
       const target = event.target;
       if (target instanceof Node && !notificationWrapRef.current?.contains(target)) {
+        if (selectedNotification) {
+          setSelectedNotification(null);
+          return;
+        }
         setNotificationsOpen(false);
       }
     }
     document.addEventListener("pointerdown", dismissOnOutsideTap);
     return () => document.removeEventListener("pointerdown", dismissOnOutsideTap);
-  }, [notificationsOpen]);
+  }, [notificationsOpen, selectedNotification]);
 
   function toggleNotificationSound() {
     const next = !soundEnabledRef.current;
