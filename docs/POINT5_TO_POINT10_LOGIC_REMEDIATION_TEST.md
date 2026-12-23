@@ -36,7 +36,7 @@ Executed rollback-only negative-path tests:
 
 ## Point 9 validation
 
-Verified the live private RPC definition contains the closed-period rejection before the accounting journal is created. The live database has no closed-period fixture suitable for a full positive/negative accounting posting test, so the period guard was verified at function level; no journal or withdrawal was posted.
+Executed a rollback-only negative-path test with a temporary closed-period fixture and an active profile. A withdrawal dated inside that closed period was rejected with the expected message before journal/withdrawal creation. The temporary closebook row was rolled back; no journal or withdrawal was retained.
 
 ## Point 10 verification
 
