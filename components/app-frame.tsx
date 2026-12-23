@@ -570,7 +570,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       .on("postgres_changes", { event: "*", schema: "public", table: "inventory_units" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "sales_transactions" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "sales_transaction_items" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "sales_transaction_payments" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "sales_payment_lines" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "sales_invoices" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_receipts" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_receipt_items" }, refresh)
