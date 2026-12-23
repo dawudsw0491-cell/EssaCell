@@ -236,19 +236,18 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         && Number.isFinite(variantCreatedAt)
         && Math.abs(variantCreatedAt - productCreatedAt) <= 5000;
       const specs = [row.network, row.ram, row.rom, row.color, row.warranty_type].filter(Boolean).join(" · ");
-      const receivedDate = String(row.created_at ?? "").slice(0, 10);
       const relatedUnits = unitRows.filter((unit) =>
-        unit.variant_id === row.id && String(unit.received_at ?? "").slice(0, 10) === receivedDate
+        unit.variant_id === row.id
       );
       const unitDetails = relatedUnits.length
-        ? relatedUnits.map((unit) => unit.identifier_type + " " + unit.identifier + " · Harga modal " + formatActivityAmount(unit.acquisition_cost)).join("\\n")
+        ? relatedUnits.map((unit) => unit.identifier_type + " " + unit.identifier + " · Harga modal " + formatActivityAmount(unit.acquisition_cost)).join("\n")
         : "Detail IMEI/SN dan harga modal tidak tersedia pada sumber aktivitas yang dimuat.";
       events.push({
         id: "product-variant:" + row.id,
         category: "inventory",
         title: isInitialVariant ? "Master product & variant dibuat" : "Variant ditambahkan",
         description: (product ? product.brand + " · " + product.name : "Product") + (row.color ? " · " + row.color : ""),
-        detail: (specs ? "Spesifikasi variant: " + specs + ".\\n\\n" : "") + "SKU: " + row.sku + ".\\n\\nRincian unit fisik:\\n" + unitDetails,
+        detail: (specs ? "Spesifikasi variant: " + specs + ".\n\n" : "") + "SKU: " + row.sku + ".\n\nRincian unit fisik:\n" + unitDetails,
         createdAt: row.created_at,
         actorId: row.created_by ?? product?.created_by ?? null,
         sourceId: row.sku ?? row.id,
