@@ -40,9 +40,8 @@ export default function InvoiceDetail(){
  if(loading)return <main className="content"><p className="panel-copy">Memuat invoice...</p></main>;
  if(error)return <main className="content"><div className="eyebrow">SALES / INVOICE</div><section className="invoice-error"><strong>Invoice tidak dapat dibuka</strong><p>{error}</p><Link className="secondary-button" href="/sales/invoices">Kembali ke daftar invoice</Link></section></main>;
  const tx=invoice.sales_transactions;
- const paylaterAmount=payments.filter(p=>p.method==="PAYLATER").reduce((sum,p)=>sum+Number(p.amount??0),0);
- const paidAmount=payments.filter(p=>p.method!=="PAYLATER").reduce((sum,p)=>sum+Number(p.amount??0),0);
- const paymentStatus=payments.length===0?"PEMBAYARAN TIDAK TERVERIFIKASI":paylaterAmount>0?(paidAmount>0?"SEBAGIAN DIBAYAR":"BELUM LUNAS"):"LUNAS";
+ const paymentTotal=payments.reduce((sum,p)=>sum+Number(p.amount??0),0);
+ const paymentStatus=payments.length===0?"PEMBAYARAN TIDAK TERVERIFIKASI":paymentTotal<Number(tx.total_amount??0)?"PEMBAYARAN TIDAK LENGKAP":"LUNAS";
  return <main className="content invoice-page">
   <div className="balance-title-row invoice-actions">
    <div><div className="eyebrow">SALES / DOKUMEN PENJUALAN</div><h1 className="page-title">Invoice</h1><p className="page-description">Dokumen transaksi penjualan ESA CELL.</p></div>
@@ -56,7 +55,7 @@ export default function InvoiceDetail(){
    <section className="invoice-information">
     <div><span>TANGGAL</span><strong>{new Date(invoice.created_at).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})}</strong></div>
     <div><span>NO. TRANSAKSI</span><strong>{tx.transaction_number}</strong></div>
-    <div><span>PELANGGAN</span><strong>{tx.customer_name||"Pelanggan umum"}</strong></div>\n    <div><span>STATUS PEMBAYARAN</span><strong>{paymentStatus}{paylaterAmount>0?" · "+money(paylaterAmount):""}</strong></div>
+    <div><span>PELANGGAN</span><strong>{tx.customer_name||"Pelanggan umum"}</strong></div>\n    <div><span>STATUS PEMBAYARAN</span><strong>{paymentStatus}</strong></div>
    </section>
    <div className="invoice-items-wrap">
     <table className="invoice-items">
