@@ -68,7 +68,10 @@ export default function StockInputPage() {
       } catch (cause) {
         if (alive) setError(cause instanceof Error ? cause.message : "Gagal memuat data Stock Input.");
       } finally {
-        if (alive) setInitialLoading(false);
+        if (alive) {
+          setLoadingDone(true);
+          setInitialLoading(false);
+        }
       }
     }
     void load();
