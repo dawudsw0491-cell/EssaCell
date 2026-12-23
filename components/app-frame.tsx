@@ -202,9 +202,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [products, variants, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals] = await Promise.all([
+    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,received_at").order("received_at", { ascending: false }).limit(300),
       supabase.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("sales_invoices").select("id,invoice_number,transaction_id,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("stock_receipts").select("id,receipt_number,source_type,source_name,created_by,received_at,created_at").order("created_at", { ascending: false }).limit(15),
@@ -217,14 +218,53 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").eq("source_type", "OPENING_CAPITAL").order("created_at", { ascending: false }).limit(10),
     ]);
 
-    const responses = [products, variants, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals];
+    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
-    for (const row of (products.data ?? []) as any[]) {
+    const productRows = (products.data ?? []) as any[];
+    const variantRows = (variants.data ?? []) as any[];
+    const unitRows = (units.data ?? []) as any[];
+    const productsById = new Map(productRows.map((row) => [row.id, row]));
+
+    for (const row of variantRows) {
+      const product = productsById.get(row.product_id);
+      const productCreatedAt = product ? new Date(product.created_at).getTime() : Number.NaN;
+      const variantCreatedAt = new Date(row.created_at).getTime();
+      const isInitialVariant = Boolean(product)
+        && Number.isFinite(productCreatedAt)
+        && Number.isFinite(variantCreatedAt)
+        && Math.abs(variantCreatedAt - productCreatedAt) <= 5000;
+      const specs = [row.network, row.ram, row.rom, row.color, row.warranty_type].filter(Boolean).join(" · ");
+      const receivedDate = String(row.created_at ?? "").slice(0, 10);
+      const relatedUnits = unitRows.filter((unit) =>
+        unit.variant_id === row.id && String(unit.received_at ?? "").slice(0, 10) === receivedDate
+      );
+      const unitDetails = relatedUnits.length
+        ? relatedUnits.map((unit) => unit.identifier_type + " " + unit.identifier + " · Harga modal " + formatActivityAmount(unit.acquisition_cost)).join("\\n")
+        : "Detail IMEI/SN dan harga modal tidak tersedia pada sumber aktivitas yang dimuat.";
+      events.push({
+        id: "product-variant:" + row.id,
+        category: "inventory",
+        title: isInitialVariant ? "Master product & variant dibuat" : "Variant ditambahkan",
+        description: (product ? product.brand + " · " + product.name : "Product") + (row.color ? " · " + row.color : ""),
+        detail: (specs ? "Spesifikasi variant: " + specs + ".\\n\\n" : "") + "SKU: " + row.sku + ".\\n\\nRincian unit fisik:\\n" + unitDetails,
+        createdAt: row.created_at,
+        actorId: row.created_by ?? product?.created_by ?? null,
+        sourceId: row.sku ?? row.id,
+        href: "/stock-input",
+      });
+    }
+
+    for (const row of productRows) {
       const updatedAt = new Date(row.updated_at ?? row.created_at).getTime();
       const createdAt = new Date(row.created_at).getTime();
       const wasUpdated = Number.isFinite(updatedAt) && Number.isFinite(createdAt) && updatedAt - createdAt > 1000;
+      if (!wasUpdated) {
+        const hasInitialVariant = variantRows.some((variant) => variant.product_id === row.id
+          && Math.abs(new Date(variant.created_at).getTime() - createdAt) <= 5000);
+        if (hasInitialVariant) continue;
+      }
       events.push({
         id: "product:" + row.id + (wasUpdated ? ":updated:" + row.updated_at : ":created"),
         category: "inventory",
@@ -234,21 +274,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: wasUpdated ? row.updated_at : row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.id,
-        href: "/stock-input",
-      });
-    }
-
-    for (const row of (variants.data ?? []) as any[]) {
-      const specs = [row.network, row.ram, row.rom, row.color, row.warranty_type].filter(Boolean).join(" · ");
-      events.push({
-        id: "variant:" + row.id,
-        category: "inventory",
-        title: "Varian / SKU dibuat",
-        description: row.sku,
-        detail: specs || "Varian produk baru didaftarkan.",
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.sku ?? row.id,
         href: "/stock-input",
       });
     }
