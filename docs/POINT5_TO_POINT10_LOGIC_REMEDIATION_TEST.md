@@ -62,4 +62,4 @@ All four sequences were initialized from existing document suffixes. Existing do
 - `20261223074451_guard_sku_stock_input_accounting_and_numbering`
 - `20261223074511_fix_stock_balance_sku_audit_variant_fields`
 
-Both migrations were applied to the live Supabase project. GitHub migration files must remain byte-for-byte aligned with these applied migrations.
+Both migrations were applied to the live Supabase project. The two GitHub migration files represent the same applied version IDs and database changes.
