@@ -1,6 +1,7 @@
 "use client";
 import {FormEvent,useMemo,useState} from "react";
 import {useRouter} from "next/navigation";
+import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 export default function LoginPage(){
  const supabase=useMemo(()=>createClient(),[]);const router=useRouter();
@@ -10,7 +11,7 @@ export default function LoginPage(){
   if(error)throw new Error(data?.error??"ID/Username atau password tidak valid.");
   if(!data?.access_token||!data?.refresh_token)throw new Error(data?.error??"Sesi login tidak diterima.");
   const{error:sessionError}=await supabase.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
-  if(sessionError)throw sessionError;router.replace("/");router.refresh();
+  if(sessionError)throw sessionError;router.replace("/");
  }catch(err){setError(err instanceof Error?err.message:"Login gagal.");}finally{setBusy(false);}}
  return <main className="login-shell"><form className="login-card" onSubmit={submit}>
   <div className="login-brand">ESA CELL</div>
@@ -18,7 +19,7 @@ export default function LoginPage(){
   <label className="field">ID / Username<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="ID atau username"/></label>
   <label className="field">Password<input type="password" inputMode="text" autoComplete="current-password" minLength={4} maxLength={4} required value={password} onChange={e=>setPassword(e.target.value.slice(0,4))} placeholder="Contoh: 1234"/></label>
   {error&&<p className="error-message" role="alert">{error}</p>}<button className="primary-button login-submit" disabled={busy||password.length!==4}>{busy?"Memverifikasi...":"Login"}</button>
-  <p className="login-footnote">Belum memiliki akun? <a href="/setup">Create Account</a></p>
+  <p className="login-footnote">Belum memiliki akun? <Link href="/setup">Create Account</Link></p>
   <div className="login-brand-subtitle">Powered by HexaCore</div>
  </form></main>;
 }
