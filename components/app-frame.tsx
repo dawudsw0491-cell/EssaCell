@@ -97,6 +97,17 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const [selectedNotification, setSelectedNotification] = useState<ActivityNotification | null>(null);
+
+  useEffect(() => {
+    if (!selectedNotification && !notificationsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (selectedNotification) setSelectedNotification(null);
+      else setNotificationsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedNotification, notificationsOpen]);
   const routeProgressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const identityInitial = (identity.trim().charAt(0) || "P").toUpperCase();
   const unreadCount = notifications.filter((item) => !readNotificationIds.includes(item.id)).length;
