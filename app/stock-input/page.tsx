@@ -329,7 +329,7 @@ export default function StockInputPage() {
   );
 
   if (!userId) return (
-    <main className="content"><div className="panel">
+    <main className="content stock-input-page"><div className="panel">
       <p className="page-description">Login diperlukan untuk membuat penerimaan stok.</p>
       <Link className="status-pill" href="/login">Buka Login</Link>
     </div></main>
