@@ -1333,3 +1333,15 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  .scanner-dialog,.balance-edit-modal,.activity-detail-modal{width:100%;max-height:calc(100dvh - 20px);overflow:auto}
  .activity-detail-backdrop,.balance-modal-backdrop{align-items:center}
 }
+
+
+/* Dashboard inventory intelligence heading — dark and semi-dark typography */
+.dashboard-monitor-heading .eyebrow{
+ color:#244b70!important;
+}
+.dashboard-monitor-heading .panel-title{
+ color:#183b60!important;
+}
+.dashboard-monitor-heading .panel-copy{
+ color:#526b84!important;
+}
