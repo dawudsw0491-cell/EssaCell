@@ -26,7 +26,6 @@ export default function StockInputPage() {
   const supabase = useMemo(() => createClient(), []);
   const [userId, setUserId] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
-  const [loadingDone, setLoadingDone] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [variants, setVariants] = useState<Variant[]>([]);
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
@@ -51,9 +50,10 @@ export default function StockInputPage() {
     let alive = true;
     async function load() {
       try {
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        const { data: { session }, error: authError } = await supabase.auth.getSession();
         if (!alive) return;
         if (authError) throw authError;
+        const user = session?.user ?? null;
         setUserId(user?.id ?? null);
         if (!user) return;
         const [productResult, variantResult] = await Promise.all([
@@ -68,22 +68,12 @@ export default function StockInputPage() {
       } catch (cause) {
         if (alive) setError(cause instanceof Error ? cause.message : "Gagal memuat data Stock Input.");
       } finally {
-        if (alive) {
-          setLoadingDone(true);
-          setInitialLoading(false);
-        }
+        if (alive) setInitialLoading(false);
       }
     }
     void load();
     return () => { alive = false; };
   }, [supabase]);
-
-  useEffect(() => {
-    if (initialLoading) return;
-    setLoadingDone(true);
-    const timeout = window.setTimeout(() => setLoadingDone(false), 240);
-    return () => window.clearTimeout(timeout);
-  }, [initialLoading]);
 
   useEffect(() => {
     if (!scannerTarget || !videoRef.current) return;
@@ -332,10 +322,9 @@ export default function StockInputPage() {
     }
   }
 
-  if (initialLoading || loadingDone) return (
-    <div className={"stock-input-loader" + (loadingDone ? " is-done" : "")} role="status" aria-label={loadingDone ? "Selesai memuat" : "Memuat Stock Input"}>
+  if (initialLoading) return (
+    <div className="stock-input-loader" role="status" aria-label="Memuat Stock Input">
       <span className="stock-input-loader-track"><span /></span>
-      {loadingDone && <span className="stock-input-loader-done">DONE</span>}
     </div>
   );
 
