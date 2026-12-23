@@ -59,7 +59,7 @@ export default function HomePage(){
  useEffect(()=>{
   let active=true;
   async function loadDashboardPanels(){
-   setOverviewLoading(true);setOverviewError("");
+   setOverviewLoading(true);
    const [payments,units]=await Promise.all([
     db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}).limit(500),
     db.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true)
