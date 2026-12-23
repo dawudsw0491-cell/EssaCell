@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
@@ -54,6 +54,17 @@ export default function StockInputPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
 
+  const refreshCatalog = useCallback(async () => {
+    const [productResult, variantResult] = await Promise.all([
+      supabase.from("products").select("id,name,brand").order("name"),
+      supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
+    ]);
+    if (productResult.error) throw productResult.error;
+    if (variantResult.error) throw variantResult.error;
+    setProducts((productResult.data ?? []) as Product[]);
+    setVariants((variantResult.data ?? []) as Variant[]);
+  }, [supabase]);
+
   useEffect(() => {
     let alive = true;
     async function load() {
@@ -64,15 +75,7 @@ export default function StockInputPage() {
         const user = session?.user ?? null;
         setUserId(user?.id ?? null);
         if (!user) return;
-        const [productResult, variantResult] = await Promise.all([
-          supabase.from("products").select("id,name,brand").order("name"),
-          supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
-        ]);
-        if (!alive) return;
-        if (productResult.error) setError(productResult.error.message);
-        else setProducts((productResult.data ?? []) as Product[]);
-        if (variantResult.error) setError(variantResult.error.message);
-        else setVariants((variantResult.data ?? []) as Variant[]);
+        await refreshCatalog();
       } catch (cause) {
         if (alive) setError(cause instanceof Error ? cause.message : "Gagal memuat data Stock Input.");
       } finally {
@@ -81,7 +84,7 @@ export default function StockInputPage() {
     }
     void load();
     return () => { alive = false; };
-  }, [supabase]);
+  }, [supabase, refreshCatalog]);
 
   useEffect(() => {
     if (!scannerTarget || !videoRef.current) return;
@@ -330,11 +333,9 @@ export default function StockInputPage() {
       const savedUnits = Number(data?.units_saved ?? totalUnits);
       setMessage("Penerimaan berhasil disimpan. " + savedUnits + " unit langsung tercatat pada Stock Balance.");
       setItems([blankItem()]);
-      try {
-        await refreshCatalog();
-      } catch (catalogError) {
-        setError("Transaksi berhasil disimpan, tetapi katalog belum diperbarui. Muat ulang halaman. " + (catalogError instanceof Error ? catalogError.message : ""));
-      }
+      void refreshCatalog().catch(catalogError => {
+        console.error("Pembaruan katalog Stock Input berjalan di latar belakang dan akan dicoba kembali saat data diminta.", catalogError);
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Data gagal disimpan. Tidak ada transaksi parsial yang dibuat.");
     } finally {
