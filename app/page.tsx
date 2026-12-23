@@ -29,7 +29,7 @@ export default function HomePage(){
  useEffect(()=>{
   let active=true;
   async function loadSalesChart(){
-   setSalesChartLoading(true);setSalesChartError("");setActiveSalesPoint(null);
+   setSalesChartLoading(true);setSalesChartError("");setActiveSalesPoint(null);setSalesSeries([]);
    const now=new Date();
    const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
    const start=new Date(today);start.setDate(start.getDate()-(chartRange-1));
