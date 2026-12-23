@@ -35,6 +35,12 @@ export default function StockInputPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [scannerTarget, setScannerTarget] = useState<{ itemKey: string; unitIndex: number; identifierType: "IMEI" | "SN" } | null>(null);
+  useEffect(() => {
+    if (!scannerTarget) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setScannerTarget(null); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [scannerTarget]);
   const [scannerStatus, setScannerStatus] = useState("Menyiapkan kamera...");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const scannerControlsRef = useRef<{ stop: () => void } | null>(null);
