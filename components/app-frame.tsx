@@ -178,6 +178,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const soundEnabledRef = useRef(false);
   const seenNotificationIdsRef = useRef<Set<string> | null>(null);
   const [selectedNotification, setSelectedNotification] = useState<ActivityNotification | null>(null);
+  const selectedNotificationRef = useRef<ActivityNotification | null>(null);
+  selectedNotificationRef.current = selectedNotification;
 
   useEffect(() => {
     if (!selectedNotification && !notificationsOpen) return;
@@ -643,7 +645,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     function dismissOnOutsideTap(event: PointerEvent) {
       const target = event.target;
       if (target instanceof Node && !notificationWrapRef.current?.contains(target)) {
-        if (selectedNotification) {
+        if (selectedNotificationRef.current) {
           setSelectedNotification(null);
           return;
         }
@@ -652,7 +654,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     }
     document.addEventListener("pointerdown", dismissOnOutsideTap);
     return () => document.removeEventListener("pointerdown", dismissOnOutsideTap);
-  }, [notificationsOpen, selectedNotification]);
+  }, [notificationsOpen]);
 
   function toggleNotificationSound() {
     const next = !soundEnabledRef.current;
