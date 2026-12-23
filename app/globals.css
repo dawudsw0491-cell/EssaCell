@@ -188,8 +188,8 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .topbar-action{background:#183653;border-color:#35516e;color:#f4f7fc}
 .topbar-action:hover{background:#21466d}
 .content{color:var(--foreground)}
-.content:not(.stock-input-page) .page-title,.content:not(.stock-input-page) .panel-title,.module-card h3{color:#f4f7fc}
-.content:not(.stock-input-page) .page-description,.content:not(.stock-input-page) .panel-copy{color:#526b86}
+.content:not(.stock-input-page):not(.accounting-page) .page-title,.content:not(.stock-input-page):not(.accounting-page) .panel-title,.module-card h3{color:#f4f7fc}
+.content:not(.stock-input-page):not(.accounting-page) .page-description,.content:not(.stock-input-page):not(.accounting-page) .panel-copy{color:#526b86}
 .stat-card{background:linear-gradient(135deg,#062456 0%,#123c70 68%,#1b4774 100%);border:1px solid #31547d;border-radius:16px;box-shadow:0 12px 30px #02081235}
 .stat-label{color:#c6d7ec}
 .stat-value{color:#fff}
