@@ -2106,3 +2106,9 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .sales-page .sales-history-panel .sales-history-filters{margin:0 0 14px;gap:12px;align-items:end}
 
 .sales-page .sales-payment-auto-amount{display:flex;align-items:center;min-height:38px;padding:8px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;color:#24364b;font-size:13px;font-weight:700}
+
+.invoice-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.invoice-toolbar .primary-button,.invoice-toolbar .secondary-button{min-height:38px;padding:9px 13px;border-radius:7px;font-size:11px;font-weight:750;white-space:nowrap}
+.invoice-toolbar .invoice-whatsapp-button{background:#fff;color:#176b49;border:1px solid #b9d9ca}
+.invoice-toolbar .invoice-whatsapp-button:hover{background:#effaf4;border-color:#77b995}
+@media print{.invoice-toolbar{display:none!important}}
