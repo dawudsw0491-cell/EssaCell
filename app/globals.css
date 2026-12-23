@@ -1831,3 +1831,79 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
  .app-route-progress>span{transition:none}
  .app-route-boot>span{animation:none;width:100%}
 }
+
+
+/* Stage 6 — responsive content surfaces; application sidebar is intentionally unchanged. */
+@media(max-width:1000px){
+ .main-area,.main-area>.content{min-width:0}
+ .main-area>.content{padding:22px 20px}
+ .balance-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .balance-filters>.field:first-child{grid-column:1/-1}
+ .sales-layout{grid-template-columns:minmax(0,1fr)}
+ .sales-stock-panel{order:2}
+ .sales-checkout{order:1}
+}
+@media(max-width:760px){
+ .main-area{min-width:0;width:100%;overflow-x:clip}
+ .main-area>.content{width:100%;max-width:100%;padding:18px 14px 28px;overflow-x:clip}
+ .main-area>.topbar{min-width:0;gap:8px}
+ .main-area>.topbar .topbar-heading{min-width:0;overflow:hidden}
+ .main-area>.topbar .topbar-heading>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .main-area>.topbar .topbar-user{flex:0 0 auto;gap:6px}
+ .main-area .content>.page-title{overflow-wrap:anywhere}
+ .main-area .content>.page-description{max-width:100%;overflow-wrap:anywhere}
+ .main-area .content>.panel,
+ .main-area .content>.sales-history-panel,
+ .main-area .content>.balance-panel{min-width:0;padding:15px;border-radius:12px}
+ .main-area .content .panel-heading{align-items:flex-start;gap:10px;flex-wrap:wrap}
+ .main-area .content .form-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ .main-area .content .field{min-width:0}
+ .main-area .content input,
+ .main-area .content select,
+ .main-area .content textarea{max-width:100%;min-width:0}
+ .main-area .content .balance-title-row{align-items:stretch}
+ .main-area .content .balance-filters{grid-template-columns:minmax(0,1fr);gap:10px}
+ .main-area .content .balance-filters>.field:first-child{grid-column:auto}
+ .main-area .content .balance-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .main-area .content .balance-stat-card{min-width:0}
+ .main-area .content .balance-table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+ .main-area .content .balance-table{min-width:850px}
+ .main-area .content .sales-history-table{min-width:1120px}
+ .main-area .content .sales-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .main-area .content .sales-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .main-area .content .sales-stock-panel,
+ .main-area .content .sales-checkout{min-width:0;width:100%}
+ .main-area .content .sales-cart-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .main-area .content .sales-payment-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .main-area .content .sales-invoice-create{grid-template-columns:minmax(0,1fr)}
+ .main-area .content .sales-history-filters{display:grid;grid-template-columns:minmax(0,1fr)}
+ .main-area .content .sales-history-filters .field{width:100%}
+ .main-area .content .submit-row{align-items:stretch;flex-direction:column}
+ .main-area .content .submit-row button{width:100%}
+ .main-area .content .balance-modal-backdrop,
+ .main-area .content .activity-detail-backdrop{padding:10px}
+ .main-area .content .balance-edit-modal,
+ .main-area .content .activity-detail-modal{width:100%;max-width:100%;max-height:calc(100dvh - 20px);overflow-y:auto}
+ .main-area .content .balance-modal-actions,
+ .main-area .content .activity-detail-actions{display:flex;flex-direction:column-reverse;gap:8px}
+ .main-area .content .balance-modal-actions button,
+ .main-area .content .activity-detail-actions button{width:100%}
+ .main-area .content .invoice-sheet{width:100%;max-width:100%;padding:18px 14px}
+ .main-area .content .invoice-sheet-header{flex-wrap:wrap;gap:12px}
+ .main-area .content .invoice-items-wrap{max-width:100%;overflow-x:auto}
+}
+@media(max-width:420px){
+ .main-area>.content{padding:15px 10px 24px}
+ .main-area>.topbar{padding:0 10px}
+ .main-area>.topbar .topbar-heading>strong{font-size:14px}
+ .main-area .content .panel{padding:12px}
+ .main-area .content .balance-stats,
+ .main-area .content .sales-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .main-area .content .sales-cart-row,
+ .main-area .content .sales-payment-row{grid-template-columns:minmax(0,1fr)}
+ .main-area .content .sales-cart-row>div{grid-column:1}
+ .main-area .content .sales-payment-row .remove-button{grid-column:1;justify-self:end}
+ .main-area .content .balance-edit-context,
+ .main-area .content .activity-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .main-area .content .invoice-meta{grid-template-columns:minmax(0,1fr)}
+}
