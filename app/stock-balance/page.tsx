@@ -11,6 +11,7 @@ type Unit = { id: string; product_id: string; variant_id: string; identifier_typ
 type StockRow = { product: Product; variant: Variant; unit: Unit };
 
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
+const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 const variantLabel = (variant: Variant) => [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" / ") || "Tanpa spesifikasi tambahan";
 
 export default function StockBalancePage() {
