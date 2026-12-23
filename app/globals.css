@@ -409,3 +409,148 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
  .activity-detail-actions{flex-direction:column-reverse}
  .activity-detail-actions button{width:100%}
 }
+
+
+/* ESA CELL — Blue Steel Glass design tokens (Stage 1) */
+:root{
+  color-scheme:light;
+  --background:#eaf2ff;
+  --foreground:#142747;
+  --navy:#164b91;
+  --navy-strong:#10376f;
+  --muted:#60748f;
+  --border:rgba(255,255,255,.82);
+  --surface:rgba(255,255,255,.78);
+  --steel-950:#10264b;
+  --steel-900:#173a70;
+  --steel-800:#1e4f91;
+  --steel-700:#2563a8;
+  --steel-600:#347fc5;
+  --steel-500:#4d9be8;
+  --steel-300:#a9d2fb;
+  --steel-200:#cfe5ff;
+  --steel-100:#e8f3ff;
+  --glass-white:rgba(255,255,255,.76);
+  --glass-border:rgba(255,255,255,.88);
+  --glass-shadow:0 12px 32px rgba(38,86,145,.14),inset 0 1px 0 rgba(255,255,255,.92);
+  --danger-700:#b42336;
+  --danger-600:#d63e55;
+  --danger-glass:rgba(244,91,111,.82);
+}
+html{background:var(--background)}
+body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.96),transparent 38%),
+    radial-gradient(ellipse at 92% 12%,rgba(123,185,246,.38),transparent 34%),
+    linear-gradient(135deg,#e7f1ff 0%,#d8e9ff 48%,#f4f8ff 100%);
+  color:var(--foreground);
+}
+button,[role="button"],input,select,textarea{accent-color:#2563a8}
+button,.primary-button,.secondary-button,.remove-button,.topbar-action{
+  transition:transform .14s ease,box-shadow .14s ease,background-color .14s ease,border-color .14s ease,filter .14s ease;
+}
+button:not(:disabled):active,.primary-button:not(:disabled):active,.secondary-button:not(:disabled):active,.remove-button:not(:disabled):active,.topbar-action:not(:disabled):active{
+  transform:translateY(1px) scale(.985);
+  filter:brightness(.94);
+  box-shadow:inset 0 2px 5px rgba(13,42,82,.22);
+}
+button:disabled,.primary-button:disabled,.secondary-button:disabled,.remove-button:disabled{cursor:not-allowed}
+.primary-button{
+  background:linear-gradient(135deg,#1474cf 0%,#1453a0 100%);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 5px 13px rgba(25,91,160,.24),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.primary-button:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 8px 18px rgba(25,91,160,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.secondary-button{
+  background:rgba(255,255,255,.78);
+  color:#194b86;
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 4px 12px rgba(44,91,145,.10),inset 0 1px 0 #fff;
+}
+.remove-button{
+  background:linear-gradient(135deg,rgba(255,126,139,.92),rgba(213,61,82,.88));
+  color:#fff;
+  border:1px solid rgba(255,255,255,.76);
+  box-shadow:0 5px 14px rgba(190,48,70,.18),inset 0 1px 0 rgba(255,255,255,.34);
+}
+/* Login is intentionally separated from the application surface. */
+.login-shell{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.94) 0%,transparent 30%),
+    radial-gradient(ellipse at 88% 80%,rgba(53,139,222,.40) 0%,transparent 34%),
+    linear-gradient(135deg,#9bcafa 0%,#dcecff 42%,#76afe9 100%);
+}
+.login-shell::before,.login-shell::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:48%;
+  transform:rotate(-24deg);
+}
+.login-shell::before{width:82vw;height:42vw;left:-27vw;top:-23vw;box-shadow:0 0 0 18px rgba(255,255,255,.10),0 0 0 38px rgba(255,255,255,.08)}
+.login-shell::after{width:76vw;height:38vw;right:-28vw;bottom:-25vw;box-shadow:0 0 0 20px rgba(255,255,255,.10),0 0 0 42px rgba(255,255,255,.07)}
+.login-card{
+  position:relative;
+  z-index:1;
+  width:min(420px,100%);
+  display:grid;
+  gap:15px;
+  padding:34px;
+  background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(239,247,255,.78));
+  border:1px solid rgba(255,255,255,.96);
+  border-radius:22px;
+  box-shadow:0 24px 65px rgba(22,69,125,.23),inset 0 1px 0 #fff;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+.login-brand-mark{
+  background:linear-gradient(145deg,#0d5eb3,#55a9f2);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:0 8px 18px rgba(24,96,168,.26),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.login-brand{color:#102b55;font-size:21px;letter-spacing:.08em}
+.login-brand-tagline{
+  justify-self:center;
+  margin-top:-9px;
+  padding:5px 12px;
+  border-radius:999px;
+  color:#fff;
+  background:linear-gradient(100deg,#1b66b5,#398fe0);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 4px 12px rgba(26,91,157,.18),inset 0 1px 0 rgba(255,255,255,.36);
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.015em;
+}
+.login-brand-subtitle{
+  margin-top:-7px;
+  color:#496887;
+  font-size:10px;
+  font-weight:650;
+  letter-spacing:.025em;
+  text-transform:none;
+  text-align:center;
+}
+.login-card .field{color:#244365}
+.login-card .field input{
+  background:rgba(255,255,255,.86);
+  border-color:#c4dcf6;
+  box-shadow:inset 0 1px 2px rgba(32,76,124,.05);
+}
+.login-card .field input:focus{border-color:#3988d2;box-shadow:0 0 0 3px rgba(67,148,220,.15)}
+.login-heading h1{color:#142e55}
+.login-heading p{color:#607894}
+.login-footnote{color:#637d99}
+.login-footnote a{color:#145da9;font-weight:750}
+@media(max-width:480px){
+  .login-shell{padding:16px}
+  .login-card{padding:27px 22px;border-radius:18px}
+}
