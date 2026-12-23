@@ -60,21 +60,47 @@ function playActivityNotificationSound() {
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
     if (context.state === "suspended") void context.resume();
+
     const now = context.currentTime;
-    [0, 0.16].forEach((offset, index) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = index === 0 ? 880 : 1175;
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.exponentialRampToValueAtTime(0.12, now + offset + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(now + offset);
-      oscillator.stop(now + offset + 0.12);
+    const notes = [
+      { at: 0, frequency: 659.25, duration: 0.34 },
+      { at: 0.28, frequency: 783.99, duration: 0.36 },
+      { at: 0.57, frequency: 987.77, duration: 0.42 },
+      { at: 0.96, frequency: 659.25, duration: 0.48 },
+    ];
+
+    notes.forEach(({ at, frequency, duration }) => {
+      const start = now + at;
+      const end = start + duration;
+      const fundamental = context.createOscillator();
+      const harmonic = context.createOscillator();
+      const envelope = context.createGain();
+      const harmonicEnvelope = context.createGain();
+
+      fundamental.type = "sine";
+      fundamental.frequency.setValueAtTime(frequency, start);
+      harmonic.type = "sine";
+      harmonic.frequency.setValueAtTime(frequency * 2, start);
+
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(0.052, start + 0.035);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+
+      harmonicEnvelope.gain.setValueAtTime(0.0001, start);
+      harmonicEnvelope.gain.exponentialRampToValueAtTime(0.009, start + 0.025);
+      harmonicEnvelope.gain.exponentialRampToValueAtTime(0.0001, end * 1);
+
+      fundamental.connect(envelope);
+      harmonic.connect(harmonicEnvelope);
+      envelope.connect(context.destination);
+      harmonicEnvelope.connect(context.destination);
+      fundamental.start(start);
+      harmonic.start(start);
+      fundamental.stop(end + 0.02);
+      harmonic.stop(end + 0.02);
     });
-    window.setTimeout(() => { void context.close(); }, 700);
+
+    window.setTimeout(() => { void context.close(); }, 1900);
   } catch { /* Audio may be blocked until the user interacts with the page. */ }
 }
 
