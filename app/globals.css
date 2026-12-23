@@ -1704,3 +1704,38 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  .dashboard-analytics-grid>.dashboard-panel{height:auto;min-height:0}
  .dashboard-analytics-grid>.sales-composition-card>.dashboard-panel-empty{min-height:145px}
 }
+
+
+/* Module heading hierarchy and dashboard topbar balance */
+.topbar{
+ min-height:68px;
+ padding:12px 22px;
+ background:linear-gradient(105deg,#f9fbfe 0%,#edf4fb 100%);
+ border-bottom:1px solid #d5e2ef;
+ box-shadow:0 3px 12px rgba(28,66,105,.045);
+}
+.topbar-heading{min-height:42px;align-content:center;gap:0}
+.topbar-heading>strong{
+ color:#173b60!important;
+ font-size:18px!important;
+ font-weight:800!important;
+ line-height:1.25;
+ letter-spacing:.015em;
+ text-transform:uppercase;
+}
+.page-title{
+ color:#173b60!important;
+ font-size:23px!important;
+ font-weight:800!important;
+ line-height:1.2;
+ letter-spacing:.01em;
+ text-transform:uppercase;
+}
+.page-description{font-size:13px;font-weight:500;line-height:1.5}
+@media(max-width:760px){
+ .topbar{min-height:58px;padding:9px 13px}
+ .topbar-heading{min-height:38px}
+ .topbar-heading>strong{font-size:15px!important}
+ .page-title{font-size:19px!important}
+ .page-description{font-size:12px}
+}
