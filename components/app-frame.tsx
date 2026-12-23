@@ -405,7 +405,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <aside className="sidebar">
         <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
-          <span className="brand-mark">E</span>
+          
           <span className="brand-copy">
             <span className="brand">ESA CELL</span>
             <span className="brand-subtitle">Powered by HexaCore</span>
