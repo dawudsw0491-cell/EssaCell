@@ -1,12 +1,24 @@
 "use client";
 
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type NavItem = { label: string; href: string; disabled?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
+type ActivityCategory = "sales" | "inventory" | "opname" | "accounting";
+type ActivityNotification = {
+  id: string;
+  category: ActivityCategory;
+  title: string;
+  description: string;
+  detail: string;
+  createdAt: string;
+  actorId: string | null;
+  sourceId: string | null;
+  href: string;
+};
 
 const navGroups: NavGroup[] = [
   { label: "Workspace", items: [{ label: "Dashboard", href: "/" }] },
@@ -41,15 +53,46 @@ function isNavActive(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
 }
 
+function formatActivityDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Waktu tidak tersedia";
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+}
+
+function formatActivityAmount(value: unknown) {
+  const amount = Number(value ?? 0);
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number.isFinite(amount) ? amount : 0);
+}
+
+function shortReference(value: string | null | undefined) {
+  return value ? value.slice(0, 8).toUpperCase() : "—";
+}
+
 export default function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [authChecked, setAuthChecked] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
   const [identity, setIdentity] = useState("Pengguna");
   const [signingOut, setSigningOut] = useState(false);
+  const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
+  const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsError, setNotificationsError] = useState("");
+  const [selectedNotification, setSelectedNotification] = useState<ActivityNotification | null>(null);
   const identityInitial = (identity.trim().charAt(0) || "P").toUpperCase();
+  const unreadCount = notifications.filter((item) => !readNotificationIds.includes(item.id)).length;
 
   useEffect(() => {
     if (pathname === "/login" || pathname === "/setup") {
@@ -58,12 +101,12 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     }
 
     let active = true;
-
     async function load() {
       const { data, error } = await supabase.auth.getUser();
       if (!active) return;
       const valid = !error && Boolean(data.user);
       setSignedIn(valid);
+      setAuthUserId(data.user?.id ?? null);
       setIdentity(data.user?.user_metadata?.role_id ?? "Pengguna");
       setAuthChecked(true);
       if (!valid) router.replace("/login");
@@ -71,11 +114,11 @@ export default function AppFrame({ children }: { children: ReactNode }) {
 
     setAuthChecked(false);
     void load();
-
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       const valid = Boolean(session?.user);
       setSignedIn(valid);
+      setAuthUserId(session?.user?.id ?? null);
       setIdentity(session?.user?.user_metadata?.role_id ?? "Pengguna");
       if (!valid) router.replace("/login");
     });
@@ -86,13 +129,177 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     };
   }, [pathname, router, supabase]);
 
-  if (pathname === "/login" || pathname === "/setup") return <>{children}</>;
-  if (!authChecked || !signedIn) {
-    return (
-      <main className="login-shell">
-        <div className="login-card" role="status">Memeriksa akses akun...</div>
-      </main>
-    );
+  useEffect(() => {
+    if (!authUserId || pathname === "/login" || pathname === "/setup") {
+      setReadNotificationIds([]);
+      return;
+    }
+    try {
+      const stored = window.localStorage.getItem("esa-cell:notifications-read:" + authUserId);
+      setReadNotificationIds(stored ? (JSON.parse(stored) as string[]) : []);
+    } catch {
+      setReadNotificationIds([]);
+    }
+  }, [authUserId, pathname]);
+
+  const loadNotifications = useCallback(async () => {
+    if (!authUserId || !signedIn) return;
+    setNotificationsLoading(true);
+    setNotificationsError("");
+
+    const [sales, receipts, audits, ledger, opname, expenses, withdrawals] = await Promise.all([
+      supabase.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("stock_receipts").select("id,receipt_number,source_type,source_name,created_by,received_at,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("inventory_unit_audit").select("id,inventory_unit_id,action,reason,before_data,after_data,changed_by,changed_at").order("changed_at", { ascending: false }).limit(15),
+      supabase.from("stock_ledger").select("id,movement_type,direction,source_type,source_id,created_by,occurred_at").in("movement_type", ["RETURN", "STOCK_ADJUSTMENT", "REVERSAL"]).order("occurred_at", { ascending: false }).limit(15),
+      supabase.from("stock_opname_sessions").select("id,opname_number,status,expected_units,counted_units,missing_units,created_by,posted_by,created_at,posted_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("accounting_expenses").select("id,category,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
+    ]);
+
+    const responses = [sales, receipts, audits, ledger, opname, expenses, withdrawals];
+    const hasError = responses.some((response) => response.error);
+    const events: ActivityNotification[] = [];
+
+    for (const row of (sales.data ?? []) as any[]) {
+      events.push({
+        id: "sale:" + row.id,
+        category: "sales",
+        title: "Penjualan berhasil dicatat",
+        description: row.transaction_number + (row.customer_name ? " · " + row.customer_name : ""),
+        detail: "Total transaksi " + formatActivityAmount(row.total_amount) + ". Transaksi tercatat sebagai satu aktivitas penjualan.",
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.transaction_number ?? row.id,
+        href: "/sales",
+      });
+    }
+
+    for (const row of (receipts.data ?? []) as any[]) {
+      events.push({
+        id: "receipt:" + row.id,
+        category: "inventory",
+        title: "Penerimaan stok dicatat",
+        description: row.receipt_number + " · " + row.source_name,
+        detail: "Sumber penerimaan: " + row.source_type + ". Penerimaan unit tersimpan pada dokumen ini.",
+        createdAt: row.received_at ?? row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.receipt_number ?? row.id,
+        href: "/stock-input",
+      });
+    }
+
+    for (const row of (audits.data ?? []) as any[]) {
+      const actionLabels: Record<string, string> = {
+        IDENTIFIER_UPDATED: "Identitas unit diperbarui",
+        UNIT_VOIDED: "Unit dibatalkan",
+        UNIT_MARKED_MISSING: "Unit ditandai tidak ditemukan",
+        UNIT_DETAILS_UPDATED: "Detail unit diperbarui",
+      };
+      events.push({
+        id: "unit-audit:" + row.id,
+        category: "inventory",
+        title: actionLabels[row.action] ?? "Perubahan unit inventory",
+        description: "Unit " + shortReference(row.inventory_unit_id),
+        detail: row.reason + " · Perubahan detail unit tercatat pada audit inventory.",
+        createdAt: row.changed_at,
+        actorId: row.changed_by ?? null,
+        sourceId: row.inventory_unit_id ?? row.id,
+        href: "/stock-balance",
+      });
+    }
+
+    for (const row of (ledger.data ?? []) as any[]) {
+      const movementLabels: Record<string, string> = {
+        RETURN: "Pergerakan stok retur",
+        STOCK_ADJUSTMENT: "Penyesuaian stok",
+        REVERSAL: "Pembalikan pergerakan stok",
+      };
+      events.push({
+        id: "ledger:" + row.id,
+        category: "inventory",
+        title: movementLabels[row.movement_type] ?? "Pergerakan stok",
+        description: row.source_type + " · " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"),
+        detail: "Referensi sumber: " + shortReference(row.source_id) + ". Pergerakan dicatat pada Stock Ledger.",
+        createdAt: row.occurred_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.source_id ?? row.id,
+        href: "/stock-balance",
+      });
+    }
+
+    for (const row of (opname.data ?? []) as any[]) {
+      events.push({
+        id: "opname:" + row.id,
+        category: "opname",
+        title: "Aktivitas stock opname",
+        description: row.opname_number + " · " + row.status,
+        detail: "Ekspektasi " + row.expected_units + " unit, terhitung " + row.counted_units + " unit, selisih tidak ditemukan " + row.missing_units + " unit.",
+        createdAt: row.posted_at ?? row.created_at,
+        actorId: row.posted_by ?? row.created_by ?? null,
+        sourceId: row.opname_number ?? row.id,
+        href: "/stock-opname",
+      });
+    }
+
+    for (const row of (expenses.data ?? []) as any[]) {
+      events.push({
+        id: "expense:" + row.id,
+        category: "accounting",
+        title: "Pengeluaran dicatat",
+        description: row.category + " · " + formatActivityAmount(row.amount),
+        detail: row.description,
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.id,
+        href: "/accounting",
+      });
+    }
+
+    for (const row of (withdrawals.data ?? []) as any[]) {
+      events.push({
+        id: "withdrawal:" + row.id,
+        category: "accounting",
+        title: "Penarikan laba dicatat",
+        description: formatActivityAmount(row.amount),
+        detail: row.description,
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.id,
+        href: "/accounting",
+      });
+    }
+
+    events.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    setNotifications(events.slice(0, 40));
+    if (hasError) setNotificationsError("Sebagian sumber aktivitas tidak dapat dimuat. Data yang tersedia tetap ditampilkan.");
+    setNotificationsLoading(false);
+  }, [authUserId, signedIn, supabase]);
+
+  useEffect(() => {
+    if (!signedIn || !authUserId || pathname === "/login" || pathname === "/setup") return;
+    void loadNotifications();
+    const timer = window.setInterval(() => void loadNotifications(), 60000);
+    return () => window.clearInterval(timer);
+  }, [authUserId, loadNotifications, pathname, signedIn]);
+
+  function persistReadIds(nextIds: string[]) {
+    setReadNotificationIds(nextIds);
+    if (!authUserId) return;
+    try {
+      window.localStorage.setItem("esa-cell:notifications-read:" + authUserId, JSON.stringify(nextIds));
+    } catch {
+      // Notification read state remains available for the current session.
+    }
+  }
+
+  function markAllNotificationsRead() {
+    persistReadIds(Array.from(new Set([...readNotificationIds, ...notifications.map((item) => item.id)])));
+  }
+
+  function openNotification(item: ActivityNotification) {
+    if (!readNotificationIds.includes(item.id)) persistReadIds([...readNotificationIds, item.id]);
+    setSelectedNotification(item);
   }
 
   async function logout() {
@@ -104,6 +311,15 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       router.replace("/login");
       router.refresh();
     }
+  }
+
+  if (pathname === "/login" || pathname === "/setup") return <>{children}</>;
+  if (!authChecked || !signedIn) {
+    return (
+      <main className="login-shell">
+        <div className="login-card" role="status">Memeriksa akses akun...</div>
+      </main>
+    );
   }
 
   return (
@@ -158,6 +374,62 @@ export default function AppFrame({ children }: { children: ReactNode }) {
             <strong>{pageTitle(pathname)}</strong>
           </div>
           <div className="topbar-user">
+            <div className="notification-wrap">
+              <button
+                type="button"
+                className={"notification-trigger" + (notificationsOpen ? " is-open" : "")}
+                aria-label={unreadCount ? "Notifikasi, " + unreadCount + " belum dibaca" : "Notifikasi"}
+                aria-expanded={notificationsOpen}
+                onClick={() => {
+                  setNotificationsOpen((open) => !open);
+                  if (!notificationsOpen) void loadNotifications();
+                }}
+              >
+                <span className="notification-bell" aria-hidden="true">♧</span>
+                <span>Notifikasi</span>
+                {unreadCount > 0 && <span className="notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+              </button>
+              {notificationsOpen && (
+                <div className="notification-panel" role="dialog" aria-label="Notifikasi aktivitas sistem">
+                  <div className="notification-panel-heading">
+                    <div>
+                      <strong>Aktivitas Sistem</strong>
+                      <span>{notifications.length} aktivitas terbaru</span>
+                    </div>
+                    <button type="button" className="notification-close" aria-label="Tutup notifikasi" onClick={() => setNotificationsOpen(false)}>×</button>
+                  </div>
+                  <div className="notification-toolbar">
+                    <span>{unreadCount} belum dibaca</span>
+                    <button type="button" onClick={markAllNotificationsRead} disabled={unreadCount === 0}>Tandai semua dibaca</button>
+                    <button type="button" onClick={() => void loadNotifications()} disabled={notificationsLoading}>{notificationsLoading ? "Memuat..." : "Muat ulang"}</button>
+                  </div>
+                  {notificationsError && <p className="notification-error" role="status">{notificationsError}</p>}
+                  <div className="notification-list">
+                    {notificationsLoading && notifications.length === 0 ? (
+                      <p className="notification-empty">Memuat aktivitas...</p>
+                    ) : notifications.length === 0 ? (
+                      <p className="notification-empty">Belum ada aktivitas yang tercatat.</p>
+                    ) : notifications.map((item) => (
+                      <button
+                        type="button"
+                        key={item.id}
+                        className={"notification-item" + (readNotificationIds.includes(item.id) ? " is-read" : " is-unread")}
+                        onClick={() => openNotification(item)}
+                      >
+                        <span className={"notification-category notification-category-" + item.category}>{item.category === "sales" ? "JUAL" : item.category === "inventory" ? "STOK" : item.category === "opname" ? "OPNAME" : "AKUN"}</span>
+                        <span className="notification-item-copy">
+                          <strong>{item.title}</strong>
+                          <span>{item.description}</span>
+                          <small>{formatActivityDate(item.createdAt)}</small>
+                        </span>
+                        {!readNotificationIds.includes(item.id) && <span className="notification-unread-dot" aria-label="Belum dibaca" />}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="notification-panel-footer">Aktivitas diperbarui otomatis setiap 60 detik.</div>
+                </div>
+              )}
+            </div>
             <div className="user-profile" aria-label={"Pengguna aktif: " + identity}>
               <span className="user-avatar" aria-hidden="true">{identityInitial}</span>
               <span className="user-profile-copy">
@@ -173,6 +445,39 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         </header>
         {children}
       </div>
+
+      {selectedNotification && (
+        <div className="activity-detail-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSelectedNotification(null);
+        }}>
+          <section className="activity-detail-modal" role="dialog" aria-modal="true" aria-labelledby="activity-detail-title">
+            <div className="activity-detail-heading">
+              <div>
+                <span className="eyebrow">DETAIL AKTIVITAS</span>
+                <h2 id="activity-detail-title">{selectedNotification.title}</h2>
+              </div>
+              <button type="button" className="notification-close" aria-label="Tutup detail" onClick={() => setSelectedNotification(null)}>×</button>
+            </div>
+            <p className="activity-detail-description">{selectedNotification.description}</p>
+            <p className="activity-detail-text">{selectedNotification.detail}</p>
+            <dl className="activity-detail-meta">
+              <div><dt>Waktu</dt><dd>{formatActivityDate(selectedNotification.createdAt)}</dd></div>
+              <div><dt>Pelaku</dt><dd>{selectedNotification.actorId === authUserId ? "Anda" : selectedNotification.actorId ? "Pengguna lain" : "Tidak tercatat"}</dd></div>
+              <div><dt>Referensi</dt><dd>{selectedNotification.sourceId ?? "—"}</dd></div>
+              <div><dt>Kategori</dt><dd>{selectedNotification.category.toUpperCase()}</dd></div>
+            </dl>
+            <div className="activity-detail-actions">
+              <button type="button" className="secondary-button" onClick={() => setSelectedNotification(null)}>Tutup</button>
+              <button type="button" className="primary-button" onClick={() => {
+                const destination = selectedNotification.href;
+                setSelectedNotification(null);
+                setNotificationsOpen(false);
+                router.push(destination);
+              }}>Buka modul terkait</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
