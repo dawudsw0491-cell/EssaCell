@@ -127,15 +127,14 @@ function shortReference(value: string | null | undefined) {
   return value ? value.slice(0, 8).toUpperCase() : "—";
 }
 
-function formatAuditSnapshot(value: unknown) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return "Tidak ada data";
-  const data = value as Record<string, unknown>;
+function formatAuditChanges(beforeValue: unknown, afterValue: unknown) {
+  const before = beforeValue && typeof beforeValue === "object" && !Array.isArray(beforeValue)
+    ? beforeValue as Record<string, unknown> : {};
+  const after = afterValue && typeof afterValue === "object" && !Array.isArray(afterValue)
+    ? afterValue as Record<string, unknown> : {};
   const labels: Record<string, string> = {
-    unit_sku: "SKU unit",
-    identifier: "IMEI / Serial Number",
-    identifier_type: "Jenis identitas",
-    status: "Status stok",
-    is_present: "Keberadaan unit",
+    status: "Status",
+    is_present: "Keberadaan",
     acquisition_cost: "Harga modal",
     network: "Jaringan",
     ram: "RAM",
@@ -143,18 +142,16 @@ function formatAuditSnapshot(value: unknown) {
     color: "Warna",
     warranty_type: "Garansi",
   };
-  const fields = Object.entries(labels)
-    .filter(([key]) => Object.prototype.hasOwnProperty.call(data, key))
-    .map(([key, label]) => {
-      const raw = data[key];
-      let display = "—";
-      if (typeof raw === "boolean") display = raw ? "Ya" : "Tidak";
-      else if (raw !== null && raw !== undefined && raw !== "") {
-        display = key === "acquisition_cost" ? formatActivityAmount(raw) : String(raw);
-      }
-      return label + ": " + display;
-    });
-  return fields.length ? fields.join("\\n") : "Tidak ada perubahan pada field yang ditampilkan.";
+  const display = (key: string, value: unknown) => {
+    if (value === null || value === undefined || value === "") return "—";
+    if (typeof value === "boolean") return value ? "Ya" : "Tidak";
+    return key === "acquisition_cost" ? formatActivityAmount(value) : String(value);
+  };
+  const changes = Object.entries(labels)
+    .filter(([key]) => Object.prototype.hasOwnProperty.call(before, key) || Object.prototype.hasOwnProperty.call(after, key))
+    .filter(([key]) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null))
+    .map(([key, label]) => label + ": " + display(key, before[key]) + " → " + display(key, after[key]));
+  return changes.length ? changes.join("\n") : "Tidak ada perubahan detail.";
 }
 
 export default function AppFrame({ children }: { children: ReactNode }) {
@@ -468,13 +465,9 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         title: actionLabels[row.action] ?? "Perubahan unit inventory",
         description: "Unit " + shortReference(row.inventory_unit_id),
         detail: [
-          "Unit ID: " + row.inventory_unit_id,
-          "Alasan perubahan: " + (row.reason || "Tidak dicantumkan"),
-          "Data sebelum perubahan:",
-          formatAuditSnapshot(row.before_data),
-          "Data setelah perubahan:",
-          formatAuditSnapshot(row.after_data),
-        ].join("\n"),
+          row.reason ? "Alasan: " + row.reason : "",
+          formatAuditChanges(row.before_data, row.after_data),
+        ].filter(Boolean).join("\n"),
         createdAt: row.changed_at,
         actorId: row.changed_by ?? null,
         sourceId: row.inventory_unit_id ?? row.id,
