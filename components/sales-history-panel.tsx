@@ -44,6 +44,7 @@ export default function SalesHistoryPanel(){
  },[db,from,to]);
  const refresh=useCallback(async()=>{setLoading(true);setError("");setRows([]);setItems({});setPayments({});await Promise.all([loadPage(0,true),loadSummary()]);setLoading(false);},[loadPage,loadSummary]);
  useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{if(!loading)void refresh();},[from,to]);
  const filtered=rows.filter(r=>{
   const term=search.trim().toLowerCase();if(!term)return true;
   const itemText=(items[r.id]??[]).map(x=>[x.product_name,x.brand,x.sku,x.variant_label,x.identifier].join(" ")).join(" ");
