@@ -1978,3 +1978,11 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 .stock-opname-search::placeholder{color:#64748b;font-style:italic;font-weight:600;opacity:1}
 .stock-opname-search-field+.balance-table-wrap{margin-top:0}
 .stock-opname-page .balance-table-wrap{margin-top:12px}
+
+.stock-opname-page .sales-totals{background:#0d2035;border-color:#304965;color:#ffffff}
+.stock-opname-page .sales-totals div,
+.stock-opname-page .sales-totals span,
+.stock-opname-page .sales-totals strong{color:#ffffff}
+.stock-opname-page>.success-message,
+.stock-opname-page>.error-message{position:fixed;right:24px;bottom:24px;z-index:1200;max-width:min(440px,calc(100vw - 32px));margin:0;padding:13px 17px;border:1px solid #c8d8e8;border-radius:9px;background:#ffffff;color:#17324f;box-shadow:0 8px 24px rgba(12,35,58,.16);font-weight:650}
+.stock-opname-page>.error-message{border-color:#e6b7b7;color:#8f2424}
