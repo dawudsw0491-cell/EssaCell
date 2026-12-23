@@ -361,30 +361,15 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     }
 
     for (const row of (sales.data ?? []) as any[]) {
+      const transactionItems = ((saleItems.data ?? []) as any[]).filter((item) => item.transaction_id === row.id);
       events.push({
         id: "sale:" + row.id,
         category: "sales",
         title: "Penjualan berhasil dicatat",
         description: row.transaction_number + (row.customer_name ? " · " + row.customer_name : ""),
-        detail: [
-          "Nomor transaksi: " + row.transaction_number,
-          "Customer: " + (row.customer_name || "Umum / tanpa nama"),
-          "Rincian unit:",
-          ...((saleItems.data ?? []) as any[]).filter((item) => item.transaction_id === row.id).map((item, index) =>
-            (index + 1) + ". " + item.sku + " · " + (item.variant_label || "Varian tidak tersedia")
-            + "\n   " + item.identifier_type + ": " + item.identifier
-            + "\n   HPP: " + formatActivityAmount(item.unit_cost)
-            + " · Harga jual: " + formatActivityAmount(item.sale_price)
-            + " · Laba: " + formatActivityAmount(item.gross_profit)
-          ),
-          "Total HPP: " + formatActivityAmount(row.total_cost),
-          "Total penjualan: " + formatActivityAmount(row.total_amount),
-          "Laba kotor: " + formatActivityAmount(row.gross_profit),
-          "Pembayaran:",
-          ...((salePayments.data ?? []) as any[]).filter((payment) => payment.transaction_id === row.id).map((payment) =>
-            (payment.method === "CASH" ? "Tunai" : payment.method === "TRANSFER" ? "Transfer" : payment.method) + ": " + formatActivityAmount(payment.amount)
-          ),
-        ].join("\n"),
+        detail: transactionItems.map((item) =>
+          item.product_name + " · SKU " + item.sku + " · Harga jual " + formatActivityAmount(item.sale_price)
+        ).join("\\n"),
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.transaction_number ?? row.id,
@@ -398,21 +383,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "sales",
         title: "Invoice diterbitkan",
         description: row.invoice_number,
-        detail: [
-          "Nomor invoice: " + row.invoice_number,
-          "Transaksi sumber: " + shortReference(row.transaction_id),
-          "Rincian unit pada transaksi:",
-          ...((saleItems.data ?? []) as any[]).filter((item) => item.transaction_id === row.transaction_id).map((item, index) =>
-            (index + 1) + ". " + item.sku + " · " + (item.variant_label || "Varian tidak tersedia")
-            + "\n   " + item.identifier_type + ": " + item.identifier
-            + "\n   Harga jual: " + formatActivityAmount(item.sale_price)
-          ),
-          "Pembayaran:",
-          ...((salePayments.data ?? []) as any[]).filter((payment) => payment.transaction_id === row.transaction_id).map((payment) =>
-            (payment.method === "CASH" ? "Tunai" : payment.method === "TRANSFER" ? "Transfer" : payment.method) + ": " + formatActivityAmount(payment.amount)
-          ),
-          "Invoice merupakan dokumen tambahan dan tidak membuat transaksi penjualan baru.",
-        ].join("\n"),
+        detail: "No. Invoice: " + row.invoice_number + "\\nStatus invoice: Diterbitkan",
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.invoice_number ?? row.id,
