@@ -147,7 +147,9 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals] = await Promise.all([
+    const [products, variants, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals] = await Promise.all([
+      supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("sales_transactions").select("id,transaction_number,customer_name,total_amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("sales_invoices").select("id,invoice_number,transaction_id,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("stock_receipts").select("id,receipt_number,source_type,source_name,created_by,received_at,created_at").order("created_at", { ascending: false }).limit(15),
@@ -160,9 +162,41 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").eq("source_type", "OPENING_CAPITAL").order("created_at", { ascending: false }).limit(10),
     ]);
 
-    const responses = [sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals];
+    const responses = [products, variants, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
+
+    for (const row of (products.data ?? []) as any[]) {
+      const updatedAt = new Date(row.updated_at ?? row.created_at).getTime();
+      const createdAt = new Date(row.created_at).getTime();
+      const wasUpdated = Number.isFinite(updatedAt) && Number.isFinite(createdAt) && updatedAt - createdAt > 1000;
+      events.push({
+        id: "product:" + row.id + (wasUpdated ? ":updated:" + row.updated_at : ":created"),
+        category: "inventory",
+        title: wasUpdated ? "Master product diperbarui" : "Master product dibuat",
+        description: row.brand + " · " + row.name,
+        detail: "Kategori " + row.category + " · kondisi " + row.condition + ".",
+        createdAt: wasUpdated ? row.updated_at : row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.id,
+        href: "/stock-input",
+      });
+    }
+
+    for (const row of (variants.data ?? []) as any[]) {
+      const specs = [row.network, row.ram, row.rom, row.color, row.warranty_type].filter(Boolean).join(" · ");
+      events.push({
+        id: "variant:" + row.id,
+        category: "inventory",
+        title: "Varian / SKU dibuat",
+        description: row.sku,
+        detail: specs || "Varian produk baru didaftarkan.",
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.sku ?? row.id,
+        href: "/stock-input",
+      });
+    }
 
     for (const row of (sales.data ?? []) as any[]) {
       events.push({
@@ -430,7 +464,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                   if (!notificationsOpen) void loadNotifications();
                 }}
               >
-                <span className="notification-bell" aria-hidden="true">♧</span>
+                <span className="notification-bell" aria-hidden="true">🔔</span>
                 <span>Notifikasi</span>
                 {unreadCount > 0 && <span className="notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
               </button>
