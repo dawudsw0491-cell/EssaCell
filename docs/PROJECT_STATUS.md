@@ -96,7 +96,9 @@ There are no Purchasing or Returns application routes in the current branch tree
 - Point 2 database validation: corrected, applied, and negative-path tested in Supabase; see `docs/POINT2_SALES_PRESENCE_TEST.md`.
 - Point 3 Paylater classification: account 1020 renamed, invoice status logic corrected, and migration/report saved; see `docs/POINT3_PAYLATER_ACCOUNTING_TEST.md`. No merchant settlement or customer repayment feature was added.
 - Point 4 Stock Balance correction: active-profile guard and physical-presence filter applied; audit action constraint reconciled. Authentication path verified; unit movement not exercised because live inventory was empty. See `docs/POINT4_STOCK_BALANCE_SKU_CORRECTION_TEST.md`.
-- Remaining database logic blockers above (excluding resolved Points 2, 3, and 4, plus the audit-constraint dependency resolved with Point 4) remain open; UI validation does not replace database-side validation.
+- Points 5–10: SKU edit semantics, Stock Input unit/IMEI guards, closed-period withdrawal guard, and independent document sequences applied and regression-tested. See `docs/POINT5_TO_POINT10_LOGIC_REMEDIATION_TEST.md`.
+- Point 8 remains pending only for an explicit role-to-module permission matrix. No access policy was guessed.
+- No browser-driven UI acceptance test or Next.js build was run in this database remediation pass; application-level acceptance testing remains separate.
 
 ## Change control
 - Supabase is the source of live database state.
