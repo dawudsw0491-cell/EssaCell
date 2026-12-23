@@ -203,8 +203,8 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .primary-button:hover,.sales-validate:hover{filter:brightness(1.12)}
 .secondary-button{background:#263f5c;color:#e6edf7}
 .remove-button{background:#512b36;color:#ffdce2}
-.error-message{background:#48232c;color:#ffdce2;border:1px solid #7c3544}
-.success-message{background:#153d35;color:#c6f6df;border:1px solid #276b56}
+.error-message{background:linear-gradient(135deg,#fff1f1 0%,#fce3e5 100%);color:#842b36;border:1px solid #e7aeb5}
+.success-message{background:linear-gradient(135deg,#eaf4ff 0%,#d9eaff 100%);color:#174875;border:1px solid #9fc5e9;box-shadow:0 4px 12px rgba(36,91,145,.08)}
 .login-shell{background:radial-gradient(ellipse at 50% 0%,#18395d 0%,#0b1a2d 55%,#070f1b 100%)}
 .login-card{background:linear-gradient(145deg,#142b45,#0e2035);border:1px solid #2d4561;border-radius:20px;box-shadow:0 24px 70px #0008;color:#f1f5fb}
 .login-brand-mark{background:linear-gradient(145deg,#174b88,#2b69ac)}
