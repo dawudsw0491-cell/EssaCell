@@ -571,3 +571,41 @@ body{font-weight:var(--font-regular)}
   color:#8196af;
   opacity:1;
 }
+
+
+/* Login identity refinement */
+.login-brand{
+  font-size:clamp(25px,4vw,30px);
+  font-weight:800;
+  letter-spacing:.045em;
+  color:transparent;
+  background:linear-gradient(100deg,#123b72 0%,#2d7bc2 54%,#17365f 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-stroke:1px rgba(17,55,101,.58);
+  text-shadow:0 1px 1px rgba(255,255,255,.95),0 2px 5px rgba(21,64,111,.20);
+}
+.login-brand-tagline{
+  justify-self:center;
+  margin-top:-9px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#174b82;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.005em;
+  text-shadow:0 1px 2px rgba(19,55,94,.22);
+}
+.login-brand-tagline span{color:#235f9c;font-weight:600}
+.login-brand-tagline strong{color:#102f59;font-weight:700}
+.login-card .field input::placeholder{
+  color:#8296ad;
+  opacity:1;
+  font-family:var(--font-roboto),"Roboto",Arial,sans-serif;
+  font-style:italic;
+  font-weight:400;
+  letter-spacing:0;
+}
