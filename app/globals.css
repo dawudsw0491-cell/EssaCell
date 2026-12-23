@@ -1581,15 +1581,26 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
 }
 .dashboard-content .dashboard-summary{gap:12px;margin:14px 0 16px}
 .dashboard-content .dashboard-summary-card{
- min-height:88px;padding:13px 15px;border:1px solid #c5d8eb;border-radius:13px;
- background:linear-gradient(145deg,#ffffff,#f2f7fd);
- box-shadow:0 6px 16px rgba(29,70,111,.08),inset 0 1px 0 #fff;
+ min-height:104px;padding:14px 16px;border:1px solid rgba(117,151,184,.58);border-radius:14px;
+ background:linear-gradient(145deg,rgba(238,246,253,.96) 0%,rgba(207,224,240,.92) 52%,rgba(185,207,228,.9) 100%);
+ box-shadow:0 8px 20px rgba(35,73,110,.12),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(86,121,154,.12);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
-.dashboard-content .summary-label{color:#526e89}
-.dashboard-content .summary-value{color:#173b60}
+.dashboard-content .summary-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dashboard-content .summary-label{color:#496986;font-size:11px;font-weight:700}
+.dashboard-content .summary-card-icon{
+ width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+ border:1px solid rgba(74,115,154,.32);border-radius:10px;
+ background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(181,207,231,.72));
+ color:#285b88;box-shadow:0 3px 8px rgba(39,78,116,.1),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.dashboard-content .summary-card-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-content .summary-value{color:#173b60;font-size:clamp(17px,1.6vw,22px)}
 .dashboard-content .dashboard-summary-card small,
-.dashboard-content .dashboard-summary-dual div span{color:#71869b}
+.dashboard-content .dashboard-summary-dual div span{color:#607b95}
 .dashboard-content .dashboard-summary-dual div strong{color:#1c456c}
+.dashboard-content .dashboard-summary-dual>div{padding-top:2px}
+.dashboard-content .dashboard-summary-dual>div+div{border-top-color:rgba(74,108,140,.2)}
 .dashboard-analytics-grid{
  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.95fr);
  gap:12px;align-items:stretch;margin:0 0 12px;
