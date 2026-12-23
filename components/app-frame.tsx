@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -88,6 +88,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationWrapRef = useRef<HTMLDivElement | null>(null);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
   const [selectedNotification, setSelectedNotification] = useState<ActivityNotification | null>(null);
@@ -362,6 +363,18 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     return () => window.clearInterval(timer);
   }, [authUserId, loadNotifications, pathname, signedIn]);
 
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    function dismissOnOutsideTap(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Node && !notificationWrapRef.current?.contains(target)) {
+        setNotificationsOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", dismissOnOutsideTap);
+    return () => document.removeEventListener("pointerdown", dismissOnOutsideTap);
+  }, [notificationsOpen]);
+
   function persistReadIds(nextIds: string[]) {
     setReadNotificationIds(nextIds);
     if (!authUserId) return;
@@ -450,7 +463,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           </div>
           <div className="topbar-user">
             <div className="topbar-account-group">
-            <div className="notification-wrap">
+            <div className="notification-wrap" ref={notificationWrapRef}>
               <button
                 type="button"
                 className={"notification-trigger" + (notificationsOpen ? " is-open" : "")}
