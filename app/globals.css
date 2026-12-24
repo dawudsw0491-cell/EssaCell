@@ -1095,7 +1095,7 @@ body{
 .main-area .content.accounting-page .accounting-journal-meta span{color:#60758d;font-size:10px;font-weight:600}
 .main-area .content.accounting-page .accounting-journal-meta strong{color:#173b60;font-size:11px;font-weight:700;line-height:1.45;overflow-wrap:anywhere;text-decoration:none}
 .main-area .content.accounting-page .accounting-journal-lines{min-width:1500px;table-layout:auto}.main-area .content.accounting-page .accounting-journal-lines th,.main-area .content.accounting-page .accounting-journal-lines td{white-space:nowrap}.main-area .content.accounting-page .accounting-journal-lines th:last-child,.main-area .content.accounting-page .accounting-journal-lines td:last-child{min-width:280px;white-space:normal}
-.main-area .content.accounting-page .accounting-journal-lines td,
+.main-area .content.accounting-page .accounting-journal-lines td{border-bottom:0;text-decoration:none}
 .main-area .content.accounting-page .accounting-journal-lines td strong{text-decoration:none}
 @media(max-width:600px){.main-area .content.accounting-page .accounting-journal-entry{padding:10px}}
 .module-card{
