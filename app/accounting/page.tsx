@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/client";
 
 type Account={code:string;name:string;account_type:string};
 type JournalLine={account_code:string;debit:number|string;credit:number|string;accounting_journals?:{status:string}|{status:string}[]};
-const SOURCE_TYPE_LABELS:Record<string,string>={STOCK_OPNAME:"Penyesuaian Stok",OWNER_CAPITAL:"Setoran Modal Pemilik",PROFIT_WITHDRAWAL:"Penarikan Laba",STOCK_INPUT:"Penerimaan Stok",SALES:"Penjualan"};
+const SOURCE_TYPE_LABELS:Record<string,string>={STOCK_OPNAME:"Penyesuaian Stok",OWNER_CAPITAL:"Setoran Modal Pemilik",PROFIT_WITHDRAWAL:"Penarikan Laba",STOCK_INPUT:"Penerimaan Stok",SALES:"Penjualan",CLOSEBOOK:"Tutup Buku"};
 const ACCOUNT_TYPE_LABELS:Record<string,string>={ASSET:"Harta",LIABILITY:"Kewajiban",EQUITY:"Modal",REVENUE:"Pendapatan",EXPENSE:"Beban"};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
@@ -65,7 +65,7 @@ export default function AccountingPage(){
  }
  async function postCapital(){
   if(!capitalAmount||!capitalAccount||!capitalDescription.trim())return;
-  const ok=await run("post_pemilik_capital",{p_date:capitalDate,p_amount:Number(capitalAmount),p_account_code:capitalAccount,p_description:capitalDescription.trim()},"Setoran modal pemilik berhasil dicatat.");
+  const ok=await run("post_owner_capital",{p_date:capitalDate,p_amount:Number(capitalAmount),p_account_code:capitalAccount,p_description:capitalDescription.trim()},"Setoran modal pemilik berhasil dicatat.");
   if(ok){setCapitalAmount("");setCapitalDescription("Setoran modal pemilik");setCapitalAccount("");}
  }
  async function withdraw(){
