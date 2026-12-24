@@ -77,7 +77,6 @@ export default function AccountingPage(){
  const displayAccountName=(name:string)=>name.replaceAll("Owner","Pemilik");
  const accountLabel=(code:string)=>displayAccountName(accounts.find(x=>x.code===code)?.name??"");
  return <main className="content accounting-page">
-  <div className="eyebrow">Keuangan</div>
   <h1 className="page-title">Pembukuan</h1>
   <p className="page-description">Laporan keuangan dan jurnal hanya dapat dibaca. Seluruh pencatatan dilakukan melalui formulir transaksi di bagian bawah halaman.</p>
   {error&&<p className="error-message" role="alert">{error}</p>}
@@ -100,22 +99,22 @@ export default function AccountingPage(){
   </section>
 
   <section className="panel">
-   <div className="panel-heading"><h2 className="panel-title">Riwayat Jurnal</h2><span>{journals.length} jurnal</span></div>
+   <div className="panel-heading"><h2 className="panel-title">Riwayat Jurnal</h2></div>
    {journals.length===0?<p className="panel-copy">Belum ada jurnal.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Nomor Jurnal</th><th>Tanggal</th><th>Keterangan</th><th>Asal Transaksi</th><th>Status</th><th>Rincian Debet / Kredit</th></tr></thead><tbody>{journals.map(x=><tr key={x.id}><td>{x.journal_number}</td><td>{x.journal_date}</td><td>{x.description}</td><td>{{STOCK_OPNAME:"Penyesuaian Stok",OWNER_CAPITAL:"Setoran Modal Pemilik",PROFIT_WITHDRAWAL:"Penarikan Laba",STOCK_INPUT:"Penerimaan Stok",SALES:"Penjualan"}[x.source_type]??x.source_type}</td><td>{x.status==="POSTED"?"Dibukukan":x.status==="DRAFT"?"Draf":x.status==="VOID"?"Dibatalkan":x.status}</td><td><details><summary>Lihat rincian jurnal</summary>{(journalLines[x.id]??[]).map((line:any,i:number)=><div className="balance-subtext" key={i}><strong>{line.account_code} · {displayAccountName(line.accounting_accounts?.name||accountLabel(line.account_code))}</strong><small>Debet {money(Number(line.debit))} · Kredit {money(Number(line.credit))}</small><span>{line.memo||""}</span></div>)}</details></td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
-   <div className="panel-heading"><h2 className="panel-title">Riwayat Tutup Buku</h2><span>{closebooks.length} periode</span></div>
+   <div className="panel-heading"><h2 className="panel-title">Riwayat Tutup Buku</h2></div>
    {closebooks.length===0?<p className="panel-copy">Belum ada periode yang ditutup.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Periode</th><th>Omzet</th><th>Harga Pokok</th><th>Beban</th><th>Laba Bersih</th></tr></thead><tbody>{closebooks.map(x=><tr key={x.id}><td>{x.period_start} – {x.period_end}</td><td>{money(Number(x.revenue))}</td><td>{money(Number(x.cogs))}</td><td>{money(Number(x.expenses))}</td><td>{money(Number(x.net_profit))}</td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
-   <div className="panel-heading"><h2 className="panel-title">Riwayat Penarikan Laba</h2><span>{withdrawals.length} transaksi</span></div>
+   <div className="panel-heading"><h2 className="panel-title">Riwayat Penarikan Laba</h2></div>
    {withdrawals.length===0?<p className="panel-copy">Belum ada penarikan laba.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Nomor Jurnal</th></tr></thead><tbody>{withdrawals.map(x=><tr key={x.id}><td>{x.withdrawal_date}</td><td>{x.description}</td><td>{money(Number(x.amount))}</td><td>{x.journal_id??"—"}</td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
-   <div className="panel-heading"><h2 className="panel-title">Riwayat Beban Operasional</h2><span>{expenses.length} catatan</span></div>
+   <div className="panel-heading"><h2 className="panel-title">Riwayat Beban Operasional</h2></div>
    <p className="panel-copy">Catatan lama ditampilkan sebagai referensi. Pencatatan beban usaha ESA CELL dikelola di luar sistem ini dan tidak ditambahkan melalui formulir pembukuan.</p>
    {expenses.length===0?<p className="panel-copy">Belum ada catatan beban pada database.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Kelompok Akun</th><th>Keterangan</th><th>Akun Pembayaran</th><th>Nominal</th></tr></thead><tbody>{expenses.map(x=><tr key={x.id}><td>{x.expense_date}</td><td>{x.category}</td><td>{x.description}</td><td>{x.payment_account}</td><td>{money(Number(x.amount))}</td></tr>)}</tbody></table></div>}
   </section>
