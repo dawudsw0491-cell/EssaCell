@@ -101,7 +101,16 @@ export default function AccountingPage(){
 
   <section className="panel">
    <div className="panel-heading"><h2 className="panel-title">Riwayat Jurnal</h2></div>
-   {journals.length===0?<p className="panel-copy">Belum ada jurnal.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Nomor Jurnal</th><th>Tanggal</th><th>Keterangan Jurnal</th><th>Asal Transaksi</th><th>Status</th><th>Akun</th><th>Debet</th><th>Kredit</th><th>Keterangan Rincian</th></tr></thead><tbody>{journals.flatMap(x=>{const lines=journalLines[x.id]??[];const rows=lines.length?lines:[null];return rows.map((line:any,i:number)=><tr key={x.id+"-"+i}>{i===0&&<><td rowSpan={rows.length}>{x.journal_number}</td><td rowSpan={rows.length}>{x.journal_date}</td><td rowSpan={rows.length}>{x.description}</td><td rowSpan={rows.length}>{SOURCE_TYPE_LABELS[String(x.source_type)]??String(x.source_type??"—")}</td><td rowSpan={rows.length}>{x.status==="POSTED"?"Dibukukan":x.status==="DRAFT"?"Draf":x.status==="VOID"?"Dibatalkan":x.status}</td></>}<td>{line?<strong>{line.account_code} · {displayAccountName(line.accounting_accounts?.name||accountLabel(line.account_code))}</strong>:"—"}</td><td>{line?money(Number(line.debit)):"—"}</td><td>{line?money(Number(line.credit)):"—"}</td><td>{line?.memo||"—"}</td></tr>);})}</tbody></table></div>}
+   {journals.length===0?<p className="panel-copy">Belum ada jurnal.</p>:<div className="accounting-journal-list">{journals.map(x=>{const lines=journalLines[x.id]??[];return <article className="accounting-journal-entry" key={x.id}>
+    <div className="accounting-journal-meta">
+     <div><span>Nomor Jurnal</span><strong>{x.journal_number}</strong></div>
+     <div><span>Tanggal</span><strong>{x.journal_date}</strong></div>
+     <div><span>Keterangan Jurnal</span><strong>{x.description}</strong></div>
+     <div><span>Asal Transaksi</span><strong>{SOURCE_TYPE_LABELS[String(x.source_type)]??String(x.source_type??"—")}</strong></div>
+     <div><span>Status</span><strong>{x.status==="POSTED"?"Dibukukan":x.status==="DRAFT"?"Draf":x.status==="VOID"?"Dibatalkan":x.status}</strong></div>
+    </div>
+    <div className="balance-table-wrap"><table className="balance-table accounting-journal-lines"><thead><tr><th>Akun</th><th>Debet</th><th>Kredit</th><th>Keterangan Rincian</th></tr></thead><tbody>{(lines.length?lines:[null]).map((line:any,i:number)=><tr key={x.id+"-line-"+i}><td>{line?<strong>{line.account_code} · {displayAccountName(line.accounting_accounts?.name||accountLabel(line.account_code))}</strong>:"—"}</td><td>{line?money(Number(line.debit)):"—"}</td><td>{line?money(Number(line.credit)):"—"}</td><td>{line?.memo||"—"}</td></tr>)}</tbody></table></div>
+   </article>;})}</div>}
   </section>
 
   <section className="panel">
