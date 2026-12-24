@@ -31,8 +31,8 @@ export default function StockInputPage() {
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
   const [sourceName, setSourceName] = useState("");
-  const [fundingOrigin, setFundingOrigin] = useState<"STORE" | "OWNER">("STORE");
-  const [fundingMethod, setFundingMethod] = useState<"CASH" | "BANK">("CASH");
+  const [fundingOrigin, setFundingOrigin] = useState<"" | "STORE" | "OWNER">("");
+  const [fundingMethod, setFundingMethod] = useState<"" | "CASH" | "BANK">("");
   const [receivedAt, setReceivedAt] = useState(new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -277,6 +277,7 @@ export default function StockInputPage() {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
       if (items.some(item => item.units.length === 0)) throw new Error("Setiap item produk wajib memiliki minimal satu unit fisik dengan IMEI/SN.");
       if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
+      if (sourceType !== "OTHER" && (!fundingOrigin || !fundingMethod)) throw new Error("Pilih kategori dana dan media dana sebelum menyimpan Stock Input.");
       
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
@@ -304,7 +305,7 @@ export default function StockInputPage() {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
         source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
-        funding_source: sourceType === "OTHER" ? "OPENING_STOCK" : fundingOrigin + "_" + fundingMethod,
+        funding_source: sourceType === "OTHER" ? "OPENING_STOCK" : (fundingOrigin === "STORE" ? "STORE_" : "OWNER_") + (fundingMethod === "CASH" ? "CASH" : "BANK"),
         funding_account_code: sourceType === "OTHER" ? null : fundingOrigin === "STORE" ? (fundingMethod === "CASH" ? "1000" : "1010") : (fundingMethod === "CASH" ? "1200" : "1210"),
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
@@ -381,14 +382,16 @@ export default function StockInputPage() {
               <input required value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
             </label>
             {sourceType !== "OTHER" && <>
-              <label className="field">Sumber pendanaan
-                <select value={fundingOrigin} onChange={e => setFundingOrigin(e.target.value as typeof fundingOrigin)}>
+              <label className="field">Kategori Dana
+                <select required value={fundingOrigin} onChange={e => setFundingOrigin(e.target.value as typeof fundingOrigin)}>
+                  <option value="">Pilih kategori dana</option>
                   <option value="STORE">Saldo Toko</option><option value="OWNER">Modal Owner</option>
                 </select>
               </label>
-              <label className="field">Bentuk dana
-                <select value={fundingMethod} onChange={e => setFundingMethod(e.target.value as typeof fundingMethod)}>
-                  <option value="CASH">Tunai</option><option value="BANK">Bank</option>
+              <label className="field">Media Dana
+                <select required value={fundingMethod} onChange={e => setFundingMethod(e.target.value as typeof fundingMethod)}>
+                  <option value="">Pilih media dana</option>
+                  <option value="CASH">Kas Tunai</option><option value="BANK">Rekening Bank</option>
                 </select>
               </label>
             </>}
