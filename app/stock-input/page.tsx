@@ -450,7 +450,6 @@ export default function StockInputPage() {
                 <h3 className="panel-title">Identitas unit dan harga modal</h3>
                 <div className="unit-quantity-control">
                   <label className="field">Qty unit<input type="number" min="1" max="100" step="1" value={item.units.length} onChange={e => updateItemQty(item.key, e.target.value)} /></label>
-                  <button className="secondary-button add-item-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
                 </div>
               </div>
               <div className="unit-list">
@@ -459,7 +458,6 @@ export default function StockInputPage() {
                     <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(item.key, unitIndex, "identifier_type", e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
                     <div className="field unit-identity-field"><span>IMEI / Serial Number</span><div className="unit-identity-control"><input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" /><button className="secondary-button" type="button" aria-label="Buka kamera untuk scan IMEI atau Serial Number" title="Scan barcode" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style={{ fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" }}><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M8 3h8"/></svg></button></div></div>
                     <label className="field">Harga modal (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value)} placeholder="0" /></label>
-                    <button className="remove-button compact-remove-button unit-remove-button" type="button" disabled={item.units.length === 1} onClick={() => updateItem(item.key, { units: item.units.filter((_unit, index) => index !== unitIndex) })}>Hapus unit</button>
                   </div>
                 ))}
               </div>
