@@ -122,7 +122,7 @@ export default function AccountingPage(){
 
   <section className="panel">
    <div className="panel-heading"><div><h2 className="panel-title">Pencatatan Transaksi</h2><p className="panel-copy">Form input ditempatkan setelah seluruh tabel laporan dan riwayat.</p></div></div>
-   <section className="accounting-entry-section">
+   <section className="panel">
     <h3 className="panel-title">Setoran Modal Owner</h3>
     <p className="panel-copy">Menambah saldo kas atau bank Owner dan menambah ekuitas Modal (3000). Setiap setoran menjadi jurnal tersendiri.</p>
     <div className="form-grid">
@@ -133,7 +133,7 @@ export default function AccountingPage(){
     </div>
     <button className="primary-button" disabled={saving||!capitalDate||!capitalAccount||!capitalAmount||Number(capitalAmount)<=0||!capitalDescription.trim()} onClick={()=>void postCapital()}>Catat Setoran Modal</button>
    </section>
-   <section className="accounting-entry-section">
+   <section className="panel">
     <h3 className="panel-title">Penarikan Laba / Dana Penggajian</h3>
     <p className="panel-copy">Penarikan dicatat sebagai pengurang laba melalui akun Penarikan Laba (3200), bukan Beban Operasional. Pilih akun kas/bank yang menjadi sumber dana.</p>
     <div className="form-grid">
@@ -144,7 +144,7 @@ export default function AccountingPage(){
     </div>
     <button className="primary-button" disabled={saving||!withdrawDate||!withdrawAccount||!withdrawAmount||Number(withdrawAmount)<=0||!withdrawDescription.trim()||Number(withdrawAmount)>Number(summary.available_profit??0)} onClick={()=>void withdraw()}>Catat Penarikan</button>
    </section>
-   <section className="accounting-entry-section">
+   <section className="panel">
     <h3 className="panel-title">Closebook 10 Hari</h3>
     <p className="panel-copy">Periode maksimal 10 hari kalender dan tidak boleh tumpang tindih. Closebook menghitung omzet, HPP, dan laba periode; beban operasional ERP tidak ditambahkan.</p>
     <div className="form-grid">
