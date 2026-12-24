@@ -337,8 +337,7 @@ export default function StockInputPage() {
 
       const { data, error: saveError } = await supabase.rpc("save_stock_input", { p_payload: payload });
       if (saveError) throw saveError;
-      const savedUnits = Number(data?.units_saved ?? totalUnits);
-      setMessage("Penerimaan berhasil disimpan. " + savedUnits + " unit langsung tercatat pada Stock Balance.");
+      setMessage("Penerimaan berhasil disimpan. Data unit tercatat pada Stock Balance.");
       setItems([blankItem()]);
       setFundingSource("OPENING_STOCK");
       void refreshCatalog().catch(catalogError => {
@@ -364,8 +363,6 @@ export default function StockInputPage() {
     </div></main>
   );
 
-  const totalUnits = items.reduce((sum, item) => sum + item.units.length, 0);
-  const totalValue = items.reduce((sum, item) => sum + item.units.reduce((sub, unit) => sub + (Number(unit.unit_cost) || 0), 0), 0);
 
   return (
     <main className="content stock-input-page">
@@ -466,7 +463,6 @@ export default function StockInputPage() {
                   </div>
                 ))}
               </div>
-              <p className="panel-copy">{item.units.length} unit · Nilai item Rp {item.units.reduce((sum, unit) => sum + (Number(unit.unit_cost) || 0), 0).toLocaleString("id-ID")}</p>
               </>}
             </section>
           );
@@ -485,7 +481,6 @@ export default function StockInputPage() {
         {error && <p className="error-message" role="alert">{error}</p>}
         {message && <p className="success-message" role="status">{message}</p>}
         <div className="submit-row">
-          <span className="panel-copy">{items.length} item · {totalUnits} unit · Total nilai Rp {totalValue.toLocaleString("id-ID")}</span>
           <button className="primary-button" disabled={busy} type="submit">{busy ? "Memproses..." : "Simpan Data"}</button>
         </div>
       </form>
