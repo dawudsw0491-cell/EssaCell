@@ -5,7 +5,7 @@ import {createClient} from "@/lib/supabase/client";
 type Account={code:string;name:string;account_type:string};
 type JournalLine={account_code:string;debit:number|string;credit:number|string;accounting_journals?:{status:string}|{status:string}[]};
 const SOURCE_TYPE_LABELS:Record<string,string>={STOCK_OPNAME:"Penyesuaian Stok",OWNER_CAPITAL:"Setoran Modal Pemilik",PROFIT_WITHDRAWAL:"Penarikan Laba",STOCK_INPUT:"Penerimaan Stok",SALES:"Penjualan",CLOSEBOOK:"Tutup Buku"};
-const ACCOUNT_TYPE_LABELS:Record<string,string>={ASSET:"Harta",LIABILITY:"Kewajiban",EQUITY:"Modal",REVENUE:"Pendapatan",EXPENSE:"Beban"};
+const ACCOUNT_TYPE_LABELS:Record<string,string>={ASSET:"Harta",LIABILITY:"Kewajiban",EQUITY:"Modal",REVENUE:"Pendapatan",EXPENSE:"HPP"};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 const tenDayEnd=()=>{const d=new Date();d.setDate(d.getDate()+9);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
