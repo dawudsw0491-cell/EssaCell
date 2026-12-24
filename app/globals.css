@@ -1175,7 +1175,7 @@ body{
 .welcome-date strong{font-size:10px;font-weight:750}
 .welcome-date small{margin-top:4px;color:#617a95;font-size:9px}
 .dashboard-summary{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px;
 }
 .dashboard-summary-card{
  min-width:0;min-height:112px;padding:15px 17px;display:flex;flex-direction:column;justify-content:center;gap:8px;
