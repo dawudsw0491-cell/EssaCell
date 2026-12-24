@@ -1059,6 +1059,13 @@ body{
 .main-area .content.accounting-page .panel-title,
 .main-area .content.accounting-page h3.panel-title{color:#173b60!important}
 .main-area .content.accounting-page .field{color:#334b63!important}
+.main-area .content.accounting-page .form-grid{row-gap:16px;margin-top:18px;margin-bottom:14px}
+.main-area .content.accounting-page .field{gap:7px;line-height:1.4}
+.main-area .content.accounting-page .field input,
+.main-area .content.accounting-page .field select{min-height:42px}
+.main-area .content.accounting-page .primary-button{min-height:40px;margin-top:4px;padding:10px 16px;line-height:1.25}
+.main-area .content.accounting-page>.panel:last-child>.panel{margin-top:16px;padding:18px 20px}
+.main-area .content.accounting-page>.panel:last-child>.panel:last-child{margin-bottom:2px}
 .main-area .content.accounting-page .field input,
 .main-area .content.accounting-page .field select{
  background:#ffffff!important;
