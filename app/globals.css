@@ -1066,6 +1066,9 @@ body{
  color:#172b42!important;
 }
 .main-area .content.accounting-page .field input::placeholder{color:#718198!important;opacity:1}
+.main-area .content.accounting-page .field input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.main-area .content.accounting-page .field input[type="number"]::-webkit-inner-spin-button,
+.main-area .content.accounting-page .field input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .main-area .content.accounting-page .field input:focus,
 .main-area .content.accounting-page .field select:focus{
  border-color:#477eaf!important;
