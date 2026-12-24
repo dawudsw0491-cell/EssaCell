@@ -1040,7 +1040,7 @@ body{
 .topbar-action{color:#fff}
 .content{color:#173454}
 .page-title{color:#173b61!important;text-shadow:none}
-.page-description{color:#a7b3c4!important}
+.content:not(.accounting-page) .page-description{color:#a7b3c4!important}
 .stat-card{
   background:linear-gradient(145deg,#123e70 0%,#174f89 58%,#1e5a96 100%);
   border:1px solid #2d649a;
@@ -1754,8 +1754,8 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  letter-spacing:.035em;
  text-transform:uppercase;
 }
-.main-area .content .page-title,
-.main-area .content h1.page-title{
+.main-area .content:not(.accounting-page) .page-title,
+.main-area .content:not(.accounting-page) h1.page-title{
  color:#f4f7fc;
  font-size:clamp(22px,2vw,26px);
  line-height:1.25;
@@ -1763,9 +1763,9 @@ button svg,[role="button"] svg{color:currentColor;stroke:currentColor}
  letter-spacing:.025em;
  text-transform:uppercase;
 }
-.main-area .content .panel-title,
-.main-area .content h2.panel-title,
-.main-area .content .section-title{
+.main-area .content:not(.accounting-page) .panel-title,
+.main-area .content:not(.accounting-page) h2.panel-title,
+.main-area .content:not(.accounting-page) .section-title{
  color:#f4f7fc;
  font-size:16px;
  line-height:1.35;
