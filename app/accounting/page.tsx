@@ -20,7 +20,7 @@ export default function AccountingPage(){
  const [closebooks,setClosebooks]=useState<any[]>([]);
  const [expenses,setExpenses]=useState<any[]>([]);
  const [withdrawals,setWithdrawals]=useState<any[]>([]);
- const [capitalDate,setCapitalDate]=useState(today()),[capitalAccount,setCapitalAccount]=useState(""),[capitalAmount,setCapitalAmount]=useState(""),[capitalDescription,setCapitalDescription]=useState("Setoran modal Owner");
+ const [capitalDate,setCapitalDate]=useState(today()),[capitalAccount,setCapitalAccount]=useState(""),[capitalAmount,setCapitalAmount]=useState(""),[capitalDescription,setCapitalDescription]=useState("Setoran modal pemilik");
  const [closeStart,setCloseStart]=useState(today()),[closeEnd,setCloseEnd]=useState(tenDayEnd());
  const [withdrawDate,setWithdrawDate]=useState(today()),[withdrawAccount,setWithdrawAccount]=useState(""),[withdrawAmount,setWithdrawAmount]=useState(""),[withdrawDescription,setWithdrawDescription]=useState("");
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
@@ -63,8 +63,8 @@ export default function AccountingPage(){
  }
  async function postCapital(){
   if(!capitalAmount||!capitalAccount||!capitalDescription.trim())return;
-  const ok=await run("post_owner_capital",{p_date:capitalDate,p_amount:Number(capitalAmount),p_account_code:capitalAccount,p_description:capitalDescription.trim()},"Setoran modal pemilik berhasil dicatat.");
-  if(ok){setCapitalAmount("");setCapitalDescription("Setoran modal Owner");setCapitalAccount("");}
+  const ok=await run("post_pemilik_capital",{p_date:capitalDate,p_amount:Number(capitalAmount),p_account_code:capitalAccount,p_description:capitalDescription.trim()},"Setoran modal pemilik berhasil dicatat.");
+  if(ok){setCapitalAmount("");setCapitalDescription("Setoran modal pemilik");setCapitalAccount("");}
  }
  async function withdraw(){
   if(!withdrawAmount||!withdrawAccount||!withdrawDescription.trim())return;
@@ -74,7 +74,8 @@ export default function AccountingPage(){
  async function closeBook(){
   await run("close_accounting_period",{p_start:closeStart,p_end:closeEnd},"Periode berhasil ditutup.");
  }
- const accountLabel=(code:string)=>accounts.find(x=>x.code===code)?.name??"";
+ const displayAccountName=(name:string)=>name.replaceAll("Owner","Pemilik");
+ const accountLabel=(code:string)=>displayAccountName(accounts.find(x=>x.code===code)?.name??"");
  return <main className="content accounting-page">
   <div className="eyebrow">Keuangan</div>
   <h1 className="page-title">Pembukuan</h1>
@@ -84,7 +85,7 @@ export default function AccountingPage(){
 
   <section className="panel">
    <div className="panel-heading"><div><h2 className="panel-title">Saldo Akun</h2><p className="panel-copy">Saldo dihitung dari jurnal yang sudah dibukukan. Bagian ini hanya untuk membaca data.</p></div></div>
-   {loading?<p className="panel-copy">Memuat saldo akun...</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Kode Akun</th><th>Nama Akun</th><th>Kelompok Akun</th><th>Posisi Debet</th><th>Posisi Kredit</th><th>Saldo Bersih</th></tr></thead><tbody>{accounts.map(account=>{const balance=accountBalances[account.code]??0;const debitSide=["ASSET","EXPENSE"].includes(account.account_type);return <tr key={account.code}><td>{account.code}</td><td>{account.name}</td><td>{{ASSET:"Harta",LIABILITY:"Kewajiban",EQUITY:"Modal",REVENUE:"Pendapatan",EXPENSE:"Beban"}[account.account_type]??account.account_type}</td><td>{money(debitSide?Math.max(balance,0):Math.max(-balance,0))}</td><td>{money(debitSide?Math.max(-balance,0):Math.max(balance,0))}</td><td>{money(Math.abs(balance))} {balance<0?"(Kredit)":balance>0?"(Debit)":""}</td></tr>;})}</tbody></table></div>}
+   {loading?<p className="panel-copy">Memuat saldo akun...</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Kode Akun</th><th>Nama Akun</th><th>Kelompok Akun</th><th>Posisi Debet</th><th>Posisi Kredit</th><th>Saldo Bersih</th></tr></thead><tbody>{accounts.map(account=>{const balance=accountBalances[account.code]??0;const debitSide=["ASSET","EXPENSE"].includes(account.account_type);return <tr key={account.code}><td>{account.code}</td><td>{displayAccountName(account.name)}</td><td>{{ASSET:"Harta",LIABILITY:"Kewajiban",EQUITY:"Modal",REVENUE:"Pendapatan",EXPENSE:"Beban"}[account.account_type]??account.account_type}</td><td>{money(debitSide?Math.max(balance,0):Math.max(-balance,0))}</td><td>{money(debitSide?Math.max(-balance,0):Math.max(balance,0))}</td><td>{money(Math.abs(balance))} {balance<0?"(Kredit)":balance>0?"(Debit)":""}</td></tr>;})}</tbody></table></div>}
   </section>
 
   <section className="panel">
