@@ -2112,3 +2112,13 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .invoice-toolbar .invoice-whatsapp-button{background:#fff;color:#176b49;border:1px solid #b9d9ca}
 .invoice-toolbar .invoice-whatsapp-button:hover{background:#effaf4;border-color:#77b995}
 @media print{.invoice-toolbar{display:none!important}}
+
+
+.sales-identifier-input{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.sales-identifier-input .secondary-button{min-height:38px;padding:8px 12px;white-space:nowrap}
+.sales-scanner-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(8,18,34,.72)}
+.sales-scanner-dialog{width:min(100%,560px);padding:18px;border-radius:12px;background:#fff;box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.sales-scanner-dialog video{display:block;width:100%;max-height:60vh;min-height:220px;object-fit:cover;border-radius:8px;background:#101827}
+.sales-scanner-dialog .sales-payment-heading{margin-top:0}
+.sales-scanner-dialog .sales-payment-heading h3{margin:0;font-size:15px}
+@media(max-width:520px){.sales-identifier-input{grid-template-columns:minmax(0,1fr) auto}.sales-identifier-input .secondary-button{padding:8px;font-size:10px}}
