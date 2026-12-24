@@ -45,7 +45,7 @@ function pageTitle(path: string) {
   if (path.startsWith("/stock-balance")) return "Stock Balance";
   if (path.startsWith("/stock-opname")) return "Stock Opname";
   if (path.startsWith("/sales")) return "Sales";
-  if (path.startsWith("/accounting")) return "Accounting";
+  if (path.startsWith("/accounting")) return "Pembukuan";
   return "Workspace";
 }
 
