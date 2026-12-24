@@ -4,11 +4,11 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-type Product = { id: string; name: string; brand: string };
+type Product = { id: string; name: string; brand: string; condition: item.condition | "SECOND" };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type UnitRow = { identifier: string; identifier_type: "IMEI" | "SN"; unit_cost: string };
 type ReceiptItem = {
-  key: string; product_id: string; create_product: boolean; product_name: string; brand: string;
+  key: string; product_id: string; create_product: boolean; product_name: string; brand: string; condition: "NEW" | "SECOND";
   variant_id: string; create_variant: boolean;
   network: string; ram: string; rom: string; color: string; warranty: string; units: UnitRow[];
 };
@@ -17,7 +17,7 @@ const ramOptions = ["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","3
 const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"];
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
 const blankItem = (): ReceiptItem => ({
-  key: crypto.randomUUID(), product_id: "", create_product: false, product_name: "", brand: "",
+  key: crypto.randomUUID(), product_id: "", create_product: false, product_name: "", brand: "", condition: "NEW",
   variant_id: "", create_variant: false,
   network: "4G", ram: "", rom: "", color: "", warranty: "Distributor", units: [blankUnit()]
 });
@@ -31,6 +31,7 @@ export default function StockInputPage() {
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
   const [sourceName, setSourceName] = useState("");
+  const [fundingSource, setFundingSource] = useState<"CAPITAL_CASH" | "CAPITAL_BANK" | "OPENING_STOCK">("CAPITAL_CASH");
   const [receivedAt, setReceivedAt] = useState(new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -56,7 +57,7 @@ export default function StockInputPage() {
 
   const refreshCatalog = useCallback(async () => {
     const [productResult, variantResult] = await Promise.all([
-      supabase.from("products").select("id,name,brand").order("name"),
+      supabase.from("products").select("id,name,brand,condition").order("name"),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku")
     ]);
     if (productResult.error) throw productResult.error;
@@ -275,6 +276,8 @@ export default function StockInputPage() {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
       if (items.some(item => item.units.length === 0)) throw new Error("Setiap item produk wajib memiliki minimal satu unit fisik dengan IMEI/SN.");
       if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
+      if (sourceType === "OTHER" && fundingSource !== "OPENING_STOCK") throw new Error("Sumber barang Lainnya hanya digunakan untuk stok awal toko.");
+      if (sourceType !== "OTHER" && fundingSource === "OPENING_STOCK") throw new Error("Supplier dan pembelian dari pelanggan wajib menggunakan pendanaan Kas atau Bank.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
       if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0))) {
@@ -301,6 +304,8 @@ export default function StockInputPage() {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
         source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
+        funding_source: fundingSource,
+        funding_account_code: fundingSource === "CAPITAL_CASH" ? "1000" : fundingSource === "CAPITAL_BANK" ? "1010" : null,
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
           product_id: item.create_product ? null : item.product_id,
@@ -369,11 +374,16 @@ export default function StockInputPage() {
           <div className="form-grid">
             <label className="field">Sumber barang
               <select value={sourceType} onChange={e => setSourceType(e.target.value as typeof sourceType)}>
-                <option value="SUPPLIER">Supplier</option><option value="CUSTOMER_BUYBACK">Pembelian dari pelanggan</option><option value="OTHER">Lainnya</option>
+                <option value="SUPPLIER">Supplier</option><option value="CUSTOMER_BUYBACK">Pembelian dari pelanggan</option><option value="OTHER">Stok awal toko</option>
               </select>
             </label>
             <label className="field">Nama sumber / supplier
               <input required value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
+            </label>
+            <label className="field">Sumber pendanaan
+              <select value={fundingSource} onChange={e => setFundingSource(e.target.value as typeof fundingSource)} disabled={sourceType === "OTHER"}>
+                <option value="CAPITAL_CASH">Kas toko</option><option value="CAPITAL_BANK">Bank toko</option><option value="OPENING_STOCK">Stok awal toko</option>
+              </select>
             </label>
             <label className="field">Tanggal penerimaan
               <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
@@ -398,13 +408,14 @@ export default function StockInputPage() {
                     : { create_product: false, product_id: value, variant_id: "", create_variant: false, product_name: "", brand: "", ram: "", rom: "", color: "", units: [blankUnit()] });
                 }}>
                   <option value="">Pilih product terdaftar</option>
-                  {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand}</option>)}
+                  {products.map(product => <option key={product.id} value={product.id}>{product.name} — {product.brand} ({product.condition === "SECOND" ? "Second" : "Baru"})</option>)}
                   <option value="__NEW_PRODUCT__">+ Buat product baru</option>
                 </select>
               </label>
               {item.create_product && <div className="form-grid">
                 <label className="field">Nama product<input required value={item.product_name} onChange={e => updateItem(item.key, { product_name: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="NAMA PRODUCT" /></label>
                 <label className="field">Brand<input required value={item.brand} onChange={e => updateItem(item.key, { brand: e.target.value.toLocaleUpperCase("id-ID") })} placeholder="BRAND" /></label>
+                <label className="field">Kondisi product<select value={item.condition} onChange={e => updateItem(item.key, { condition: e.target.value as "NEW" | "SECOND" })}><option value="NEW">Baru</option><option value="SECOND">Second</option></select></label>
               </div>}
               {!item.create_product && item.product_id && <label className="field">SKU / Variant
                 <select required value={item.create_variant ? "__NEW_VARIANT__" : item.variant_id} onChange={e => {
@@ -430,8 +441,7 @@ export default function StockInputPage() {
               <div className="panel-heading" style={{ marginTop: 22 }}>
                 <h3 className="panel-title">Identitas unit dan harga modal</h3>
                 <div className="unit-quantity-control">
-                  <label className="field">Qty unit<input type="number" min="1" max="100" step="1" value={item.units.length} onChange={e => updateItemQty(item.key, e.target.value)} /></label>
-                  <button className="secondary-button add-item-button" type="button" onClick={() => updateItem(item.key, { units: [...item.units, blankUnit()] })}>+ Tambah unit</button>
+                  <label className="field">Qty unit<input type="text" inputMode="numeric" pattern="[0-9]*" value={String(item.units.length)} onChange={e => updateItemQty(item.key, e.target.value.replace(/\D/g, ""))} /></label>
                 </div>
               </div>
               <div className="unit-list">
