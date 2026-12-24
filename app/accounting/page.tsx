@@ -93,7 +93,6 @@ export default function AccountingPage(){
     <tr><td>Omzet</td><td>{money(Number(summary.revenue??0))}</td></tr>
     <tr><td>HPP</td><td>{money(Number(summary.cogs??0))}</td></tr>
     <tr><td>Laba Operasional (Omzet - HPP)</td><td>{money(Number(summary.operating_profit??0))}</td></tr>
-    <tr><td>Laba Periode Tertutup</td><td>{money(Number(summary.closed_profit??0))}</td></tr>
     <tr><td>Penarikan Laba</td><td>{money(Number(summary.withdrawn_profit??0))}</td></tr>
     <tr><td><strong>Laba Tersedia</strong></td><td><strong>{money(Number(summary.available_profit??0))}</strong></td></tr>
    </tbody></table></div>
