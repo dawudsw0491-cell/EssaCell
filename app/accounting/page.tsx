@@ -7,8 +7,8 @@ type JournalLine={account_code:string;debit:number|string;credit:number|string;a
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 const tenDayEnd=()=>{const d=new Date();d.setDate(d.getDate()+9);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
-const FUNDING_ACCOUNTS=[{code:"1200",label:"Kas Modal Owner"},{code:"1210",label:"Bank Modal Owner"}];
-const WITHDRAWAL_ACCOUNTS=[{code:"1200",label:"Kas Modal Owner"},{code:"1210",label:"Bank Modal Owner"},{code:"1000",label:"Kas Toko"},{code:"1010",label:"Bank Toko"}];
+const FUNDING_ACCOUNTS=[{code:"1200",label:"Kas Modal Pemilik"},{code:"1210",label:"Bank Modal Pemilik"}];
+const WITHDRAWAL_ACCOUNTS=[{code:"1200",label:"Kas Modal Pemilik"},{code:"1210",label:"Bank Modal Pemilik"},{code:"1000",label:"Kas Toko"},{code:"1010",label:"Bank Toko"}];
 
 export default function AccountingPage(){
  const db=useMemo(()=>createClient(),[]);
@@ -63,7 +63,7 @@ export default function AccountingPage(){
  }
  async function postCapital(){
   if(!capitalAmount||!capitalAccount||!capitalDescription.trim())return;
-  const ok=await run("post_owner_capital",{p_date:capitalDate,p_amount:Number(capitalAmount),p_account_code:capitalAccount,p_description:capitalDescription.trim()},"Setoran modal Owner berhasil dijurnal.");
+  const ok=await run("post_owner_capital",{p_date:capitalDate,p_amount:Number(capitalAmount),p_account_code:capitalAccount,p_description:capitalDescription.trim()},"Setoran modal pemilik berhasil dicatat.");
   if(ok){setCapitalAmount("");setCapitalDescription("Setoran modal Owner");setCapitalAccount("");}
  }
  async function withdraw(){
@@ -75,24 +75,24 @@ export default function AccountingPage(){
   await run("close_accounting_period",{p_start:closeStart,p_end:closeEnd},"Periode berhasil ditutup.");
  }
  const accountLabel=(code:string)=>accounts.find(x=>x.code===code)?.name??"";
- return <main className="content">
-  <div className="eyebrow">Finance / Accounting</div>
-  <h1 className="page-title">Accounting</h1>
-  <p className="page-description">Laporan keuangan dan jurnal bersifat read-only. Seluruh pencatatan dilakukan melalui form transaksi pada bagian bawah halaman.</p>
+ return <main className="content accounting-page">
+  <div className="eyebrow">Keuangan</div>
+  <h1 className="page-title">Pembukuan</h1>
+  <p className="page-description">Laporan keuangan dan jurnal hanya dapat dibaca. Seluruh pencatatan dilakukan melalui formulir transaksi di bagian bawah halaman.</p>
   {error&&<p className="error-message" role="alert">{error}</p>}
   {message&&<p className="success-message" role="status">{message}</p>}
 
   <section className="panel">
-   <div className="panel-heading"><div><h2 className="panel-title">Saldo Akun</h2><p className="panel-copy">Saldo dihitung dari jurnal berstatus POSTED. Bagian ini hanya untuk membaca data.</p></div></div>
-   {loading?<p className="panel-copy">Memuat saldo akun...</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Kode Akun</th><th>Nama Akun</th><th>Kategori</th><th>Posisi Debit</th><th>Posisi Kredit</th><th>Saldo Bersih</th></tr></thead><tbody>{accounts.map(account=>{const balance=accountBalances[account.code]??0;const debitSide=["ASSET","EXPENSE"].includes(account.account_type);return <tr key={account.code}><td>{account.code}</td><td>{account.name}</td><td>{account.account_type}</td><td>{money(debitSide?Math.max(balance,0):Math.max(-balance,0))}</td><td>{money(debitSide?Math.max(-balance,0):Math.max(balance,0))}</td><td>{money(Math.abs(balance))} {balance<0?"(Kredit)":balance>0?"(Debit)":""}</td></tr>;})}</tbody></table></div>}
+   <div className="panel-heading"><div><h2 className="panel-title">Saldo Akun</h2><p className="panel-copy">Saldo dihitung dari jurnal yang sudah dibukukan. Bagian ini hanya untuk membaca data.</p></div></div>
+   {loading?<p className="panel-copy">Memuat saldo akun...</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Kode Akun</th><th>Nama Akun</th><th>Kelompok Akun</th><th>Posisi Debet</th><th>Posisi Kredit</th><th>Saldo Bersih</th></tr></thead><tbody>{accounts.map(account=>{const balance=accountBalances[account.code]??0;const debitSide=["ASSET","EXPENSE"].includes(account.account_type);return <tr key={account.code}><td>{account.code}</td><td>{account.name}</td><td>{{ASSET:"Harta",LIABILITY:"Kewajiban",EQUITY:"Modal",REVENUE:"Pendapatan",EXPENSE:"Beban"}[account.account_type]??account.account_type}</td><td>{money(debitSide?Math.max(balance,0):Math.max(-balance,0))}</td><td>{money(debitSide?Math.max(-balance,0):Math.max(balance,0))}</td><td>{money(Math.abs(balance))} {balance<0?"(Kredit)":balance>0?"(Debit)":""}</td></tr>;})}</tbody></table></div>}
   </section>
 
   <section className="panel">
-   <div className="panel-heading"><div><h2 className="panel-title">Ringkasan Laba dan Penarikan</h2><p className="panel-copy">Angka dibaca dari transaksi penjualan, closebook, dan pencatatan penarikan yang tersedia.</p></div></div>
-   <div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Komponen</th><th>Nilai</th></tr></thead><tbody>
+   <div className="panel-heading"><div><h2 className="panel-title">Ringkasan Laba dan Penarikan</h2><p className="panel-copy">Angka diambil dari transaksi penjualan, tutup buku, dan catatan penarikan yang tersedia.</p></div></div>
+   <div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Uraian</th><th>Nilai</th></tr></thead><tbody>
     <tr><td>Omzet</td><td>{money(Number(summary.revenue??0))}</td></tr>
-    <tr><td>HPP</td><td>{money(Number(summary.cogs??0))}</td></tr>
-    <tr><td>Laba Operasional (Omzet - HPP)</td><td>{money(Number(summary.operating_profit??0))}</td></tr>
+    <tr><td>Harga Pokok Penjualan</td><td>{money(Number(summary.cogs??0))}</td></tr>
+    <tr><td>Laba Usaha (Omzet - Harga Pokok)</td><td>{money(Number(summary.operating_profit??0))}</td></tr>
     <tr><td>Penarikan Laba</td><td>{money(Number(summary.withdrawn_profit??0))}</td></tr>
     <tr><td><strong>Laba Tersedia</strong></td><td><strong>{money(Number(summary.available_profit??0))}</strong></td></tr>
    </tbody></table></div>
@@ -100,33 +100,33 @@ export default function AccountingPage(){
 
   <section className="panel">
    <div className="panel-heading"><h2 className="panel-title">Riwayat Jurnal</h2><span>{journals.length} jurnal</span></div>
-   {journals.length===0?<p className="panel-copy">Belum ada jurnal.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Keterangan</th><th>Sumber</th><th>Status</th><th>Detail Debit / Kredit</th></tr></thead><tbody>{journals.map(x=><tr key={x.id}><td>{x.journal_number}</td><td>{x.journal_date}</td><td>{x.description}</td><td>{x.source_type}</td><td>{x.status}</td><td><details><summary>Lihat jurnal</summary>{(journalLines[x.id]??[]).map((line:any,i:number)=><div className="sales-history-unit" key={i}><strong>{line.account_code} · {line.accounting_accounts?.name||accountLabel(line.account_code)}</strong><small>Debit {money(Number(line.debit))} · Kredit {money(Number(line.credit))}</small><span>{line.memo||""}</span></div>)}</details></td></tr>)}</tbody></table></div>}
+   {journals.length===0?<p className="panel-copy">Belum ada jurnal.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Nomor Jurnal</th><th>Tanggal</th><th>Keterangan</th><th>Asal Transaksi</th><th>Status</th><th>Rincian Debet / Kredit</th></tr></thead><tbody>{journals.map(x=><tr key={x.id}><td>{x.journal_number}</td><td>{x.journal_date}</td><td>{x.description}</td><td>{{STOCK_OPNAME:"Penyesuaian Stok",OWNER_CAPITAL:"Setoran Modal Pemilik",PROFIT_WITHDRAWAL:"Penarikan Laba",STOCK_INPUT:"Penerimaan Stok",SALES:"Penjualan"}[x.source_type]??x.source_type}</td><td>{x.status==="POSTED"?"Dibukukan":x.status==="DRAFT"?"Draf":x.status==="VOID"?"Dibatalkan":x.status}</td><td><details><summary>Lihat rincian jurnal</summary>{(journalLines[x.id]??[]).map((line:any,i:number)=><div className="balance-subtext" key={i}><strong>{line.account_code} · {line.accounting_accounts?.name||accountLabel(line.account_code)}</strong><small>Debet {money(Number(line.debit))} · Kredit {money(Number(line.credit))}</small><span>{line.memo||""}</span></div>)}</details></td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
-   <div className="panel-heading"><h2 className="panel-title">Riwayat Closebook</h2><span>{closebooks.length} periode</span></div>
-   {closebooks.length===0?<p className="panel-copy">Belum ada periode yang ditutup.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Periode</th><th>Omzet</th><th>HPP</th><th>Beban</th><th>Laba Bersih</th></tr></thead><tbody>{closebooks.map(x=><tr key={x.id}><td>{x.period_start} – {x.period_end}</td><td>{money(Number(x.revenue))}</td><td>{money(Number(x.cogs))}</td><td>{money(Number(x.expenses))}</td><td>{money(Number(x.net_profit))}</td></tr>)}</tbody></table></div>}
+   <div className="panel-heading"><h2 className="panel-title">Riwayat Tutup Buku</h2><span>{closebooks.length} periode</span></div>
+   {closebooks.length===0?<p className="panel-copy">Belum ada periode yang ditutup.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Periode</th><th>Omzet</th><th>Harga Pokok</th><th>Beban</th><th>Laba Bersih</th></tr></thead><tbody>{closebooks.map(x=><tr key={x.id}><td>{x.period_start} – {x.period_end}</td><td>{money(Number(x.revenue))}</td><td>{money(Number(x.cogs))}</td><td>{money(Number(x.expenses))}</td><td>{money(Number(x.net_profit))}</td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
    <div className="panel-heading"><h2 className="panel-title">Riwayat Penarikan Laba</h2><span>{withdrawals.length} transaksi</span></div>
-   {withdrawals.length===0?<p className="panel-copy">Belum ada penarikan laba.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Jurnal</th></tr></thead><tbody>{withdrawals.map(x=><tr key={x.id}><td>{x.withdrawal_date}</td><td>{x.description}</td><td>{money(Number(x.amount))}</td><td>{x.journal_id??"—"}</td></tr>)}</tbody></table></div>}
+   {withdrawals.length===0?<p className="panel-copy">Belum ada penarikan laba.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Nomor Jurnal</th></tr></thead><tbody>{withdrawals.map(x=><tr key={x.id}><td>{x.withdrawal_date}</td><td>{x.description}</td><td>{money(Number(x.amount))}</td><td>{x.journal_id??"—"}</td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
    <div className="panel-heading"><h2 className="panel-title">Riwayat Beban Operasional</h2><span>{expenses.length} catatan</span></div>
-   <p className="panel-copy">Data historis ditampilkan untuk referensi. Pencatatan beban operasional ESA CELL dikelola di luar ERP dan tidak ditambahkan melalui form Accounting.</p>
-   {expenses.length===0?<p className="panel-copy">Belum ada catatan beban pada database.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Akun Pembayaran</th><th>Nominal</th></tr></thead><tbody>{expenses.map(x=><tr key={x.id}><td>{x.expense_date}</td><td>{x.category}</td><td>{x.description}</td><td>{x.payment_account}</td><td>{money(Number(x.amount))}</td></tr>)}</tbody></table></div>}
+   <p className="panel-copy">Catatan lama ditampilkan sebagai referensi. Pencatatan beban usaha ESA CELL dikelola di luar sistem ini dan tidak ditambahkan melalui formulir pembukuan.</p>
+   {expenses.length===0?<p className="panel-copy">Belum ada catatan beban pada database.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Kelompok Akun</th><th>Keterangan</th><th>Akun Pembayaran</th><th>Nominal</th></tr></thead><tbody>{expenses.map(x=><tr key={x.id}><td>{x.expense_date}</td><td>{x.category}</td><td>{x.description}</td><td>{x.payment_account}</td><td>{money(Number(x.amount))}</td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
    <div className="panel-heading"><div><h2 className="panel-title">Pencatatan Transaksi</h2><p className="panel-copy">Form input ditempatkan setelah seluruh tabel laporan dan riwayat.</p></div></div>
    <section className="panel">
-    <h3 className="panel-title">Setoran Modal Owner</h3>
-    <p className="panel-copy">Menambah saldo kas atau bank Owner dan menambah ekuitas Modal (3000). Setiap setoran menjadi jurnal tersendiri.</p>
+    <h3 className="panel-title">Setoran Modal Pemilik</h3>
+    <p className="panel-copy">Menambah saldo kas atau bank pemilik dan menambah akun Modal (3000). Setiap setoran dicatat sebagai jurnal tersendiri.</p>
     <div className="form-grid">
      <label className="field">Tanggal<input type="date" value={capitalDate} onChange={e=>setCapitalDate(e.target.value)}/></label>
-     <label className="field">Masuk ke akun<select value={capitalAccount} onChange={e=>setCapitalAccount(e.target.value)}><option value="">Pilih akun tujuan</option>{FUNDING_ACCOUNTS.map(x=><option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
+     <label className="field">Simpan ke akun<select value={capitalAccount} onChange={e=>setCapitalAccount(e.target.value)}><option value="">Pilih akun tujuan</option>{FUNDING_ACCOUNTS.map(x=><option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
      <label className="field">Nominal (Rp)<input type="number" min="1" value={capitalAmount} onChange={e=>setCapitalAmount(e.target.value)} placeholder="Masukkan nominal"/></label>
      <label className="field">Keterangan<input value={capitalDescription} onChange={e=>setCapitalDescription(e.target.value)} placeholder="Keterangan setoran"/></label>
     </div>
@@ -134,18 +134,18 @@ export default function AccountingPage(){
    </section>
    <section className="panel">
     <h3 className="panel-title">Penarikan Laba / Dana Penggajian</h3>
-    <p className="panel-copy">Penarikan dicatat sebagai pengurang laba melalui akun Penarikan Laba (3200), bukan Beban Operasional. Pilih akun kas/bank yang menjadi sumber dana.</p>
+    <p className="panel-copy">Penarikan dicatat sebagai pengurang laba melalui akun Penarikan Laba (3200), bukan sebagai beban usaha. Pilih akun kas atau bank sebagai sumber dana.</p>
     <div className="form-grid">
      <label className="field">Tanggal<input type="date" value={withdrawDate} onChange={e=>setWithdrawDate(e.target.value)}/></label>
-     <label className="field">Sumber dana<select value={withdrawAccount} onChange={e=>setWithdrawAccount(e.target.value)}><option value="">Pilih sumber dana</option>{WITHDRAWAL_ACCOUNTS.map(x=><option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
+     <label className="field">Ambil dana dari<select value={withdrawAccount} onChange={e=>setWithdrawAccount(e.target.value)}><option value="">Pilih sumber dana</option>{WITHDRAWAL_ACCOUNTS.map(x=><option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
      <label className="field">Nominal (Rp)<input type="number" min="1" value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)} placeholder="Masukkan nominal"/></label>
      <label className="field">Keterangan<input value={withdrawDescription} onChange={e=>setWithdrawDescription(e.target.value)} placeholder="Contoh: Penarikan laba / penggajian periode 10 hari"/></label>
     </div>
     <button className="primary-button" disabled={saving||!withdrawDate||!withdrawAccount||!withdrawAmount||Number(withdrawAmount)<=0||!withdrawDescription.trim()||Number(withdrawAmount)>Number(summary.available_profit??0)} onClick={()=>void withdraw()}>Catat Penarikan</button>
    </section>
    <section className="panel">
-    <h3 className="panel-title">Closebook 10 Hari</h3>
-    <p className="panel-copy">Periode maksimal 10 hari kalender dan tidak boleh tumpang tindih. Closebook menghitung omzet, HPP, dan laba periode; beban operasional ERP tidak ditambahkan.</p>
+    <h3 className="panel-title">Tutup Buku 10 Hari</h3>
+    <p className="panel-copy">Periode paling lama 10 hari kalender dan tidak boleh bertumpang tindih. Proses tutup buku menghitung omzet, harga pokok, dan laba periode; beban usaha tidak ditambahkan.</p>
     <div className="form-grid">
      <label className="field">Mulai<input type="date" value={closeStart} onChange={e=>setCloseStart(e.target.value)}/></label>
      <label className="field">Sampai<input type="date" min={closeStart} value={closeEnd} onChange={e=>setCloseEnd(e.target.value)}/></label>
