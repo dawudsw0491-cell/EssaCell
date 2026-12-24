@@ -335,7 +335,7 @@ export default function StockInputPage() {
         }))
       };
 
-      const { data, error: saveError } = await supabase.rpc("save_stock_input", { p_payload: payload });
+      const { error: saveError } = await supabase.rpc("save_stock_input", { p_payload: payload });
       if (saveError) throw saveError;
       setMessage("Penerimaan berhasil disimpan. Data unit tercatat pada Stock Balance.");
       setItems([blankItem()]);
