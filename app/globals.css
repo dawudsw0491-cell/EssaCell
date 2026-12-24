@@ -1053,6 +1053,31 @@ body{
 }
 .panel-title{color:#173b60!important}
 .panel-copy{color:#60758d!important}
+.accounting-page{color:#183b60}
+.accounting-page .page-description,
+.accounting-page .panel-copy{color:#60758d!important}
+.accounting-page .panel-title,
+.accounting-page h3.panel-title{color:#173b60!important}
+.accounting-page .field{color:#334b63!important}
+.accounting-page .field input,
+.accounting-page .field select{
+ background:#ffffff!important;
+ border-color:#cbd8e5!important;
+ color:#172b42!important;
+}
+.accounting-page .field input::placeholder{color:#718198!important;opacity:1}
+.accounting-page .field input:focus,
+.accounting-page .field select:focus{
+ border-color:#477eaf!important;
+ box-shadow:0 0 0 3px rgba(71,126,175,.16)!important;
+}
+.accounting-page .balance-table th{background:#1d3b59;color:#f5f8fc}
+.accounting-page .balance-table td{color:#263f58}
+.accounting-page .balance-table td strong{color:#173b60}
+.accounting-page .balance-subtext{color:#60758d}
+.accounting-page .balance-subtext small,
+.accounting-page .balance-subtext span{color:#60758d}
+.accounting-page .balance-table details summary{color:#245b91}
 .module-card{
   background:linear-gradient(145deg,#1b3c5b,#17334f);
   border:1px solid #355574;
