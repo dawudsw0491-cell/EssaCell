@@ -1089,16 +1089,23 @@ body{
 .main-area .content.accounting-page .balance-subtext span{color:#60758d}
 .main-area .content.accounting-page .balance-table details summary{color:#245b91}
 .main-area .content.accounting-page .accounting-journal-list{display:grid;gap:16px}
-.main-area .content.accounting-page .accounting-journal-entry{min-width:0;padding:15px;border:1px solid #d7e3ef;border-radius:10px;background:#fff}
-.main-area .content.accounting-page .accounting-journal-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.main-area .content.accounting-page .accounting-journal-entry{min-width:0;padding:12px;border:1px solid #d7e3ef;border-radius:10px;background:#fff}
+.main-area .content.accounting-page .accounting-journal-scroll{width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.main-area .content.accounting-page .accounting-journal-scroll:hover,
+.main-area .content.accounting-page .accounting-journal-scroll:focus-within{scrollbar-color:#9aafc4 transparent}
+.main-area .content.accounting-page .accounting-journal-scroll::-webkit-scrollbar{height:5px}
+.main-area .content.accounting-page .accounting-journal-scroll::-webkit-scrollbar-track{background:transparent}
+.main-area .content.accounting-page .accounting-journal-scroll::-webkit-scrollbar-thumb{background:transparent;border-radius:99px}
+.main-area .content.accounting-page .accounting-journal-scroll:hover::-webkit-scrollbar-thumb,
+.main-area .content.accounting-page .accounting-journal-scroll:focus-within::-webkit-scrollbar-thumb{background:#9aafc4}
+.main-area .content.accounting-page .accounting-journal-meta{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:14px;margin-bottom:12px;min-width:930px}
 .main-area .content.accounting-page .accounting-journal-meta>div{display:grid;align-content:start;gap:5px;min-width:0}
 .main-area .content.accounting-page .accounting-journal-meta span{color:#60758d;font-size:10px;font-weight:600}
 .main-area .content.accounting-page .accounting-journal-meta strong{color:#173b60;font-size:11px;font-weight:700;line-height:1.45;overflow-wrap:anywhere;text-decoration:none}
-.main-area .content.accounting-page .accounting-journal-lines{min-width:620px}
+.main-area .content.accounting-page .accounting-journal-lines{min-width:930px}
 .main-area .content.accounting-page .accounting-journal-lines td,
 .main-area .content.accounting-page .accounting-journal-lines td strong{text-decoration:none}
-@media(max-width:900px){.main-area .content.accounting-page .accounting-journal-meta{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.main-area .content.accounting-page .accounting-journal-entry{padding:11px}.main-area .content.accounting-page .accounting-journal-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:600px){.main-area .content.accounting-page .accounting-journal-entry{padding:10px}}
 .module-card{
   background:linear-gradient(145deg,#1b3c5b,#17334f);
   border:1px solid #355574;
