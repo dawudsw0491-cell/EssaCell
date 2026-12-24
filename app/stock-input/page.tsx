@@ -29,6 +29,7 @@ export default function StockInputPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [variants, setVariants] = useState<Variant[]>([]);
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
+  const [qtyDraft, setQtyDraft] = useState<Record<string, string>>({});
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
   const [fundingSource, setFundingSource] = useState<"OPENING_STOCK" | "CAPITAL_CASH" | "CAPITAL_BANK">("OPENING_STOCK");
   const [sourceName, setSourceName] = useState("");
@@ -240,7 +241,16 @@ export default function StockInputPage() {
   }, [scannerTarget]);
 
   function updateItem(key: string, patch: Partial<ReceiptItem>) {
+    if (patch.units) setQtyDraft(current => ({ ...current, [key]: String(patch.units!.length) }));
     setItems(current => current.map(item => item.key === key ? { ...item, ...patch } : item));
+  }
+
+  function removeUnit(key: string, index: number) {
+    const item = items.find(row => row.key === key);
+    if (!item || item.units.length <= 1) return;
+    const nextUnits = item.units.filter((_unit, unitIndex) => unitIndex !== index);
+    setItems(current => current.map(row => row.key === key ? { ...row, units: nextUnits } : row));
+    setQtyDraft(current => ({ ...current, [key]: String(nextUnits.length) }));
   }
 
   function updateItemQty(key: string, rawQty: string) {
@@ -264,6 +274,7 @@ export default function StockInputPage() {
           : [...item.units, ...Array.from({ length: qty - item.units.length }, blankUnit)]
       };
     }));
+    setQtyDraft(current => ({ ...current, [key]: rawQty }));
   }
 
   function updateUnit(key: string, index: number, field: keyof UnitRow, value: string) {
@@ -449,7 +460,7 @@ export default function StockInputPage() {
               <div className="panel-heading" style={{ marginTop: 22 }}>
                 <h3 className="panel-title">Identitas unit dan harga modal</h3>
                 <div className="unit-quantity-control">
-                  <label className="field">Qty unit<input type="number" min="1" max="100" step="1" value={item.units.length} onChange={e => updateItemQty(item.key, e.target.value)} /></label>
+                  <label className="field">Qty unit<input type="text" inputMode="numeric" pattern="[0-9]*" value={qtyDraft[item.key] ?? String(item.units.length)} onFocus={e => e.currentTarget.select()} onChange={e => { const value = e.target.value.replace(/\\D/g, ""); setQtyDraft(current => ({ ...current, [item.key]: value })); if (value) updateItemQty(item.key, value); }} onBlur={() => { const value = qtyDraft[item.key] ?? ""; if (!value || Number(value) < 1 || Number(value) > 100) setQtyDraft(current => ({ ...current, [item.key]: String(item.units.length) })); }} /></label>
                 </div>
               </div>
               <div className="unit-list">
@@ -457,7 +468,8 @@ export default function StockInputPage() {
                   <div className="unit-row" key={unitIndex}>
                     <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(item.key, unitIndex, "identifier_type", e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
                     <div className="field unit-identity-field"><span>IMEI / Serial Number</span><div className="unit-identity-control"><input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" /><button className="secondary-button" type="button" aria-label="Buka kamera untuk scan IMEI atau Serial Number" title="Scan barcode" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style={{ fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" }}><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M8 3h8"/></svg></button></div></div>
-                    <label className="field">Harga modal (Rp)<input required type="number" min="0" step="1" value={unit.unit_cost} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value)} placeholder="0" /></label>
+                    <label className="field">Harga modal (Rp)<input required type="text" inputMode="numeric" pattern="[0-9]*" value={unit.unit_cost} onFocus={e => e.currentTarget.select()} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", e.target.value.replace(/\\D/g, ""))} placeholder="0" /></label>
+                    <button className="remove-button compact-remove-button unit-remove-button" type="button" disabled={item.units.length === 1} onClick={() => removeUnit(item.key, unitIndex)}>Hapus unit</button>
                   </div>
                 ))}
               </div>
