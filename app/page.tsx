@@ -17,7 +17,7 @@ function ProductList({title,caption,items,units}:{title:string;caption:string;it
 }
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
- const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockValue:0,stockUnits:0,stockSkus:0,capital:0,cash:0,bank:0,totalAssets:0});
+ const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockValue:0,stockUnits:0,stockSkus:0,capital:0,cash:0,bank:0,ownerCash:0,ownerBank:0,totalAssets:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
@@ -89,7 +89,7 @@ export default function HomePage(){
   const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
   if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[];
-  setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockValue:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0),stockUnits:units.length,stockSkus:new Set(units.map(x=>x.variant_id).filter(Boolean)).size,capital:Number((accounting.data as any)?.capital??0),cash:Number((accounting.data as any)?.cash??0),bank:Number((accounting.data as any)?.bank??0),totalAssets:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0)+Number((accounting.data as any)?.cash??0)+Number((accounting.data as any)?.bank??0)+Number((accounting.data as any)?.other_assets??0)});
+  setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockValue:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0),stockUnits:units.length,stockSkus:new Set(units.map(x=>x.variant_id).filter(Boolean)).size,capital:Number((accounting.data as any)?.capital??0),cash:Number((accounting.data as any)?.cash??0),bank:Number((accounting.data as any)?.bank??0),ownerCash:Number((accounting.data as any)?.owner_cash??0),ownerBank:Number((accounting.data as any)?.owner_bank??0),totalAssets:units.reduce((sum,x)=>sum+Number(x.acquisition_cost??0),0)+Number((accounting.data as any)?.cash??0)+Number((accounting.data as any)?.bank??0)+Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0)+Number((accounting.data as any)?.other_assets??0)});
   if(monitoring.data)setMonitor(monitoring.data as Monitoring);
   setLoading(false);
  }void load();return()=>{active=false;};},[db]);
