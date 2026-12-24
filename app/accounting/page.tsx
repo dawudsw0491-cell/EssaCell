@@ -79,7 +79,6 @@ export default function AccountingPage(){
  const displayAccountName=(name:string)=>name.replaceAll("Owner","Pemilik");
  const accountLabel=(code:string)=>displayAccountName(accounts.find(x=>x.code===code)?.name??"");
  return <main className="content accounting-page">
-  <h1 className="page-title">Pembukuan</h1>
   <p className="page-description">Laporan keuangan dan jurnal hanya dapat dibaca. Seluruh pencatatan dilakukan melalui formulir transaksi di bagian bawah halaman.</p>
   {error&&<p className="error-message" role="alert">{error}</p>}
   {message&&<p className="success-message" role="status">{message}</p>}
