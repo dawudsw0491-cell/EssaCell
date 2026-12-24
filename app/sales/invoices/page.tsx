@@ -26,16 +26,13 @@ export default function SalesInvoices(){
    const transactionIds=invoiceRows.map((x:any)=>x.transaction_id);
    if(transactionIds.length){
     const {data:paymentRows,error:paymentError}=await db.from("sales_payment_lines").select("transaction_id,method,amount").in("transaction_id",transactionIds);
-    if(paymentError){setError(paymentError.message);setRows([]);}
+    if(paymentError||tradeinError){setError(paymentError?.message||tradeinError?.message||"Gagal memuat settlement transaksi.");setRows([]);}
     else{
      const paymentByTransaction=new Map<string,number>();
-     for(const payment of paymentRows??[]){
-      paymentByTransaction.set(payment.transaction_id,(paymentByTransaction.get(payment.transaction_id)??0)+Number(payment.amount??0));
-     }
-     setRows(invoiceRows.map((row:any)=>{
-      const paymentTotal=paymentByTransaction.get(row.transaction_id)??0;
-      return {...row,paymentTotal,hasPayment:paymentByTransaction.has(row.transaction_id)};
-     }));
+     for(const payment of paymentRows??[]){paymentByTransaction.set(payment.transaction_id,(paymentByTransaction.get(payment.transaction_id)??0)+Number(payment.amount??0));}
+     const tradeinByTransaction=new Map<string,number>();
+     for(const tradein of tradeinRows??[]){tradeinByTransaction.set(tradein.transaction_id,(tradeinByTransaction.get(tradein.transaction_id)??0)+Number(tradein.trade_in_value??0));}
+     setRows(invoiceRows.map((row:any)=>{const paymentTotal=paymentByTransaction.get(row.transaction_id)??0;const tradeInTotal=tradeinByTransaction.get(row.transaction_id)??0;return {...row,paymentTotal,tradeInTotal,settledTotal:paymentTotal+tradeInTotal,hasSettlement:paymentByTransaction.has(row.transaction_id)||tradeinByTransaction.has(row.transaction_id)};}));
     }
    }else setRows([]);
   }
@@ -63,7 +60,7 @@ export default function SalesInvoices(){
   <section className="invoice-list-section">
    <div className="invoice-list-heading"><strong>Daftar invoice</strong></div>
    {loading?<p className="panel-copy">Memuat invoice...</p>:!rows.length?<p className="panel-copy">Belum ada invoice.</p>:
-    <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th>STATUS</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td>{!x.hasPayment?<span className="sales-mismatch">PEMBAYARAN TIDAK TERVERIFIKASI</span>:Number(x.paymentTotal)<Number(x.sales_transactions?.total_amount??0)?<span className="sales-mismatch">PEMBAYARAN TIDAK LENGKAP</span>:<span className="sales-available">LUNAS</span>}</td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
+    <div className="balance-table-wrap"><table className="invoice-items invoice-list-table"><thead><tr><th>NO. INVOICE</th><th>TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th>STATUS</th><th className="invoice-number-cell">TOTAL</th><th></th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.invoice_number}</strong></td><td>{x.sales_transactions?.transaction_number||"—"}</td><td>{x.sales_transactions?.customer_name||"Umum"}</td><td>{new Date(x.created_at).toLocaleDateString("id-ID")}</td><td>{!x.hasSettlement?<span className="sales-mismatch">PEMBAYARAN TIDAK TERVERIFIKASI</span>:Number(x.settledTotal)<Number(x.sales_transactions?.total_amount??0)?<span className="sales-mismatch">PEMBAYARAN TIDAK LENGKAP</span>:<span className="sales-available">LUNAS</span>}</td><td className="invoice-number-cell">{money(Number(x.sales_transactions?.total_amount||0))}</td><td><Link className="module-link" href={"/sales/invoices/"+x.id}>Buka invoice</Link></td></tr>)}</tbody></table></div>}
   </section>
  </main>;
 }
