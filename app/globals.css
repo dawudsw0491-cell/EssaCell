@@ -2122,3 +2122,4 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .sales-scanner-dialog .sales-payment-heading{margin-top:0}
 .sales-scanner-dialog .sales-payment-heading h3{margin:0;font-size:15px}
 @media(max-width:520px){.sales-identifier-input{grid-template-columns:minmax(0,1fr) auto}.sales-identifier-input .secondary-button{padding:8px;font-size:10px}}
+.stock-input-page input[type="number"]{-moz-appearance:textfield;appearance:textfield}.stock-input-page input[type="number"]::-webkit-inner-spin-button,.stock-input-page input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
