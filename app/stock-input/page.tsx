@@ -374,7 +374,7 @@ export default function StockInputPage() {
           <h2 className="panel-title">Informasi unit fisik</h2>
           <div className="form-grid">
             <label className="field">Sumber barang
-              <select value={sourceType} onChange={e => { const value = e.target.value as typeof sourceType; setSourceType(value);  }}>
+              <select value={sourceType} onChange={e => { const value = e.target.value as typeof sourceType; setSourceType(value); setFundingOrigin(""); setFundingMethod(""); }}>
                 <option value="SUPPLIER">Supplier</option><option value="CUSTOMER_BUYBACK">Pembelian dari pelanggan</option><option value="OTHER">Stok awal toko</option>
               </select>
             </label>
