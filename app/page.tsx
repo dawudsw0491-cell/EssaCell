@@ -115,10 +115,10 @@ export default function HomePage(){
    <div className="summary-card-heading"><span className="summary-label">Modal Owner</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.4 8.5-4.4M12 12.1V21M7.5 5.3l9 4.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.capital)}</strong><small>Saldo ekuitas akun Modal (3000)</small>
   </article>
-  <article className="dashboard-summary-card">
-   <div className="summary-card-heading"><span className="summary-label">Persediaan</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.4 8.5-4.4M12 12.1V21"/></svg></span></div>
-   <strong className="summary-value">{loading?"Memuat...":money(stats.stockValue)}</strong>
-   <small>{loading?"—":stats.stockUnits.toLocaleString("id-ID")+" unit · "+stats.stockSkus.toLocaleString("id-ID")+" SKU"}</small>
+  <article className="dashboard-summary-card dashboard-summary-dual">
+   <div className="summary-card-heading"><span className="summary-label">Stok Keseluruhan</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.4 8.5-4.4M12 12.1V21"/></svg></span></div>
+   <div><span>Jumlah Unit</span><strong>{loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")+" Unit · "+stats.stockSkus.toLocaleString("id-ID")+" SKU"}</strong></div>
+   <div><span>Nilai HPP</span><strong>{loading?"Memuat...":money(stats.stockValue)}</strong></div>
   </article>
   <article className="dashboard-summary-card">
    <div className="summary-card-heading"><span className="summary-label">Bank</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h18L12 4 3 9Z"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span></div>
