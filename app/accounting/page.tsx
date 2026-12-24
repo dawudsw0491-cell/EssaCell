@@ -20,7 +20,6 @@ export default function AccountingPage(){
  const [journals,setJournals]=useState<any[]>([]);
  const [journalLines,setJournalLines]=useState<Record<string,any[]>>({});
  const [closebooks,setClosebooks]=useState<any[]>([]);
- const [expenses,setExpenses]=useState<any[]>([]);
  const [withdrawals,setWithdrawals]=useState<any[]>([]);
  const [capitalDate,setCapitalDate]=useState(today()),[capitalAccount,setCapitalAccount]=useState(""),[capitalAmount,setCapitalAmount]=useState(""),[capitalDescription,setCapitalDescription]=useState("Setoran modal pemilik");
  const [closeStart,setCloseStart]=useState(today()),[closeEnd,setCloseEnd]=useState(tenDayEnd());
@@ -29,19 +28,18 @@ export default function AccountingPage(){
 
  const load=useCallback(async()=>{
   setLoading(true);setError("");
-  const [s,j,e,w,cb,a,lines]=await Promise.all([
+  const [s,j,w,cb,a,lines]=await Promise.all([
    db.rpc("get_accounting_summary"),
    db.from("accounting_journals").select("id,journal_number,journal_date,description,source_type,status,created_at").order("created_at",{ascending:false}).limit(100),
-   db.from("accounting_expenses").select("*").order("expense_date",{ascending:false}).limit(100),
    db.from("accounting_profit_withdrawals").select("*").order("withdrawal_date",{ascending:false}).limit(100),
    db.from("accounting_closebooks").select("*").order("period_end",{ascending:false}).limit(50),
    db.from("accounting_accounts").select("code,name,account_type").order("code"),
    db.from("accounting_journal_lines").select("journal_id,account_code,debit,credit,memo,accounting_accounts(name),accounting_journals!inner(status)")
   ]);
-  const fail=s.error||j.error||e.error||w.error||cb.error||a.error||lines.error;
+  const fail=s.error||j.error||w.error||cb.error||a.error||lines.error;
   if(fail)setError(fail.message);
   else{
-   setSummary(s.data??{});setJournals(j.data??[]);setExpenses(e.data??[]);setWithdrawals(w.data??[]);setClosebooks(cb.data??[]);setAccounts(a.data??[]);
+   setSummary(s.data??{});setJournals(j.data??[]);setWithdrawals(w.data??[]);setClosebooks(cb.data??[]);setAccounts(a.data??[]);
    const balances:Record<string,number>={};
    const grouped:Record<string,any[]>={};
    for(const line of (lines.data??[]) as JournalLine[]){
@@ -108,18 +106,12 @@ export default function AccountingPage(){
 
   <section className="panel">
    <div className="panel-heading"><h2 className="panel-title">Riwayat Tutup Buku</h2></div>
-   {closebooks.length===0?<p className="panel-copy">Belum ada periode yang ditutup.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Periode</th><th>Omzet</th><th>Harga Pokok</th><th>Beban</th><th>Laba Bersih</th></tr></thead><tbody>{closebooks.map(x=><tr key={x.id}><td>{x.period_start} – {x.period_end}</td><td>{money(Number(x.revenue))}</td><td>{money(Number(x.cogs))}</td><td>{money(Number(x.expenses))}</td><td>{money(Number(x.net_profit))}</td></tr>)}</tbody></table></div>}
+   {closebooks.length===0?<p className="panel-copy">Belum ada periode yang ditutup.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Periode</th><th>Omzet</th><th>Harga Pokok</th><th>Laba Bersih</th></tr></thead><tbody>{closebooks.map(x=><tr key={x.id}><td>{x.period_start} – {x.period_end}</td><td>{money(Number(x.revenue))}</td><td>{money(Number(x.cogs))}</td><td>{money(Number(x.net_profit))}</td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
    <div className="panel-heading"><h2 className="panel-title">Riwayat Penarikan Laba</h2></div>
    {withdrawals.length===0?<p className="panel-copy">Belum ada penarikan laba.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Nomor Jurnal</th></tr></thead><tbody>{withdrawals.map(x=><tr key={x.id}><td>{x.withdrawal_date}</td><td>{x.description}</td><td>{money(Number(x.amount))}</td><td>{x.journal_id??"—"}</td></tr>)}</tbody></table></div>}
-  </section>
-
-  <section className="panel">
-   <div className="panel-heading"><h2 className="panel-title">Riwayat Beban Operasional</h2></div>
-   <p className="panel-copy">Catatan lama ditampilkan sebagai referensi. Pencatatan beban usaha ESA CELL dikelola di luar sistem ini dan tidak ditambahkan melalui formulir pembukuan.</p>
-   {expenses.length===0?<p className="panel-copy">Belum ada catatan beban pada database.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Kelompok Akun</th><th>Keterangan</th><th>Akun Pembayaran</th><th>Nominal</th></tr></thead><tbody>{expenses.map(x=><tr key={x.id}><td>{x.expense_date}</td><td>{x.category}</td><td>{x.description}</td><td>{x.payment_account}</td><td>{money(Number(x.amount))}</td></tr>)}</tbody></table></div>}
   </section>
 
   <section className="panel">
