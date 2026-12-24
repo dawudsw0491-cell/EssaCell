@@ -25,7 +25,8 @@ export default function SalesInvoices(){
    const invoiceRows=a.data??[];
    const transactionIds=invoiceRows.map((x:any)=>x.transaction_id);
    if(transactionIds.length){
-    const {data:paymentRows,error:paymentError}=await db.from("sales_payment_lines").select("transaction_id,method,amount").in("transaction_id",transactionIds);
+    const [paymentResult,tradeinResult]=await Promise.all([db.from("sales_payment_lines").select("transaction_id,method,amount").in("transaction_id",transactionIds),db.from("sales_tradeins").select("transaction_id,trade_in_value").in("transaction_id",transactionIds)]);
+    const paymentRows=paymentResult.data;const paymentError=paymentResult.error;const tradeinRows=tradeinResult.data;const tradeinError=tradeinResult.error;
     if(paymentError||tradeinError){setError(paymentError?.message||tradeinError?.message||"Gagal memuat settlement transaksi.");setRows([]);}
     else{
      const paymentByTransaction=new Map<string,number>();
