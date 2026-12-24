@@ -1,0 +1,1 @@
+create policy "sales_tradeins_active_read" on public.sales_tradeins for select to authenticated using (exists (select 1 from public.user_profiles p where p.user_id=(select auth.uid()) and p.is_active));
