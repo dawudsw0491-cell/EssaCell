@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-type Product = { id: string; name: string; brand: string; condition: item.condition | "SECOND" };
+type Product = { id: string; name: string; brand: string; condition: "NEW" | "SECOND" };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type UnitRow = { identifier: string; identifier_type: "IMEI" | "SN"; unit_cost: string };
 type ReceiptItem = {
@@ -31,7 +31,8 @@ export default function StockInputPage() {
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
   const [sourceName, setSourceName] = useState("");
-  const [fundingSource, setFundingSource] = useState<"CAPITAL_CASH" | "CAPITAL_BANK" | "OPENING_STOCK">("CAPITAL_CASH");
+  const [fundingOrigin, setFundingOrigin] = useState<"STORE" | "OWNER">("STORE");
+  const [fundingMethod, setFundingMethod] = useState<"CASH" | "BANK">("CASH");
   const [receivedAt, setReceivedAt] = useState(new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -276,8 +277,7 @@ export default function StockInputPage() {
       if (!userId) throw new Error("Silakan login terlebih dahulu.");
       if (items.some(item => item.units.length === 0)) throw new Error("Setiap item produk wajib memiliki minimal satu unit fisik dengan IMEI/SN.");
       if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
-      if (sourceType === "OTHER" && fundingSource !== "OPENING_STOCK") throw new Error("Sumber barang Lainnya hanya digunakan untuk stok awal toko.");
-      if (sourceType !== "OTHER" && fundingSource === "OPENING_STOCK") throw new Error("Supplier dan pembelian dari pelanggan wajib menggunakan pendanaan Kas atau Bank.");
+      
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
       if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(Number(unit.unit_cost)) || Number(unit.unit_cost) < 0))) {
@@ -304,8 +304,8 @@ export default function StockInputPage() {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
         source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
-        funding_source: fundingSource,
-        funding_account_code: fundingSource === "CAPITAL_CASH" ? "1000" : fundingSource === "CAPITAL_BANK" ? "1010" : null,
+        funding_source: sourceType === "OTHER" ? "OPENING_STOCK" : fundingOrigin + "_" + fundingMethod,
+        funding_account_code: sourceType === "OTHER" ? null : fundingOrigin === "STORE" ? (fundingMethod === "CASH" ? "1000" : "1010") : (fundingMethod === "CASH" ? "1200" : "1210"),
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
           product_id: item.create_product ? null : item.product_id,
@@ -314,7 +314,7 @@ export default function StockInputPage() {
             name: item.product_name.trim().toLocaleUpperCase("id-ID"),
             brand: item.brand.trim().toLocaleUpperCase("id-ID"),
             category: "Lainnya",
-            condition: "NEW"
+            condition: item.condition
           } : null,
           create_variant: item.create_product || item.create_variant,
           variant_id: item.create_product || item.create_variant ? null : item.variant_id,
@@ -373,18 +373,25 @@ export default function StockInputPage() {
           <h2 className="panel-title">Informasi unit fisik</h2>
           <div className="form-grid">
             <label className="field">Sumber barang
-              <select value={sourceType} onChange={e => { const value = e.target.value as typeof sourceType; setSourceType(value); setFundingSource(value === "OTHER" ? "OPENING_STOCK" : fundingSource === "OPENING_STOCK" ? "CAPITAL_CASH" : fundingSource); }}>
+              <select value={sourceType} onChange={e => { const value = e.target.value as typeof sourceType; setSourceType(value);  }}>
                 <option value="SUPPLIER">Supplier</option><option value="CUSTOMER_BUYBACK">Pembelian dari pelanggan</option><option value="OTHER">Stok awal toko</option>
               </select>
             </label>
             <label className="field">Nama sumber / supplier
               <input required value={sourceName} onChange={e => setSourceName(e.target.value.toLocaleUpperCase("id-ID"))} placeholder="NAMA SUPPLIER / PELANGGAN" />
             </label>
-            <label className="field">Sumber pendanaan
-              <select value={fundingSource} onChange={e => setFundingSource(e.target.value as typeof fundingSource)} disabled={sourceType === "OTHER"}>
-                <option value="CAPITAL_CASH">Kas toko</option><option value="CAPITAL_BANK">Bank toko</option><option value="OPENING_STOCK">Stok awal toko</option>
-              </select>
-            </label>
+            {sourceType !== "OTHER" && <>
+              <label className="field">Sumber pendanaan
+                <select value={fundingOrigin} onChange={e => setFundingOrigin(e.target.value as typeof fundingOrigin)}>
+                  <option value="STORE">Saldo Toko</option><option value="OWNER">Modal Owner</option>
+                </select>
+              </label>
+              <label className="field">Bentuk dana
+                <select value={fundingMethod} onChange={e => setFundingMethod(e.target.value as typeof fundingMethod)}>
+                  <option value="CASH">Tunai</option><option value="BANK">Bank</option>
+                </select>
+              </label>
+            </>}
             <label className="field">Tanggal penerimaan
               <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
             </label>
