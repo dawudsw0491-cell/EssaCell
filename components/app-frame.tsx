@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-type NavItem = { label: string; href: string; disabled?: boolean };
+type NavItem = { label: string; href: string; icon: string; disabled?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
 type ActivityCategory = "sales" | "inventory" | "opname" | "accounting";
 type ActivityNotification = {
@@ -21,21 +21,21 @@ type ActivityNotification = {
 };
 
 const navGroups: NavGroup[] = [
-  { label: "Workspace", items: [{ label: "Dashboard", href: "/" }] },
+  { label: "Workspace", items: [{ label: "Dashboard", href: "/", icon: "home" }] },
   {
     label: "Inventory",
     items: [
-      { label: "Stock Input", href: "/stock-input" },
-      { label: "Stock Balance", href: "/stock-balance" },
-      { label: "Stock Opname", href: "/stock-opname" },
-      { label: "Retur", href: "/retur" },
+      { label: "Stock Input", href: "/stock-input", icon: "layers" },
+      { label: "Stock Balance", href: "/stock-balance", icon: "box" },
+      { label: "Stock Opname", href: "/stock-opname", icon: "clipboard" },
+      { label: "Retur", href: "/retur", icon: "return" },
     ],
   },
   {
     label: "Finance",
     items: [
-      { label: "Sales", href: "/sales" },
-      { label: "Accounting", href: "/accounting" },
+      { label: "Sales", href: "/sales", icon: "cart" },
+      { label: "Accounting", href: "/accounting", icon: "book" },
     ],
   },
 ];
@@ -168,6 +168,16 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const [authUserId, setAuthUserId] = useState<string | null>(null);
   const [identity, setIdentity] = useState("Pengguna");
   const [signingOut, setSigningOut] = useState(false);
+  const [sidebarScrollbarVisible, setSidebarScrollbarVisible] = useState(false);
+  const sidebarScrollbarTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revealSidebarScrollbar = useCallback(() => {
+    setSidebarScrollbarVisible(true);
+    if (sidebarScrollbarTimer.current) clearTimeout(sidebarScrollbarTimer.current);
+    sidebarScrollbarTimer.current = setTimeout(() => setSidebarScrollbarVisible(false), 900);
+  }, []);
+  useEffect(() => () => {
+    if (sidebarScrollbarTimer.current) clearTimeout(sidebarScrollbarTimer.current);
+  }, []);
   const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -674,9 +684,9 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <div className="app-route-progress" aria-hidden="true"><span /></div>
-      <aside className="sidebar">
+      <aside className={"sidebar" + (sidebarScrollbarVisible ? " sidebar-scrollbar-visible" : "")} onMouseMove={revealSidebarScrollbar} onScroll={revealSidebarScrollbar}>
         <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
-          
+          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 13.5 20 6l13 7.5v6L20 27 7 19.5z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/><path d="M7 22 20 29.5 33 22v5L20 34.5 7 27z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/></svg></span>
           <span className="brand-copy">
             <span className="brand">ESA CELL</span>
             <span className="brand-workflow"><span>Interprise</span> <strong>Sistem Workflow</strong></span>
@@ -700,7 +710,16 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                     key={item.href}
                     aria-current={isNavActive(pathname, item.href) ? "page" : undefined}
                   >
-                    <span>{item.label}</span>
+                    <span className="nav-item-icon" aria-hidden="true">
+                      {item.icon === "home" ? <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+                      : item.icon === "layers" ? <svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+                      : item.icon === "box" ? <svg viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>
+                      : item.icon === "clipboard" ? <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>
+                      : item.icon === "return" ? <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></svg>
+                      : item.icon === "cart" ? <svg viewBox="0 0 24 24"><path d="M2 3h2l2.5 12h12L21 7H5M9 20h.01M17 20h.01"/></svg>
+                      : <svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8"/></svg>}
+                    </span>
+                    <span className="nav-item-label">{item.label}</span>
                     {isNavActive(pathname, item.href) && <span className="nav-active-dot" aria-hidden="true" />}
                   </Link>
                 )
