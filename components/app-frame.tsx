@@ -28,6 +28,7 @@ const navGroups: NavGroup[] = [
       { label: "Stock Input", href: "/stock-input" },
       { label: "Stock Balance", href: "/stock-balance" },
       { label: "Stock Opname", href: "/stock-opname" },
+      { label: "Retur", href: "/retur" },
     ],
   },
   {
@@ -44,6 +45,7 @@ function pageTitle(path: string) {
   if (path.startsWith("/stock-input")) return "Stock Input";
   if (path.startsWith("/stock-balance")) return "Stock Balance";
   if (path.startsWith("/stock-opname")) return "Stock Opname";
+  if (path.startsWith("/retur")) return "Retur";
   if (path.startsWith("/products/")) return "Product Detail";
   if (path.startsWith("/sales")) return "Sales";
   if (path.startsWith("/accounting")) return "Accounting";
