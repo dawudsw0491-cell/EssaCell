@@ -385,7 +385,7 @@ export default function StockInputPage() {
           <div className="form-grid">
             <label className="field">Sumber pendanaan stok
               <select value={fundingSource} onChange={e => setFundingSource(e.target.value as typeof fundingSource)}>
-                <option value="OPENING_STOCK">Stok Awal Toko</option><option value="CAPITAL_CASH">Pembelian dari Kas Toko</option><option value="CAPITAL_BANK">Pembelian dari Bank Toko</option><option value="OWNER_CASH">Pembelian dari Kas Modal Owner</option><option value="OWNER_BANK">Pembelian dari Bank Modal Owner</option>
+                <option value="OPENING_STOCK">Stok Awal</option><option value="CAPITAL_CASH">Kas Toko</option><option value="CAPITAL_BANK">Bank Toko</option><option value="OWNER_CASH">Kas Owner</option><option value="OWNER_BANK">Bank Owner</option>
               </select>
             </label>
             <label className="field">Sumber barang
