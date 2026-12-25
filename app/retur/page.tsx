@@ -41,6 +41,12 @@ export default function ReturPage(){
  const [error,setError]=useState("");
  const [message,setMessage]=useState("");
 
+ useEffect(()=>{
+  if(!error&&!message)return;
+  const timer=window.setTimeout(()=>{setError("");setMessage("");},4000);
+  return ()=>window.clearTimeout(timer);
+ },[error,message]);
+
  const load=useCallback(async()=>{
   setLoading(true);setError("");
   const [supplierUnitResult,supplierReturnResult,soldResult,customerReturnResult]=await Promise.all([
