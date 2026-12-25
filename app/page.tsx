@@ -144,9 +144,9 @@ export default function HomePage(){
  {error&&<p className="error-message" role="alert">{error}</p>}
  <section className="dashboard-summary" aria-label="Ringkasan dashboard">
   <article className="dashboard-summary-card dashboard-summary-dual">
-   <div className="summary-card-heading"><span className="summary-label">Total Aset</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
+   <div className="summary-card-heading"><span className="summary-label">Modal &amp; Nilai Stok</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.totalAssets)}</strong>
-   <div><span>Kas/Bank Owner</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
+   <div><span>Modal</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
    <div><span>Nilai Stok</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
   </article>
   <article className="dashboard-summary-card">
