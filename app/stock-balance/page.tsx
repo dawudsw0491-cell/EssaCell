@@ -71,12 +71,13 @@ export default function StockBalancePage() {
   useEffect(() => { void loadBalance(); }, [loadBalance]);
 
   const filteredRows = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("id-ID");
+    const normalize = (value: string) => value.toLocaleLowerCase("id-ID").replace(/[^a-z0-9]/g, "");
+    const query = normalize(search);
     if (!query) return rows;
     return rows.filter(({ product, variant, unit }) => [
       product.name, product.brand, unit.unit_sku, variant.sku, variant.network, variant.ram,
       variant.rom, variant.color, variant.warranty_type, unit.identifier_type, unit.identifier
-    ].filter(Boolean).join(" ").toLocaleLowerCase("id-ID").includes(query));
+    ].filter(Boolean).some(value => normalize(String(value)).includes(query)));
   }, [rows, search]);
 
   function openDetail(row: StockRow) {
