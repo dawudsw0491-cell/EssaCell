@@ -676,7 +676,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       <div className="app-route-progress" aria-hidden="true"><span /></div>
       <aside className="sidebar">
         <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
-          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 13.5 20 6l13 7.5v6L20 27 7 19.5z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/><path d="M7 22 20 29.5 33 22v5L20 34.5 7 27z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/></svg></span>
+          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 16.2 24 7l16 9.2v7.1L24 32.5 8 23.3z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 25.2 16 9.2 16-9.2v6.2L24 40.6 8 31.4z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 16.2 8-4.6" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round"/></svg></span>
           <span className="brand-copy">
             <span className="brand">ESA CELL</span>
             <span className="brand-workflow"><span>Interprise</span> <strong>Sistem Workflow</strong></span>
