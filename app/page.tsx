@@ -26,7 +26,7 @@ function ProductList({title,caption,items,units}:{title:string;caption:string;it
 }
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
- const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0});
+ const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
@@ -99,15 +99,15 @@ export default function HomePage(){
    const [today,total,stock,monitoring,accounting]=await Promise.all([
     db.rpc("get_sales_daily_summary",{p_start:window.start.toISOString(),p_end:window.end.toISOString()}),
     db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
-    db.from("inventory_units").select("id").eq("status","AVAILABLE").eq("is_present",true),
+    db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
     db.rpc("get_inventory_product_monitoring",{p_as_of:window.asOf}),
     db.rpc("get_accounting_summary")
    ]);
    if(!active)return;
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
-   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},ownerFunds=Number(financial.capital??0),bookInventory=Number(financial.inventory??0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.available_profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.available_profit??0),stockUnits:units.length,totalAssets:Number(financial.total_assets??0),ownerFunds,storeFunds:Number(financial.store_cash??0)+Number(financial.store_bank??0),physicalAssets:bookInventory,capital:ownerFunds});
+   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},ownerFunds=Number(financial.capital??0),bookInventory=Number(financial.inventory??0),physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.available_profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.available_profit??0),stockUnits:units.length,totalAssets:Number(financial.total_assets??0),ownerFunds,storeFunds:Number(financial.store_cash??0)+Number(financial.store_bank??0),physicalAssets:bookInventory,capital:ownerFunds,stockValuationDifference:bookInventory-physicalInventory});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -153,6 +153,7 @@ export default function HomePage(){
   </div>
  </section>
  {error&&<p className="error-message" role="alert">{error}</p>}
+ {Math.abs(stats.stockValuationDifference)>0.01&&<p className="error-message" role="status">Selisih nilai persediaan: Buku Besar {money(stats.physicalAssets)} · Unit fisik {money(stats.physicalAssets-stats.stockValuationDifference)} · Selisih {money(stats.stockValuationDifference)}. Perlu rekonsiliasi Stock Balance.</p>}
  <section className="dashboard-summary" aria-label="Ringkasan dashboard">
   <article className="dashboard-summary-card dashboard-summary-dual">
    <div className="summary-card-heading"><span className="summary-label">Modal &amp; Nilai Stok</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
