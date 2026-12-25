@@ -16,7 +16,7 @@ type ReceiptItem = {
 const ramOptions = ["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","32GB","64GB"];
 const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"];
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
-const formatMoneyInput = (value: string) => value.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\\d))/g, ",");
+const formatMoneyInput = (value: string) => value.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const parseMoneyInput = (value: string) => Number(value.replace(/,/g, ""));
 const blankItem = (): ReceiptItem => ({
   key: crypto.randomUUID(), condition: "NEW", product_id: "", create_product: false, product_name: "", brand: "",
