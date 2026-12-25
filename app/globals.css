@@ -844,13 +844,16 @@ body{font-weight:var(--font-regular)}
 .sidebar-divider{background:rgba(76,130,184,.16);margin-bottom:13px}
 .sidebar-nav{
   min-height:0;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto;
   scrollbar-width:thin;
   scrollbar-color:transparent transparent;
-  overscroll-behavior:contain;
+  overscroll-behavior-y:contain;
   transition:scrollbar-color .2s ease;
 }
 .sidebar-nav:hover,.sidebar-nav:focus-within{scrollbar-color:rgba(66,119,174,.42) transparent}
-.sidebar-nav::-webkit-scrollbar{width:5px;height:5px}
+.sidebar-nav::-webkit-scrollbar{width:5px;height:0}
 .sidebar-nav::-webkit-scrollbar-thumb{background:transparent;border-radius:9px}
 .sidebar-nav:hover::-webkit-scrollbar-thumb,.sidebar-nav:focus-within::-webkit-scrollbar-thumb{background:rgba(66,119,174,.42)}
 .nav-label{color:#6d87a3;font-weight:700}
