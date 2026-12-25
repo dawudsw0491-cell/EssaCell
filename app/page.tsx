@@ -101,7 +101,7 @@ export default function HomePage(){
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
    const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[];
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockUnits:units.length,totalAssets:Number((accounting.data as any)?.total_assets??0),ownerFunds:Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0),storeFunds:Number((accounting.data as any)?.store_cash??0)+Number((accounting.data as any)?.store_bank??0),physicalAssets:Number((accounting.data as any)?.inventory??0),capital:Number((accounting.data as any)?.capital??0)});
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockUnits:units.length,totalAssets:(Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0)+Number((accounting.data as any)?.inventory??0)),ownerFunds:Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0),storeFunds:Number((accounting.data as any)?.store_cash??0)+Number((accounting.data as any)?.store_bank??0),physicalAssets:Number((accounting.data as any)?.inventory??0),capital:Number((accounting.data as any)?.capital??0)});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
