@@ -99,15 +99,15 @@ export default function HomePage(){
    const [today,total,stock,monitoring,accounting]=await Promise.all([
     db.rpc("get_sales_daily_summary",{p_start:window.start.toISOString(),p_end:window.end.toISOString()}),
     db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
-    db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
+    db.from("inventory_units").select("id").eq("status","AVAILABLE").eq("is_present",true),
     db.rpc("get_inventory_product_monitoring",{p_as_of:window.asOf}),
     db.rpc("get_accounting_summary")
    ]);
    if(!active)return;
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
-   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],liveInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0),ownerFunds=Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockUnits:units.length,totalAssets:ownerFunds+liveInventory,ownerFunds,storeFunds:Number((accounting.data as any)?.store_cash??0)+Number((accounting.data as any)?.store_bank??0),physicalAssets:liveInventory,capital:Number((accounting.data as any)?.capital??0)});
+   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},ownerFunds=Number(financial.capital??0),bookInventory=Number(financial.inventory??0);
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.available_profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.available_profit??0),stockUnits:units.length,totalAssets:Number(financial.total_assets??0),ownerFunds,storeFunds:Number(financial.store_cash??0)+Number(financial.store_bank??0),physicalAssets:bookInventory,capital:ownerFunds});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
