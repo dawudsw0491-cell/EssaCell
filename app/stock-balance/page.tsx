@@ -39,7 +39,7 @@ export default function StockBalancePage() {
       const [productsResult, variantsResult, unitsResult] = await Promise.all([
         db.from("products").select("id,name,brand").order("name"),
         db.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku"),
-        db.from("inventory_units").select("id,product_id,variant_id,unit_sku,identifier_type,identifier,acquisition_cost,status,is_present,received_at,source_receipt_id").eq("status", "AVAILABLE").eq("is_present", true).order("received_at", { ascending: false }).order("id", { ascending: true })
+        db.from("inventory_units").select("id,product_id,variant_id,unit_sku,identifier_type,identifier,acquisition_cost,status,is_present,received_at,created_at,source_receipt_id").eq("status", "AVAILABLE").eq("is_present", true).order("received_at", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: false })
       ]);
       if (productsResult.error) throw productsResult.error;
       if (variantsResult.error) throw variantsResult.error;
