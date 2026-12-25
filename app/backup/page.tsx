@@ -1,48 +1,59 @@
 "use client";
 
+const sheets = [
+  ["Ringkasan", "Ikhtisar persediaan, penjualan, nilai aset, dan saldo keuangan."],
+  ["Master Produk", "Data produk dan varian sebagai acuan identitas unit."],
+  ["Penerimaan Stok", "Nomor penerimaan, sumber barang, dan rincian penerimaan."],
+  ["Unit Persediaan", "Identitas IMEI/SN, SKU, HPP, dan status setiap unit."],
+  ["Pergerakan Stok", "Riwayat masuk, keluar, penjualan, dan retur per unit."],
+  ["Penjualan", "Transaksi, rincian barang, harga jual, dan pembayaran."],
+  ["Retur", "Retur pelanggan dan supplier beserta nilai pengembaliannya."],
+  ["Akuntansi", "Jurnal, modal, arus kas, dan penarikan laba."],
+  ["Stock Opname", "Sesi pemeriksaan fisik dan hasil penyesuaian."]
+];
+
 export default function BackupPage() {
   return (
-    <main className="content maintenance-page">
+    <main className="content">
       <section className="panel" style={{ marginTop: 0 }}>
         <div className="panel-heading">
           <div>
             <h2 className="panel-title">Cadangkan Database</h2>
-            <p className="panel-copy">Cadangan data ESA CELL disusun dalam lembar yang saling terhubung untuk dibuka dan diolah melalui Google Sheets.</p>
+            <p className="panel-copy">Cadangan ESA CELL dirancang sebagai satu buku Google Sheets dengan lembar data yang saling terhubung.</p>
           </div>
         </div>
-        <div className="maintenance-status">
-          <span className="maintenance-status-dot" />
-          <div>
-            <strong>Integrasi Google Sheets belum tersambung</strong>
-            <p className="panel-copy">Pembuatan lembar Google Sheets dan pengunduhan cadangan belum diaktifkan. Tidak ada cadangan yang dibuat pada halaman ini.</p>
-          </div>
+        <div className="stat-grid" style={{ gridTemplateColumns: "repeat(3,minmax(0,1fr))", marginTop: 16 }}>
+          <article className="stat-card"><span className="stat-label">Bentuk cadangan</span><div className="stat-value">Google Sheets</div></article>
+          <article className="stat-card"><span className="stat-label">Hubungan data</span><div className="stat-value">Antarlembar</div></article>
+          <article className="stat-card"><span className="stat-label">Status koneksi</span><div className="stat-value">Belum terhubung</div></article>
+        </div>
+        <p className="error-message" style={{ marginTop: 16, textAlign: "left" }}>
+          Google Sheets dan Google Drive belum diotorisasi pada aplikasi. Karena itu, pembuatan cadangan dan unduhan belum dapat dijalankan.
+        </p>
+        <div className="submit-row" style={{ justifyContent: "flex-start", marginBottom: 0 }}>
+          <button className="primary-button" type="button" disabled>Cadangkan dan unduh</button>
         </div>
       </section>
       <section className="panel">
-        <h2 className="panel-title">Rancangan lembar cadangan</h2>
-        <p className="panel-copy">Setiap lembar akan memiliki hubungan berdasarkan ID transaksi, produk, varian, dan unit. Ringkasan akan memakai rumus yang membaca data dari lembar sumber.</p>
-        <div className="maintenance-sheet-grid">
-          {[
-            ["Ringkasan", "Ikhtisar jumlah data, persediaan, penjualan, dan nilai keuangan."],
-            ["Master Produk", "Produk dan varian sebagai acuan data persediaan."],
-            ["Penerimaan & Unit", "Penerimaan stok dan identitas IMEI/SN setiap unit."],
-            ["Pergerakan Stok", "Riwayat perubahan stok yang terhubung ke unit dan transaksi."],
-            ["Penjualan", "Transaksi, rincian unit terjual, dan metode pembayaran."],
-            ["Retur", "Retur pelanggan dan supplier beserta nilai pengembaliannya."],
-            ["Akuntansi", "Jurnal, rincian debit-kredit, modal, dan penarikan laba."],
-            ["Stock Opname", "Sesi, hasil hitung, dan selisih persediaan."]
-          ].map(([title,description]) => (
-            <article className="maintenance-sheet-card" key={title}>
-              <strong>{title}</strong>
-              <span>{description}</span>
+        <div className="panel-heading">
+          <div>
+            <h2 className="panel-title">Susunan lembar cadangan</h2>
+            <p className="panel-copy">Ringkasan menggunakan rumus dari lembar sumber. Hubungan antarlembar memakai ID transaksi, ID produk, ID varian, dan ID unit.</p>
+          </div>
+        </div>
+        <div className="module-grid">
+          {sheets.map(([title, description], index) => (
+            <article className="module-card" key={title}>
+              <span className="module-index">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
             </article>
           ))}
         </div>
       </section>
       <section className="panel">
-        <h2 className="panel-title">Koneksi yang diperlukan</h2>
-        <p className="panel-copy">Agar sistem dapat membuat Google Sheets langsung di Google Drive dan mengunduhnya, aplikasi memerlukan otorisasi Google Sheets/Drive melalui OAuth atau layanan backend yang terhubung ke akun Google. Koneksi tersebut belum tersedia pada integrasi aplikasi saat ini.</p>
-        <button className="primary-button" type="button" disabled>Cadangkan dan unduh</button>
+        <h2 className="panel-title">Rumus dan keterkaitan data</h2>
+        <p className="panel-copy">Rumus akan ditempatkan pada lembar Ringkasan dan kolom perhitungan yang relevan, bukan menggantikan data sumber. Nilai persediaan, jumlah unit tersedia, omzet, HPP, laba, dan saldo jurnal dihitung dari lembar transaksi terkait.</p>
       </section>
     </main>
   );
