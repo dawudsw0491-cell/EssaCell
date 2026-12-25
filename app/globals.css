@@ -711,7 +711,8 @@ body{font-weight:var(--font-regular)}
 .sidebar-footer{padding:14px 11px 5px;border-top:1px solid rgba(80,132,184,.25)}
 .sidebar-footer-label{font-size:10px;letter-spacing:.06em;color:#e0efff;font-weight:700}
 .sidebar-footer-copy{font-size:10px;letter-spacing:.02em;color:#91a9c4}
-.main-area{min-width:0;min-height:calc(100vh - 132px)}
+@media(max-width:760px){
+  .main-area{min-width:0;min-height:calc(100vh - 132px)}
   .topbar{position:relative;top:auto;height:auto;min-height:60px;padding:9px 13px;gap:8px}
   .topbar-user{gap:6px}
   .user-profile{gap:6px;padding:4px 7px 4px 4px}
