@@ -2036,6 +2036,8 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .retur-page .panel-copy{color:#526b86!important}
 .retur-page .field{color:#243b53}
 .retur-page .field input,.retur-page .field select{background:#ffffff;border-color:#b8c9da;color:#24364b}
+.retur-page input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.retur-page input[type="number"]::-webkit-inner-spin-button,.retur-page input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .retur-page .field input::placeholder{color:#647b91;opacity:1}
 .retur-page .balance-table th{background:#1b3551;color:#ffffff}
 .retur-page .balance-table td{background:#ffffff;border-color:#d4dfeb;color:#24364b}
