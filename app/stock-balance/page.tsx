@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
-type ReceiptSource = { id: string; receipt_number: string; source_type: string; source_name: string; funding_source: string; funding_account_code: string | null };\ntype Unit = { id: string; product_id: string; variant_id: string; unit_sku: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string; source_receipt_id: string | null };
+type ReceiptSource = { id: string; receipt_number: string; source_type: string; source_name: string; funding_source: string; funding_account_code: string | null };
+type Unit = { id: string; product_id: string; variant_id: string; unit_sku: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string; source_receipt_id: string | null };
 type StockRow = { product: Product; variant: Variant; unit: Unit; receipt: ReceiptSource | null };
 
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
