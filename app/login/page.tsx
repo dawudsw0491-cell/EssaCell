@@ -15,11 +15,11 @@ export default function LoginPage(){
  }catch(err){setError(err instanceof Error?err.message:"Login gagal.");}finally{setBusy(false);}}
  return <main className="login-shell"><form className="login-card" onSubmit={submit}>
   <div className="login-brand">ESA CELL</div>
-  <div className="login-brand-tagline"><span>Interprise</span> <strong>Sistem Workflow</strong></div>
-  <label className="field">ID / Username<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="ID atau username"/></label>
-  <label className="field">Password<input type="password" inputMode="text" autoComplete="current-password" minLength={4} maxLength={4} required value={password} onChange={e=>setPassword(e.target.value.slice(0,4))} placeholder="Contoh: 1234"/></label>
+  <div className="login-brand-tagline"><span>Sistem</span> <strong>Kasir & Persediaan</strong></div>
+  <label className="field">ID / Nama Pengguna<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="ID atau username"/></label>
+  <label className="field">Kata Sandi<input type="password" inputMode="text" autoComplete="current-password" minLength={4} maxLength={4} required value={password} onChange={e=>setPassword(e.target.value.slice(0,4))} placeholder="Contoh: 1234"/></label>
   {error&&<p className="error-message" role="alert">{error}</p>}<button className="primary-button login-submit" disabled={busy||password.length!==4}>{busy?"Memverifikasi...":"Login"}</button>
-  <p className="login-footnote">Belum memiliki akun? <Link href="/setup">Create Account</Link></p>
+  <p className="login-footnote">Belum memiliki akun? <Link href="/setup">Buat Akun</Link></p>
   <div className="login-brand-subtitle">Powered by HexaCore</div>
  </form></main>;
 }
