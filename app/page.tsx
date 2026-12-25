@@ -26,7 +26,7 @@ function ProductList({title,caption,items,units}:{title:string;caption:string;it
 }
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
- const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,capital:0});
+ const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
@@ -101,7 +101,7 @@ export default function HomePage(){
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
    const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[];
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockUnits:units.length,totalAssets:Number((accounting.data as any)?.total_assets??0),capital:Number((accounting.data as any)?.capital??0)});
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockUnits:units.length,totalAssets:Number((accounting.data as any)?.total_assets??0),ownerFunds:Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0),storeFunds:Number((accounting.data as any)?.store_cash??0)+Number((accounting.data as any)?.store_bank??0),physicalAssets:Number((accounting.data as any)?.inventory??0)+Number((accounting.data as any)?.other_assets??0),capital:Number((accounting.data as any)?.capital??0)});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -143,9 +143,12 @@ export default function HomePage(){
  </section>
  {error&&<p className="error-message" role="alert">{error}</p>}
  <section className="dashboard-summary" aria-label="Ringkasan dashboard">
-  <article className="dashboard-summary-card">
+  <article className="dashboard-summary-card dashboard-summary-dual">
    <div className="summary-card-heading"><span className="summary-label">Total Aset</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.totalAssets)}</strong>
+   <div><span>Kas/Bank Owner</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
+   <div><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.storeFunds)}</strong></div>
+   <div><span>Aset Fisik</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
   </article>
   <article className="dashboard-summary-card">
    <div className="summary-card-heading"><span className="summary-label">Stok Keseluruhan</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.4 8.5-4.4M12 12.1V21M7.5 5.3l9 4.5"/></svg></span></div>
