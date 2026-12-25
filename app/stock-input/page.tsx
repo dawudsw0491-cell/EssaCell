@@ -316,7 +316,7 @@ export default function StockInputPage() {
       const payload = {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
-        funding_source: fundingSource,
+        funding_source: fundingSource === "CAPITAL_CASH" ? "STORE_CASH" : fundingSource === "CAPITAL_BANK" ? "STORE_BANK" : "OPENING_STOCK",
         funding_account_code: fundingSource === "CAPITAL_CASH" ? "1000" : fundingSource === "CAPITAL_BANK" ? "1010" : null,
         source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
