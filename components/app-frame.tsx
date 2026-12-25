@@ -168,16 +168,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const [authUserId, setAuthUserId] = useState<string | null>(null);
   const [identity, setIdentity] = useState("Pengguna");
   const [signingOut, setSigningOut] = useState(false);
-  const [sidebarScrollbarVisible, setSidebarScrollbarVisible] = useState(false);
-  const sidebarScrollbarTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const revealSidebarScrollbar = useCallback(() => {
-    setSidebarScrollbarVisible(true);
-    if (sidebarScrollbarTimer.current) clearTimeout(sidebarScrollbarTimer.current);
-    sidebarScrollbarTimer.current = setTimeout(() => setSidebarScrollbarVisible(false), 900);
-  }, []);
-  useEffect(() => () => {
-    if (sidebarScrollbarTimer.current) clearTimeout(sidebarScrollbarTimer.current);
-  }, []);
   const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -684,7 +674,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <div className="app-route-progress" aria-hidden="true"><span /></div>
-      <aside className={"sidebar" + (sidebarScrollbarVisible ? " sidebar-scrollbar-visible" : "")} onMouseMove={revealSidebarScrollbar} onScroll={revealSidebarScrollbar}>
+      <aside className="sidebar">
         <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
           <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 13.5 20 6l13 7.5v6L20 27 7 19.5z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/><path d="M7 22 20 29.5 33 22v5L20 34.5 7 27z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/></svg></span>
           <span className="brand-copy">
