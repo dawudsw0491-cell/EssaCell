@@ -686,7 +686,7 @@ body{font-weight:var(--font-regular)}
 .brand{color:#f5f9ff;font-family:var(--font-roboto),"Roboto",Arial,sans-serif;font-size:19px;font-weight:700;letter-spacing:.025em;text-shadow:none}
 .brand-workflow{display:block;margin-top:3px;color:#b9d5f0;font-size:11px;font-weight:500;line-height:1.35;text-shadow:none}
 .brand-workflow strong{color:#e5f2ff;font-weight:700}
-.brand-subtitle{margin-top:5px;color:#8ea8c4;font-size:10px;font-weight:400;letter-spacing:.01em;text-transform:none}
+.brand-subtitle{margin-top:5px;color:#fff;-webkit-text-stroke:0;text-shadow:0 1px 2px rgba(0,0,0,.3);font-size:10px;font-weight:500;letter-spacing:.01em;text-transform:none}
 .sidebar-divider{background:linear-gradient(90deg,rgba(66,130,190,.38),rgba(66,130,190,.08));margin:0 5px 16px}
 .sidebar-nav{min-height:0;min-width:0;overflow:visible;scrollbar-width:none}
 .sidebar-nav::-webkit-scrollbar{display:none;width:0;height:0}
@@ -695,7 +695,7 @@ body{font-weight:var(--font-regular)}
 .sidebar.sidebar-scrollbar-visible .sidebar-nav::-webkit-scrollbar-thumb{display:none}
 .nav-group{margin:5px 0 10px}
 .nav-label{display:flex;align-items:center;gap:9px;padding:0 12px;margin:0 0 5px;color:#9ab6d4;font-size:9px;font-weight:700;letter-spacing:.16em}
-.nav-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#35516f,transparent)}
+.nav-label:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,#16baff 0%,#2674e8 38%,rgba(53,81,111,0) 100%);box-shadow:0 0 6px rgba(22,186,255,.28)}
 .nav-item{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:11px;min-height:36px;margin:2px 0;padding:7px 12px;border:1px solid transparent;border-radius:10px;color:#d4e0ee;font-size:12px;font-weight:500;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .14s ease,box-shadow .16s ease}
 .nav-item-icon{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;color:#e1efff}
 .nav-item-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -788,7 +788,7 @@ body{font-weight:var(--font-regular)}
 .sidebar-nav::-webkit-scrollbar{display:none;width:0;height:0}
 .sidebar-nav::-webkit-scrollbar-thumb{background:transparent;border-radius:9px}
 .sidebar.sidebar-scrollbar-visible .sidebar-nav::-webkit-scrollbar-thumb{display:none}
-.nav-label{color:#9ab6d4;font-weight:700}
+.nav-label{color:#d5eaff;font-weight:700;text-shadow:0 0 7px rgba(35,169,255,.18)}
 .nav-item{
   border:1px solid transparent;
   border-radius:11px;
