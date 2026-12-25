@@ -168,7 +168,7 @@
  --danger:#ef4444;
 }
 html,body{background:var(--background);color:var(--foreground)}
-body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 12% 0%,#102746 0%,#091321 48%,#070f1b 100%);color:var(--foreground)}
+body{font-family:var(--font-roboto),"Roboto",Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 12% 0%,#102746 0%,#091321 48%,#070f1b 100%);color:var(--foreground)}
 .app-shell{background:transparent}
 .sidebar{background:linear-gradient(180deg,#0d2037 0%,#0a192b 100%);border-right:1px solid var(--border);box-shadow:none}
 .brand,.login-brand{color:#f4f7fc}
