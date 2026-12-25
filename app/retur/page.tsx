@@ -96,7 +96,7 @@ export default function ReturPage(){
 
  return <main className="content retur-page">
   <section className="panel" style={{marginTop:0}}>
-   <div className="panel-heading"><div><h2 className="panel-title">Retur</h2><p className="panel-copy">Retur supplier memakai HPP pembelian. Retur pelanggan memakai nilai pengembalian manual.</p></div></div>
+   <div className="panel-heading"><div><h2 className="panel-title">Retur</h2><p className="panel-copy">Retur supplier mengikuti harga pembelian pada bukti penerimaan. Retur pelanggan mengikuti nilai pengembalian transaksi penjualan.</p></div></div>
    <div className="form-grid" style={{gridTemplateColumns:"repeat(2,minmax(0,1fr))",marginBottom:18}}>
     <button className={type==="SUPPLIER"?"primary-button":"secondary-button"} type="button" onClick={()=>{setType("SUPPLIER");setSearch("");setError("");}}>Retur Supplier</button>
     <button className={type==="CUSTOMER"?"primary-button":"secondary-button"} type="button" onClick={()=>{setType("CUSTOMER");setSearch("");setError("");}}>Retur Pelanggan</button>
