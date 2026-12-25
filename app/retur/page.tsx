@@ -104,7 +104,7 @@ export default function ReturPage() {
   }
 
   return (
-    <main className="content">
+    <main className="content retur-page">
       <section className="panel" style={{ marginTop: 0 }}>
         <div className="panel-heading"><div><h2 className="panel-title">Retur Supplier</h2><p className="panel-copy">Pilih unit dari penerimaan supplier. Nilai retur dihitung dari HPP aktual setiap IMEI/SN.</p></div></div>
         <label className="field">Cari supplier / produk / SKU / IMEI / SN
