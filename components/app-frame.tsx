@@ -54,12 +54,18 @@ function isNavActive(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
 }
 
-function playActivityNotificationSound() {
+let activityAudioContext: AudioContext | null = null;
+
+async function playActivityNotificationSound() {
   try {
     const AudioContextClass = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
-    const context = new AudioContextClass();
-    if (context.state === "suspended") void context.resume();
+    if (!activityAudioContext || activityAudioContext.state === "closed") {
+      activityAudioContext = new AudioContextClass();
+    }
+    const context = activityAudioContext;
+    if (context.state !== "running") await context.resume();
+    if (context.state !== "running") return;
 
     const now = context.currentTime;
     const notes = [
@@ -88,7 +94,7 @@ function playActivityNotificationSound() {
 
       harmonicEnvelope.gain.setValueAtTime(0.0001, start);
       harmonicEnvelope.gain.exponentialRampToValueAtTime(0.009, start + 0.025);
-      harmonicEnvelope.gain.exponentialRampToValueAtTime(0.0001, end * 1);
+      harmonicEnvelope.gain.exponentialRampToValueAtTime(0.0001, end);
 
       fundamental.connect(envelope);
       harmonic.connect(harmonicEnvelope);
@@ -99,11 +105,8 @@ function playActivityNotificationSound() {
       fundamental.stop(end + 0.02);
       harmonic.stop(end + 0.02);
     });
-
-    window.setTimeout(() => { void context.close(); }, 1900);
-  } catch { /* Audio may be blocked until the user interacts with the page. */ }
+  } catch { /* Browser audio may be unavailable or blocked. */ }
 }
-
 function formatActivityDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Waktu tidak tersedia";
