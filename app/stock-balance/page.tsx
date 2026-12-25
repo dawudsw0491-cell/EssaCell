@@ -28,6 +28,7 @@ export default function StockBalancePage() {
   const [color, setColor] = useState("");
   const [cost, setCost] = useState("");
   const [reason, setReason] = useState("");
+  const [auditHistory, setAuditHistory] = useState<any[]>([]);
 
   const loadBalance = useCallback(async () => {
     setLoading(true);
@@ -80,10 +81,14 @@ export default function StockBalancePage() {
     ].filter(Boolean).some(value => normalize(String(value)).includes(query)));
   }, [rows, search]);
 
-  function openDetail(row: StockRow) {
+  async function openDetail(row: StockRow) {
     setDetail(row);
     setEditing(false);
+    setAuditHistory([]);
     setError("");
+    const { data, error: auditError } = await db.from("inventory_unit_audit").select("action,reason,before_data,after_data,changed_at").eq("inventory_unit_id", row.unit.id).order("changed_at", { ascending: false }).limit(10);
+    if (auditError) setError("Riwayat perubahan gagal dimuat: " + auditError.message);
+    else setAuditHistory(data ?? []);
   }
 
   function openEdit() {
@@ -203,6 +208,10 @@ export default function StockBalancePage() {
                   <div><dt className="panel-copy">Sumber barang</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : detail.receipt.source_type === "SUPPLIER" ? "Supplier" : "Lainnya") + " · " + detail.receipt.source_name : "Tidak tercatat pada data penerimaan"}</dd></div>
                   <div><dt className="panel-copy">Sumber pendanaan</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.funding_source === "OPENING_STOCK" ? "Stok awal toko" : detail.receipt.funding_source === "STORE_CASH" ? "Kas toko" : detail.receipt.funding_source === "STORE_BANK" ? "Bank toko" : detail.receipt.funding_source === "OWNER_CASH" ? "Kas Owner" : detail.receipt.funding_source === "OWNER_BANK" ? "Bank Owner" : detail.receipt.funding_source) : "Tidak tercatat pada data penerimaan"}</dd></div>
                 </dl>
+                <section style={{ margin: "4px 0 18px", borderTop: "1px solid #d8e2ed", paddingTop: 14 }}>
+                  <h3 className="panel-title" style={{ fontSize: 14 }}>Riwayat perubahan</h3>
+                  {auditHistory.length === 0 ? <p className="panel-copy">Belum ada perubahan yang tercatat.</p> : <div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Waktu</th><th>Perubahan</th><th>Harga sebelum</th><th>Harga sesudah</th><th>Alasan</th></tr></thead><tbody>{auditHistory.map((item, index) => <tr key={item.changed_at + "-" + index}><td>{date(item.changed_at)}</td><td>{item.action === "COST_UPDATED" ? "Koreksi harga modal" : "Perubahan data unit"}</td><td>{money(Number(item.before_data?.acquisition_cost ?? 0))}</td><td>{money(Number(item.after_data?.acquisition_cost ?? 0))}</td><td>{item.reason || "—"}</td></tr>)}</tbody></table></div>}
+                </section>
                 <button className="primary-button" type="button" onClick={openEdit}>Edit</button>
               </>
             ) : (
