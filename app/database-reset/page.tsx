@@ -23,12 +23,14 @@ export default function DatabaseResetPage() {
         <div className="panel-heading">
           <div>
             <h2 className="panel-title">Reset Database</h2>
-            <p className="panel-copy">Membersihkan data operasional tanpa mengubah akun login, role, konfigurasi, struktur, dan fungsi sistem.</p>
+            <p className="panel-copy">Membersihkan data operasional tanpa mengubah akun login, role, konfigurasi, struktur, dan fungsi sistem. Proses hanya boleh dilakukan setelah cadangan database penuh berhasil dibuat dan pemulihannya teruji.</p>
           </div>
         </div>
-        <p className="error-message" style={{ marginTop: 16, textAlign: "left" }}>
-          Reset belum diaktifkan. Cadangan yang dapat dipulihkan dan pemeriksaan seluruh relasi tabel wajib selesai sebelum penghapusan data dijalankan.
-        </p>
+        <div className="module-card" style={{ marginTop: 16 }}>
+          <h3>Reset belum dapat dijalankan</h3>
+          <p style={{ minHeight: 0 }}>Buat cadangan database penuh melalui Supabase Dashboard atau Supabase CLI terlebih dahulu. Google Sheets bukan pengganti cadangan database dan otorisasi Google tidak membuka kunci reset.</p>
+          <p style={{ minHeight: 0, marginTop: 10 }}>Setelah cadangan tersedia, pengelola wajib memeriksa isi berkas dan menguji pemulihan pada lingkungan terpisah. Reset tetap dikunci sampai pemeriksaan tabel, relasi, serta pengecualian data sistem selesai.</p>
+        </div>
       </section>
       <section className="panel">
         <div className="panel-heading">
@@ -54,7 +56,8 @@ export default function DatabaseResetPage() {
         <h2 className="panel-title">Pemeriksaan sebelum reset</h2>
         <p className="panel-copy">Reset baru dapat diaktifkan setelah seluruh syarat berikut dipenuhi.</p>
         <ol className="panel-copy" style={{ paddingLeft: 20, lineHeight: 2 }}>
-          <li>Cadangan database berhasil dibuat dan dapat dibuka.</li>
+          <li>Cadangan penuh dibuat melalui Supabase dan berkasnya dapat dibaca.</li>
+          <li>Pemulihan cadangan berhasil diuji pada lingkungan terpisah; akun, role, konfigurasi, dan fungsi sistem tetap utuh.</li>
           <li>Daftar tabel operasional dan tabel yang dipertahankan telah diverifikasi.</li>
           <li>Penghapusan data diuji tanpa menghapus role, konfigurasi, atau fungsi sistem.</li>
           <li>Proses reset berjalan dalam satu transaksi agar kegagalan dapat dibatalkan.</li>
