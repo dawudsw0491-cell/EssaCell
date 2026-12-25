@@ -6,16 +6,16 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 const currentMonth=()=>today().slice(0,7);
 const journalSourceLabel=(source:string)=>{
  const labels:Record<string,string>={
-  OWNER_CAPITAL:"Setoran Modal Owner",
-  STOCK_INPUT:"Penerimaan Stok",
-  STOCK_OPNAME:"Stock Opname",
+  OWNER_CAPITAL:"Setoran Modal Pemilik",
+  STOCK_INPUT:"Barang Masuk",
+  STOCK_OPNAME:"Pemeriksaan Persediaan",
   SALES:"Penjualan",
   PROFIT_WITHDRAWAL:"Penarikan Laba",
   CASH_FLOW:"Perpindahan Kas/Bank",
   CLOSEBOOK:"Tutup Buku",
-  INVESTOR_CAPITAL:"Setoran Modal Investor",
+  INVESTOR_CAPITAL:"Setoran Modal Investor",\n  STOCK_ADJUSTMENT:"Penyesuaian Persediaan",
   OPENING_CAPITAL:"Modal Awal",
-  OPERATING_EXPENSE:"Beban Operasional"
+  OPERATING_EXPENSE:"Beban Operasional",\n  SALES_RETURN:"Retur Penjualan",\n  CASH_WITHDRAWAL:"Pengambilan Dana"
  };
  return labels[source]??source.toLocaleLowerCase("id-ID").replaceAll("_"," ").replace(/\\b\\w/g,char=>char.toLocaleUpperCase("id-ID"));
 };
@@ -28,7 +28,7 @@ export default function AccountingPage(){
  const [cashType,setCashType]=useState<"CASH"|"BANK">("CASH"),[cashAmount,setCashAmount]=useState(""),[cashDate,setCashDate]=useState(today()),[cashNotes,setCashNotes]=useState("");
  const [loading,setLoading]=useState(true),[ledgerLoading,setLedgerLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
  useEffect(()=>{if(!error&&!message)return;const timeout=window.setTimeout(()=>{setError(current=>current===error?"":current);setMessage(current=>current===message?"":current);},5000);return()=>window.clearTimeout(timeout);},[error,message]);
- const load=useCallback(async()=>{setLoading(true);setError("");const [j,w,a]=await Promise.all([db.from("accounting_journals").select("id,journal_number,journal_date,description,source_type,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).range((journalPage-1)*20,journalPage*20-1),db.from("accounting_profit_withdrawals").select("*").order("withdrawal_date",{ascending:false}).limit(100),db.from("accounting_accounts").select("code,name,account_type").order("code")]);const fail=j.error||w.error||a.error;if(fail)setError(fail.message);else{setJournals(j.data??[]);setJournalCount(j.count??0);setWithdrawals(w.data??[]);setAccounts((a.data??[]).filter((account:any)=>["1000","1010","1100","1200","1210","3000","3100","3200","4000","5000"].includes(account.code)).map((account:any)=>account.code==="3100"?{...account,name:"Margin Total"}:account));}setLoading(false);},[db,journalPage]);
+ const load=useCallback(async()=>{setLoading(true);setError("");const [j,w,a]=await Promise.all([db.from("accounting_journals").select("id,journal_number,journal_date,description,source_type,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).range((journalPage-1)*20,journalPage*20-1),db.from("accounting_profit_withdrawals").select("*").order("withdrawal_date",{ascending:false}).limit(100),db.from("accounting_accounts").select("code,name,account_type").order("code")]);const fail=j.error||w.error||a.error;if(fail)setError(fail.message);else{setJournals(j.data??[]);setJournalCount(j.count??0);setWithdrawals(w.data??[]);setAccounts((a.data??[]).filter((account:any)=>["1000","1010","1100","1200","1210","3000","3100","3200","4000","5000","6000"].includes(account.code)).map((account:any)=>account.code==="3100"?{...account,name:"Margin Total"}:account));}setLoading(false);},[db,journalPage]);
  const toggleJournal=useCallback(async(id:string)=>{if(selectedJournal===id){setSelectedJournal(null);return;}setSelectedJournal(id);if(journalLines[id])return;const {data,error}=await db.from("accounting_journal_lines").select("journal_id,account_code,debit,credit,memo,accounting_accounts(name)").eq("journal_id",id).order("account_code");if(error)setError(error.message);else setJournalLines(current=>({...current,[id]:data??[]}));},[db,journalLines,selectedJournal]);
  useEffect(()=>{void load();},[load]);
  useEffect(()=>{let active=true;async function loadDerivedLedger(){const {data,error}=await db.from("sales_transactions").select("id,transaction_number,created_at,total_amount,total_cost,gross_profit").order("created_at",{ascending:true}).limit(10000);if(!active)return;if(error){setError(error.message||"Gagal memuat sumber Buku Besar.");return;}setSalesForLedger(data??[]);}void loadDerivedLedger();return()=>{active=false;};},[db]);
