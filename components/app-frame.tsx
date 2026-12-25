@@ -408,7 +408,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         description: row.receipt_number + " · " + row.source_name,
         detail: [
           "Nomor penerimaan: " + row.receipt_number,
-          "Sumber: " + row.source_type + (row.source_name ? " · " + row.source_name : ""),
+          "Sumber: " + (({ SUPPLIER: "Supplier", CUSTOMER: "Pelanggan", OWNER: "Pemilik" } as Record<string,string>)[row.source_type] ?? row.source_type) + (row.source_name ? " · " + row.source_name : ""),
           "Tanggal penerimaan: " + formatActivityDate(row.received_at ?? row.created_at),
           "Catatan: " + (row.notes || "—"),
           "Rincian unit diterima:",
@@ -460,16 +460,22 @@ export default function AppFrame({ children }: { children: ReactNode }) {
 
     for (const row of (ledger.data ?? []) as any[]) {
       const movementLabels: Record<string, string> = {
-        RETURN: "Pergerakan stok retur",
+        RETURN: "Retur",
         STOCK_ADJUSTMENT: "Penyesuaian stok",
-        REVERSAL: "Pembalikan pergerakan stok",
+        REVERSAL: "Pembatalan pergerakan stok",
+      };
+      const sourceLabels: Record<string, string> = {
+        SUPPLIER_RETURN: "Retur Supplier",
+        CUSTOMER_RETURN: "Retur Pelanggan",
+        SUPPLIER_RETURN_REFUND: "Pengembalian dana supplier",
+        CUSTOMER_RETURN_REFUND: "Pengembalian dana pelanggan",
       };
       events.push({
         id: "ledger:" + row.id,
         category: "inventory",
         title: movementLabels[row.movement_type] ?? "Pergerakan stok",
-        description: row.source_type + " · " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"),
-        detail: ["Jenis pergerakan: " + row.movement_type, "Arah: " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"), "Kuantitas: " + row.quantity + " unit", "Unit ID: " + (row.inventory_unit_id ?? "—"), "Referensi sumber: " + shortReference(row.source_id), "Dicatat pada: Stock Ledger."].join("\n"),
+        description: (sourceLabels[row.source_type] ?? row.source_type) + " · " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"),
+        detail: ["Jenis pergerakan: " + (movementLabels[row.movement_type] ?? row.movement_type), "Arah: " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"), "Kuantitas: " + row.quantity + " unit", "Identitas unit: " + (row.inventory_unit_id ?? "—"), "Nomor referensi: " + shortReference(row.source_id), "Dicatat pada: Catatan Pergerakan Stok."].join("\n"),
         createdAt: row.occurred_at,
         actorId: row.created_by ?? null,
         sourceId: row.source_id ?? row.id,
