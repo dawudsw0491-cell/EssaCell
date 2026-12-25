@@ -237,14 +237,16 @@ begin
             (v_journal,'1100',0,abs(v_delta),'Pengurangan nilai persediaan dari koreksi harga modal');
     end if;
 
-    insert into public.stock_ledger(
-      inventory_unit_id,product_id,variant_id,movement_type,direction,quantity,
-      unit_cost,source_type,source_id,occurred_at,created_by
-    ) values(
-      v_unit.id,v_unit.product_id,v_variant.id,'STOCK_ADJUSTMENT',
-      case when v_delta>0 then 1 else -1 end,1,abs(v_delta),
-      'UNIT_COST_CORRECTION',v_journal,now(),auth.uid()
-    );
+    if v_unit.variant_id is not distinct from v_variant.id then
+      insert into public.stock_ledger(
+        inventory_unit_id,product_id,variant_id,movement_type,direction,quantity,
+        unit_cost,source_type,source_id,occurred_at,created_by
+      ) values(
+        v_unit.id,v_unit.product_id,v_variant.id,'STOCK_ADJUSTMENT',
+        case when v_delta>0 then 1 else -1 end,1,abs(v_delta),
+        'UNIT_COST_CORRECTION',v_journal,now(),auth.uid()
+      );
+    end if;
     update public.accounting_journals set status='POSTED' where id=v_journal;
   end if;
 
