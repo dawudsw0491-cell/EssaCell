@@ -26,10 +26,6 @@ export default function DatabaseResetPage() {
             <p className="panel-copy">Membersihkan data operasional tanpa mengubah akun login, role, konfigurasi, struktur, dan fungsi sistem.</p>
           </div>
         </div>
-        <div className="stat-grid" style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))", marginTop: 16 }}>
-          <article className="stat-card"><span className="stat-label">Data operasional</span><div className="stat-value">Dibersihkan</div></article>
-          <article className="stat-card"><span className="stat-label">Fungsi dan akses</span><div className="stat-value">Dipertahankan</div></article>
-        </div>
         <p className="error-message" style={{ marginTop: 16, textAlign: "left" }}>
           Reset belum diaktifkan. Cadangan yang dapat dipulihkan dan pemeriksaan seluruh relasi tabel wajib selesai sebelum penghapusan data dijalankan.
         </p>
@@ -45,12 +41,12 @@ export default function DatabaseResetPage() {
           <article className="module-card">
             <span className="module-index">DIHAPUS</span>
             <h3>Data operasional</h3>
-            <ul>{clearItems.map(item => <li key={item}>{item}</li>)}</ul>
+            <ul style={{ color: "#d7e4f2", paddingLeft: 20, margin: "12px 0 0", lineHeight: 1.9 }}>{clearItems.map(item => <li key={item}>{item}</li>)}</ul>
           </article>
           <article className="module-card">
             <span className="module-index">DIPERTAHANKAN</span>
             <h3>Data sistem dan akses</h3>
-            <ul>{keepItems.map(item => <li key={item}>{item}</li>)}</ul>
+            <ul style={{ color: "#d7e4f2", paddingLeft: 20, margin: "12px 0 0", lineHeight: 1.9 }}>{keepItems.map(item => <li key={item}>{item}</li>)}</ul>
           </article>
         </div>
       </section>
