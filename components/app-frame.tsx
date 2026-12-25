@@ -280,7 +280,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines] = await Promise.all([
+    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,received_at").order("received_at", { ascending: false }).limit(300),
@@ -290,7 +290,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("inventory_unit_audit").select("id,inventory_unit_id,action,reason,before_data,after_data,changed_by,changed_at").order("changed_at", { ascending: false }).limit(15),
       supabase.from("stock_ledger").select("id,inventory_unit_id,quantity,movement_type,direction,source_type,source_id,created_by,occurred_at").in("movement_type", ["RETURN", "STOCK_ADJUSTMENT", "REVERSAL"]).order("occurred_at", { ascending: false }).limit(15),
       supabase.from("stock_opname_sessions").select("id,opname_number,notes,status,expected_units,counted_units,missing_units,created_by,posted_by,created_at,posted_at").order("created_at", { ascending: false }).limit(15),
-      supabase.from("accounting_expenses").select("id,category,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
       supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").eq("source_type", "OPENING_CAPITAL").order("created_at", { ascending: false }).limit(10),
@@ -300,7 +299,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("stock_opname_lines").select("session_id,product_id,variant_id,identifier,is_counted").limit(500),
     ]);
 
-    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, expenses, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines];
+    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
@@ -497,20 +496,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         actorId: row.posted_by ?? row.created_by ?? null,
         sourceId: row.opname_number ?? row.id,
         href: "/stock-opname",
-      });
-    }
-
-    for (const row of (expenses.data ?? []) as any[]) {
-      events.push({
-        id: "expense:" + row.id,
-        category: "accounting",
-        title: "Pengeluaran dicatat",
-        description: row.category + " · " + formatActivityAmount(row.amount),
-        detail: row.description,
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: "/accounting",
       });
     }
 
