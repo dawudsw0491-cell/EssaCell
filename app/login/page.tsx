@@ -15,7 +15,7 @@ export default function LoginPage(){
  }catch(err){setError(err instanceof Error?err.message:"Login gagal.");}finally{setBusy(false);}}
  return <main className="login-shell"><form className="login-card" onSubmit={submit}>
   <div className="login-brand">ESA CELL</div>
-  <div className="login-brand-tagline"><strong>Sistem Kasir &amp; Persediaan</strong></div>
+  <div className="login-brand-tagline"><span>Interprise</span> <strong>Sistem Workflow</strong></div>
   <label className="field">ID / Nama Pengguna<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="Masukkan ID atau nama pengguna"/></label>
   <label className="field">Kata Sandi<input type="password" inputMode="text" autoComplete="current-password" minLength={4} maxLength={4} required value={password} onChange={e=>setPassword(e.target.value.slice(0,4))} placeholder="Masukkan 4 digit kata sandi"/></label>
   {error&&<p className="error-message" role="alert">{error}</p>}<button className="primary-button login-submit" disabled={busy||password.length!==4}>{busy?"Memverifikasi...":"Masuk"}</button>
