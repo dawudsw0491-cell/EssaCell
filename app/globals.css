@@ -200,9 +200,9 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .module-index{color:#8e8b95}
 .module-link{color:#8bbcff}
 .content:not(.stock-input-page) .field{color:#173454}
-.content:not(.stock-input-page):not(.accounting-page) .field input:not(.scanner-dialog .field input),.content:not(.stock-input-page):not(.accounting-page) .field select:not(.scanner-dialog .field select),.balance-reason-field textarea,.invoice-create-strip select{background:#0b1c30;border-color:#354c67;color:#f1f5fb}
-.content:not(.stock-input-page) .field input::placeholder,.balance-reason-field textarea::placeholder{color:#8293a8}
-.content:not(.stock-input-page):not(.accounting-page) .field input:focus,.content:not(.stock-input-page):not(.accounting-page) .field select:focus,.balance-reason-field textarea:focus{border-color:#6ea8f5;box-shadow:0 0 0 3px #6ea8f522}
+.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .field input:not(.scanner-dialog .field input),.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .field select:not(.scanner-dialog .field select),.balance-reason-field textarea,.invoice-create-strip select{background:#0b1c30;border-color:#354c67;color:#f1f5fb}
+.content:not(.stock-input-page):not(.retur-page) .field input::placeholder,.balance-reason-field textarea::placeholder{color:#8293a8}
+.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .field input:focus,.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .field select:focus,.balance-reason-field textarea:focus{border-color:#6ea8f5;box-shadow:0 0 0 3px #6ea8f522}
 .primary-button,.sales-validate{background:linear-gradient(110deg,#174b88,#2563a8);color:#fff}
 .primary-button:hover,.sales-validate:hover{filter:brightness(1.12)}
 .secondary-button{background:#263f5c;color:#e6edf7}
