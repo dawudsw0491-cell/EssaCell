@@ -13,9 +13,12 @@ const journalSourceLabel=(source:string)=>{
   PROFIT_WITHDRAWAL:"Penarikan Laba",
   CASH_FLOW:"Perpindahan Kas/Bank",
   CLOSEBOOK:"Tutup Buku",
-  INVESTOR_CAPITAL:"Setoran Modal Investor",\n  STOCK_ADJUSTMENT:"Penyesuaian Persediaan",
+  INVESTOR_CAPITAL:"Setoran Modal Investor",
+  STOCK_ADJUSTMENT:"Penyesuaian Persediaan",
   OPENING_CAPITAL:"Modal Awal",
-  OPERATING_EXPENSE:"Beban Operasional",\n  SALES_RETURN:"Retur Penjualan",\n  CASH_WITHDRAWAL:"Pengambilan Dana"
+  OPERATING_EXPENSE:"Beban Operasional",
+  SALES_RETURN:"Retur Penjualan",
+  CASH_WITHDRAWAL:"Pengambilan Dana"
  };
  return labels[source]??source.toLocaleLowerCase("id-ID").replaceAll("_"," ").replace(/\\b\\w/g,char=>char.toLocaleUpperCase("id-ID"));
 };
