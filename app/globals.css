@@ -1893,13 +1893,13 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 .stock-opname-create-button{min-height:34px;margin-top:14px;padding:8px 13px;font-size:12px}
 
 .stock-opname-page .balance-table th{color:#ffffff}
-.stock-opname-page .balance-table td,
-.stock-opname-page .balance-table td strong,
+.stock-opname-page .balance-table td{color:#e6edf7}
+.stock-opname-page .balance-table td strong{color:#ffffff}
 .stock-opname-page .balance-table td span,
-.stock-opname-page .panel-copy,
+.stock-opname-page .panel-copy{color:#b7c7da}
 .stock-opname-page .sales-totals,
 .stock-opname-page .sales-totals span,
-.stock-opname-page .sales-totals strong{color:#24364b}
+.stock-opname-page .sales-totals strong{color:#ffffff}
 .stock-opname-search-field{margin-bottom:14px}
 .stock-opname-search{min-height:42px;background:#ffffff!important;color:#17243b!important;font-weight:600}
 .stock-opname-search::placeholder{color:#64748b;font-style:italic;font-weight:600;opacity:1}
