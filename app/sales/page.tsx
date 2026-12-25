@@ -6,7 +6,7 @@ import {createClient} from "@/lib/supabase/client";
 type Unit={id:string;unit_sku:string|null;identifier_type:"IMEI"|"SN";identifier:string;acquisition_cost:number|string;products:{name:string;brand:string}|null;product_variants:{sku:string;network:string|null;ram:string|null;rom:string|null;color:string|null;warranty_type:string|null}|null};
 type Cart={unit:Unit;price:string};type Pay={key:number;method:"CASH"|"TRANSFER";amount:string};
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
-const formatMoneyInput=(value:string)=>value.replace(/\D/g,"").replace(/\B(?=(\d{3})+(?!\\d))/g,",");
+const formatMoneyInput=(value:string)=>value.replace(/\D/g,"").replace(/\B(?=(\d{3})+(?!\d))/g,",");
 const parseMoneyInput=(value:string)=>Number(value.replace(/,/g,""));
 const variant=(u:Unit)=>[u.product_variants?.network,u.product_variants?.ram,u.product_variants?.rom,u.product_variants?.color,u.product_variants?.warranty_type].filter(Boolean).join(" / ");
 export default function SalesPage(){
