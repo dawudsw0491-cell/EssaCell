@@ -38,6 +38,13 @@ const navGroups: NavGroup[] = [
       { label: "Accounting", href: "/accounting", icon: "book" },
     ],
   },
+  {
+    label: "Pemeliharaan Data",
+    items: [
+      { label: "Cadangkan Database", href: "/backup", icon: "download" },
+      { label: "Reset Database", href: "/database-reset", icon: "refresh" },
+    ],
+  },
 ];
 
 function pageTitle(path: string) {
@@ -49,6 +56,8 @@ function pageTitle(path: string) {
   if (path.startsWith("/products/")) return "Product Detail";
   if (path.startsWith("/sales")) return "Sales";
   if (path.startsWith("/accounting")) return "Accounting";
+  if (path.startsWith("/backup")) return "Cadangkan Database";
+  if (path.startsWith("/database-reset")) return "Reset Database";
   return "Workspace";
 }
 
