@@ -83,7 +83,11 @@ export default function HomePage(){
    setOverviewLoading(false);
   }
   void loadDashboardPanels();
-  return()=>{active=false;};
+  const channel=db.channel("dashboard-payment-mix-live")
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_payment_lines"},()=>{void loadDashboardPanels();})
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_tradeins"},()=>{void loadDashboardPanels();})
+   .subscribe();
+  return()=>{active=false;void db.removeChannel(channel);};
  },[db]);
  useEffect(()=>{
   let active=true;
