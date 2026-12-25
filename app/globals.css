@@ -2046,7 +2046,7 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .sales-page-heading .secondary-button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
 .sales-page .field input,
 .sales-page .field select,
-.sales-page .field textarea{background:#ffffff!important;border-color:#cbd5e1!important;color:#24364b!important;font-weight:600}
+.sales-page .field textarea{background:#ffffff!important;border-color:#cbd5e1!important;color:#24364b!important;font-size:12px!important;font-weight:600}
 .sales-page .field input::placeholder,
 .sales-page .field textarea::placeholder{color:#64748b!important;font-style:italic;font-weight:600;opacity:1}
 .sales-page .panel-title,
