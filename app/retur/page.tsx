@@ -27,6 +27,7 @@ export default function ReturPage() {
   const [search, setSearch] = useState("");
   const [refundReceived, setRefundReceived] = useState(false);
   const [refundAccount, setRefundAccount] = useState<"1000" | "1010">("1000");
+  const [refundTarget, setRefundTarget] = useState<ReturnRow | null>(null);
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -90,15 +91,12 @@ export default function ReturPage() {
   }
 
   async function receiveRefund(item: ReturnRow) {
-    const account = window.prompt("Dana diterima ke akun? Ketik KAS atau BANK.", "KAS");
-    if (!account) return;
-    const code = account.trim().toLocaleUpperCase("id-ID") === "BANK" ? "1010" : account.trim().toLocaleUpperCase("id-ID") === "KAS" ? "1000" : "";
-    if (!code) { setError("Pilihan akun harus KAS atau BANK."); return; }
     setSaving(true); setError(""); setMessage("");
     try {
-      const { error: rpcError } = await db.rpc("receive_supplier_return_refund", { p_return_id: item.id, p_account_code: code });
+      const { error: rpcError } = await db.rpc("receive_supplier_return_refund", { p_return_id: item.id, p_account_code: refundAccount });
       if (rpcError) throw rpcError;
       setMessage("Pengembalian dana " + item.return_number + " berhasil dicatat.");
+      setRefundTarget(null);
       await load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Penerimaan dana gagal dicatat.");
@@ -138,10 +136,17 @@ export default function ReturPage() {
           <tbody>{returns.map(item => <tr key={item.id}>
             <td><strong>{item.return_number}</strong></td><td>{date(item.return_date)}</td><td>{item.supplier_name}</td><td>{money(item.total_value)}</td>
             <td>{item.refund_status === "REFUNDED" ? "Sudah diterima" : "Belum diterima"}</td>
-            <td>{item.refund_status === "PENDING" ? <button className="secondary-button" type="button" disabled={saving} onClick={() => void receiveRefund(item)}>Catat dana diterima</button> : "—"}</td>
+            <td>{item.refund_status === "PENDING" ? <button className="secondary-button" type="button" disabled={saving} onClick={() => { setRefundTarget(item); setRefundAccount("1000"); }}>Catat dana diterima</button> : "—"}</td>
           </tr>)}</tbody>
         </table></div>}
       </section>
+      {refundTarget && <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi penerimaan pengembalian supplier" onMouseDown={event => { if (event.target === event.currentTarget && !saving) setRefundTarget(null); }}>
+        <section className="scanner-dialog" style={{ width: "min(480px, calc(100vw - 32px))" }}>
+          <div className="scanner-heading"><div><h2 className="panel-title">Konfirmasi dana diterima</h2><p className="panel-copy">{refundTarget.return_number} · {money(refundTarget.total_value)}</p></div><button className="remove-button" type="button" disabled={saving} onClick={() => setRefundTarget(null)}>Tutup</button></div>
+          <label className="field">Dana masuk ke<select value={refundAccount} onChange={event => setRefundAccount(event.target.value as "1000" | "1010")}><option value="1000">Kas Toko</option><option value="1010">Bank Toko</option></select></label>
+          <div className="balance-modal-actions"><button className="secondary-button" type="button" disabled={saving} onClick={() => setRefundTarget(null)}>Batal</button><button className="primary-button" type="button" disabled={saving} onClick={() => void receiveRefund(refundTarget)}>{saving ? "Memproses..." : "Konfirmasi dana diterima"}</button></div>
+        </section>
+      </div>}
       {error && <p className="error-message" role="alert">{error}</p>}
       {message && <p className="success-message" role="status">{message}</p>}
     </main>
