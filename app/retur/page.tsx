@@ -10,6 +10,8 @@ type UnitRow = {
   product_variants: { sku: string } | null;
   stock_receipts: { receipt_number: string; source_type: string; source_name: string } | null;
 };
+type CustomerUnitRow = { id:string; identifier:string; identifier_type:"IMEI"|"SN"; unit_sku:string; acquisition_cost:number|string; product_name:string; brand:string; sku:string; transaction_id:string; transaction_number:string; sale_price:number|string; sold_customer:string|null };
+type CustomerReturnRow = { id:string; return_number:string; customer_name:string; return_date:string; refund_amount:number|string; refund_status:"PENDING"|"REFUNDED"; reason:string };
 type ReturnRow = {
   id: string; return_number: string; supplier_name: string; return_date: string;
   total_value: number | string; refund_status: "PENDING" | "REFUNDED";
@@ -22,7 +24,7 @@ const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "m
 export default function ReturPage() {
   const db = useMemo(() => createClient(), []);
   const [units, setUnits] = useState<UnitRow[]>([]);
-  const [returns, setReturns] = useState<ReturnRow[]>([]);
+  const [returns, setReturns] = useState<ReturnRow[]>([]);\n  const [customerUnits,setCustomerUnits]=useState<CustomerUnitRow[]>([]);\n  const [customerReturns,setCustomerReturns]=useState<CustomerReturnRow[]>([]);\n  const [returnType,setReturnType]=useState<"SUPPLIER"|"CUSTOMER">("SUPPLIER");\n  const [customerUnitId,setCustomerUnitId]=useState("");\n  const [customerName,setCustomerName]=useState("");\n  const [customerAmount,setCustomerAmount]=useState("");\n  const [customerReason,setCustomerReason]=useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [refundReceived, setRefundReceived] = useState(false);
@@ -36,7 +38,7 @@ export default function ReturPage() {
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
-    const [unitResult, returnResult] = await Promise.all([
+    const [unitResult, returnResult, soldResult, customerReturnResult] = await Promise.all([
       db.from("inventory_units")
         .select("id,identifier,identifier_type,unit_sku,acquisition_cost,source_receipt_id,products(name,brand),product_variants(sku),stock_receipts!inner(receipt_number,source_type,source_name)")
         .eq("status", "AVAILABLE").eq("is_present", true)
@@ -50,7 +52,7 @@ export default function ReturPage() {
     else setUnits((unitResult.data ?? []) as unknown as UnitRow[]);
     if (returnResult.error) setError(returnResult.error.message);
     else setReturns((returnResult.data ?? []) as ReturnRow[]);
-    setLoading(false);
+    if(soldResult.error) setError(soldResult.error.message); else setCustomerUnits((soldResult.data??[]).map((row:any)=>({id:row.inventory_units.id,identifier:row.inventory_units.identifier,identifier_type:row.inventory_units.identifier_type,unit_sku:row.inventory_units.unit_sku,acquisition_cost:row.inventory_units.acquisition_cost,product_name:row.inventory_units.products?.name??"—",brand:row.inventory_units.products?.brand??"—",sku:row.inventory_units.product_variants?.sku??row.inventory_units.unit_sku,transaction_id:row.transaction_id,transaction_number:row.sales_transactions.transaction_number,sale_price:row.sale_price,sold_customer:row.sales_transactions.customer_name})));\n    if(customerReturnResult.error) setError(customerReturnResult.error.message); else setCustomerReturns((customerReturnResult.data??[]) as CustomerReturnRow[]);\n    setLoading(false);
   }, [db]);
 
   useEffect(() => { void load(); }, [load]);
@@ -64,7 +66,7 @@ export default function ReturPage() {
     ].filter(Boolean).join(" ").toLocaleLowerCase("id-ID").includes(q));
   }, [units, search]);
 
-  const chosen = units.filter(unit => selected.includes(unit.id));
+  const chosen = units.filter(unit => selected.includes(unit.id));\n  const customerFiltered=customerUnits.filter(unit=>!search.trim()||[unit.identifier,unit.unit_sku,unit.product_name,unit.brand,unit.sku,unit.transaction_number,unit.sold_customer].filter(Boolean).join(" ").toLowerCase().includes(search.trim().toLowerCase()));\n  const selectedCustomerUnit=customerUnits.find(unit=>unit.id===customerUnitId);
   const total = chosen.reduce((sum, unit) => sum + Number(unit.acquisition_cost), 0);
 
   function toggle(id: string, checked: boolean) {
@@ -90,7 +92,7 @@ export default function ReturPage() {
     } finally { setSaving(false); }
   }
 
-  async function receiveRefund(item: ReturnRow) {
+  async function submitCustomerReturn(){\n    if(!customerUnitId){setError("Pilih unit terjual berdasarkan IMEI/SN.");return;}\n    if(!customerName.trim()||!customerAmount||Number(customerAmount)<=0||!customerReason.trim()){setError("Nama pelanggan, nilai pengembalian, dan alasan retur wajib diisi.");return;}\n    setSaving(true);setError("");setMessage("");\n    try{const {data,error:rpcError}=await db.rpc("create_customer_return",{p_inventory_unit_id:customerUnitId,p_customer_name:customerName.trim(),p_refund_amount:Number(customerAmount),p_reason:customerReason.trim(),p_refund_received:refundReceived,p_refund_account_code:refundReceived?refundAccount:null});if(rpcError)throw rpcError;setMessage("Retur pelanggan "+data.return_number+" berhasil dicatat.");setCustomerUnitId("");setCustomerName("");setCustomerAmount("");setCustomerReason("");setRefundReceived(false);await load();}catch(cause){setError(cause instanceof Error?cause.message:"Retur pelanggan gagal disimpan.");}finally{setSaving(false);}\n  }\n\n  async function receiveCustomerRefund(item:CustomerReturnRow){setSaving(true);setError("");try{const {error:rpcError}=await db.rpc("receive_customer_return_refund",{p_return_id:item.id,p_account_code:refundAccount});if(rpcError)throw rpcError;setMessage("Pengembalian dana "+item.return_number+" berhasil dicatat.");await load();}catch(cause){setError(cause instanceof Error?cause.message:"Penerimaan dana gagal dicatat.");}finally{setSaving(false);}}\n\n  async function receiveRefund(item: ReturnRow) {
     setSaving(true); setError(""); setMessage("");
     try {
       const { error: rpcError } = await db.rpc("receive_supplier_return_refund", { p_return_id: item.id, p_account_code: refundAccount });
@@ -106,11 +108,11 @@ export default function ReturPage() {
   return (
     <main className="content retur-page">
       <section className="panel" style={{ marginTop: 0 }}>
-        <div className="panel-heading"><div><h2 className="panel-title">Retur Supplier</h2><p className="panel-copy">Pilih unit dari penerimaan supplier. Nilai retur dihitung dari HPP aktual setiap IMEI/SN.</p></div></div>
+        <div className="panel-heading"><div><h2 className="panel-title">Retur</h2><p className="panel-copy">Retur supplier menggunakan HPP pembelian. Retur pelanggan menggunakan nilai pengembalian manual.</p></div></div>\n        <div className="form-grid" style={{gridTemplateColumns:"repeat(2,minmax(0,1fr))",marginBottom:18}}><button className={returnType==="SUPPLIER"?"primary-button":"secondary-button"} type="button" onClick={()=>{setReturnType("SUPPLIER");setSearch("");setError("");}}>Retur Supplier</button><button className={returnType==="CUSTOMER"?"primary-button":"secondary-button"} type="button" onClick={()=>{setReturnType("CUSTOMER");setSearch("");setError("");}}>Retur Pelanggan</button></div>
         <label className="field">Cari supplier / produk / SKU / IMEI / SN
           <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Ketik untuk mencari otomatis..." />
         </label>
-        {loading ? <p className="panel-copy">Memuat unit supplier...</p> : filtered.length === 0 ? <p className="panel-copy">Tidak ada unit supplier yang tersedia untuk diretur.</p> : (
+        {returnType==="SUPPLIER" && (loading ? <p className="panel-copy">Memuat unit supplier...</p> : filtered.length === 0 ? <p className="panel-copy">Tidak ada unit supplier yang tersedia untuk diretur.</p> : (
           <div className="balance-table-wrap"><table className="balance-table">
             <thead><tr><th>Pilih</th><th>Supplier / Bukti terima</th><th>Produk / SKU</th><th>IMEI / SN</th><th>HPP</th></tr></thead>
             <tbody>{filtered.map(unit => <tr key={unit.id}>
@@ -121,17 +123,17 @@ export default function ReturPage() {
             </tr>)}</tbody>
           </table></div>
         )}
-        <div className="form-grid" style={{ marginTop: 18 }}>
+        {returnType==="SUPPLIER" && <><div className="form-grid" style={{ marginTop: 18 }}>
           <label className="field">Catatan retur (opsional)<input value={notes} onChange={event => setNotes(event.target.value)} placeholder="Alasan / kondisi barang" /></label>
           <label className="field">Status pengembalian dana<select value={refundReceived ? "REFUNDED" : "PENDING"} onChange={event => setRefundReceived(event.target.value === "REFUNDED")}><option value="PENDING">Belum diterima — catat piutang supplier</option><option value="REFUNDED">Sudah diterima</option></select></label>
           {refundReceived && <label className="field">Dana diterima ke<select value={refundAccount} onChange={event => setRefundAccount(event.target.value as "1000" | "1010")}><option value="1000">Kas Toko</option><option value="1010">Bank Toko</option></select></label>}
         </div>
         <div className="sales-totals"><div><span>Unit dipilih</span><strong>{chosen.length}</strong></div><div><span>Total nilai retur (HPP)</span><strong>{money(total)}</strong></div></div>
-        <button className="primary-button" type="button" disabled={saving || loading || !selected.length} onClick={() => void submitReturn()}>{saving ? "Memproses..." : "Simpan Retur Supplier"}</button>
+        <button className="primary-button" type="button" disabled={saving || loading || !selected.length} onClick={() => void submitReturn()}>{saving ? "Memproses..." : "Simpan Retur Supplier"}</button></>}\n        {returnType==="CUSTOMER" && <><p className="panel-copy">Pilih unit SOLD berdasarkan IMEI/SN. Nilai pengembalian ditentukan manual oleh petugas.</p>{loading?<p className="panel-copy">Memuat riwayat unit terjual...</p>:customerFiltered.length===0?<p className="panel-copy">Tidak ada unit terjual yang cocok dengan pencarian.</p>:<div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Pilih</th><th>Produk / SKU</th><th>IMEI / SN</th><th>Penjualan asal</th><th>Harga jual asal</th></tr></thead><tbody>{customerFiltered.map(unit=><tr key={unit.id}><td><input type="radio" name="customer-return-unit" checked={customerUnitId===unit.id} onChange={()=>{setCustomerUnitId(unit.id);setCustomerAmount(String(unit.sale_price));setCustomerName(unit.sold_customer??"");}} /></td><td><strong>{unit.product_name}</strong><span className="balance-subtext">{unit.brand} · {unit.sku}</span></td><td>{unit.identifier_type}: {unit.identifier}</td><td>{unit.transaction_number}</td><td>{money(unit.sale_price)}</td></tr>)}</tbody></table></div>}<div className="form-grid" style={{marginTop:18}}><label className="field">Nama pelanggan<input value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Nama pelanggan" /></label><label className="field">Nilai pengembalian (Rp)<input type="number" min="1" step="1" value={customerAmount} onChange={e=>setCustomerAmount(e.target.value)} placeholder="Masukkan nilai manual" /></label><label className="field">Alasan retur<input value={customerReason} onChange={e=>setCustomerReason(e.target.value)} placeholder="Alasan / kondisi barang" /></label><label className="field">Status pengembalian dana<select value={refundReceived?"REFUNDED":"PENDING"} onChange={e=>setRefundReceived(e.target.value==="REFUNDED")}><option value="PENDING">Belum dikembalikan</option><option value="REFUNDED">Sudah dikembalikan</option></select></label>{refundReceived&&<label className="field">Dana keluar dari<select value={refundAccount} onChange={e=>setRefundAccount(e.target.value as "1000"|"1010")}><option value="1000">Kas Toko</option><option value="1010">Bank Toko</option></select></label>}</div><div className="sales-totals"><div><span>Unit diretur</span><strong>{selectedCustomerUnit?1:0}</strong></div><div><span>Nilai pengembalian manual</span><strong>{money(customerAmount)}</strong></div></div><button className="primary-button" type="button" disabled={saving||loading||!customerUnitId} onClick={()=>void submitCustomerReturn()}>{saving?"Memproses...":"Simpan Retur Pelanggan"}</button></> }
       </section>
       <section className="panel">
         <div className="panel-heading"><h2 className="panel-title">Riwayat Retur</h2></div>
-        {returns.length === 0 ? <p className="panel-copy">Belum ada retur supplier.</p> : <div className="balance-table-wrap"><table className="balance-table">
+        {returnType==="SUPPLIER" ? (returns.length === 0 ? <p className="panel-copy">Belum ada retur supplier.</p> : <div className="balance-table-wrap"><table className="balance-table">
           <thead><tr><th>Nomor retur</th><th>Tanggal</th><th>Supplier</th><th>Nilai retur</th><th>Pengembalian dana</th><th>Tindakan</th></tr></thead>
           <tbody>{returns.map(item => <tr key={item.id}>
             <td><strong>{item.return_number}</strong></td><td>{date(item.return_date)}</td><td>{item.supplier_name}</td><td>{money(item.total_value)}</td>
