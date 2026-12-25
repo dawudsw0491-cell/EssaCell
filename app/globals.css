@@ -948,9 +948,9 @@ body{
   color:#173454;
 }
 .sidebar{
-  background:rgba(247,251,255,.96);
-  border-right-color:#cbd9e8;
-  box-shadow:4px 0 22px rgba(30,72,118,.06);
+  background:radial-gradient(ellipse at 88% 100%,rgba(29,92,218,.28),transparent 35%),linear-gradient(160deg,#111f32 0%,#0b1930 55%,#101d3d 100%);
+  border-right-color:rgba(51,139,230,.28);
+  box-shadow:8px 0 28px rgba(5,18,42,.18);
 }
 .topbar{
   background:rgba(247,251,255,.96);
