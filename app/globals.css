@@ -188,8 +188,8 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .topbar-action{background:#183653;border-color:#35516e;color:#f4f7fc}
 .topbar-action:hover{background:#21466d}
 .content{color:var(--foreground)}
-.content:not(.stock-input-page):not(.accounting-page) .page-title,.content:not(.stock-input-page):not(.accounting-page) .panel-title,.module-card h3{color:#f4f7fc}
-.content:not(.stock-input-page):not(.accounting-page) .page-description,.content:not(.stock-input-page):not(.accounting-page) .panel-copy{color:#526b86}
+.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .page-title,.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .panel-title,.module-card h3{color:#f4f7fc}
+.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .page-description,.content:not(.stock-input-page):not(.accounting-page):not(.retur-page) .panel-copy{color:#526b86}
 .stat-card{background:linear-gradient(135deg,#062456 0%,#123c70 68%,#1b4774 100%);border:1px solid #31547d;border-radius:16px;box-shadow:0 12px 30px #02081235}
 .stat-label{color:#c6d7ec}
 .stat-value{color:#fff}
@@ -221,10 +221,10 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .balance-edit-context span,.balance-edit-comparison span,.balance-cost-delta span{color:#a7b3c4}
 .balance-modal-heading,.balance-modal-actions{border-color:#304965}
 .balance-modal-backdrop{background:#020812c9}
-.balance-table th{background:#1b3551;color:#d8e4f2}
-.balance-table td{border-color:#304965;color:#e6edf7}
-.balance-table td strong{color:#ffffff}
-.balance-subtext{color:#b7c7da}
+.content:not(.retur-page) .balance-table th{background:#1b3551;color:#d8e4f2}
+.content:not(.retur-page) .balance-table td{border-color:#304965;color:#e6edf7}
+.content:not(.retur-page) .balance-table td strong{color:#ffffff}
+.content:not(.retur-page) .balance-subtext{color:#b7c7da}
 .balance-qty-zero{background:#26384d;color:#bdc9d8}
 .balance-status{background:#26384d;color:#d4deeb}
 .status-available{background:#16a34a;color:#fff}
@@ -2032,6 +2032,22 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .stock-balance-page .balance-table td{background:#ffffff;border-color:#cbd5e1;color:#24364b}
 .stock-balance-page .balance-table td strong{color:#24364b}
 .stock-balance-page .balance-table .balance-subtext{color:#64748b}
+.retur-page .panel-title{color:#173b60!important}
+.retur-page .panel-copy{color:#526b86!important}
+.retur-page .field{color:#243b53}
+.retur-page .field input,.retur-page .field select{background:#ffffff;border-color:#b8c9da;color:#24364b}
+.retur-page .field input::placeholder{color:#647b91;opacity:1}
+.retur-page .balance-table th{background:#1b3551;color:#ffffff}
+.retur-page .balance-table td{background:#ffffff;border-color:#d4dfeb;color:#24364b}
+.retur-page .balance-table td strong{color:#173b60}
+.retur-page .balance-subtext{color:#60758d}
+.retur-page .sales-totals{background:#173b60;border-color:#315779}
+.retur-page .sales-totals div,.retur-page .sales-totals span{color:#dce8f5}
+.retur-page .sales-totals strong{color:#ffffff}
+.retur-page .balance-table input[type="checkbox"],.retur-page .balance-table input[type="radio"]{accent-color:#245f9b}
+.retur-page .panel-heading{align-items:center}
+.retur-page .balance-table-wrap{margin-top:12px}
+
 .stock-balance-page .stock-balance-sku-link{color:#24578e}
 .stock-balance-page .balance-status.status-available{color:#ffffff}
 
