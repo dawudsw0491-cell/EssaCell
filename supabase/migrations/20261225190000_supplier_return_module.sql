@@ -103,6 +103,9 @@ begin
  if v_supplier is null or (select count(*) from public.inventory_units where id=any(p_unit_ids)) <> array_length(p_unit_ids,1) then
    raise exception 'Sebagian unit tidak ditemukan atau bukan stok supplier';
  end if;
+ if (select count(distinct r.source_name) from public.inventory_units iu join public.stock_receipts r on r.id=iu.source_receipt_id where iu.id=any(p_unit_ids)) <> 1 then
+   raise exception 'Satu transaksi retur hanya boleh memuat unit dari satu supplier';
+ end if;
  if exists(
    select 1 from public.inventory_units iu
    join public.stock_receipts r on r.id=iu.source_receipt_id
@@ -135,6 +138,7 @@ begin
         nullif(trim(coalesce(p_notes,'')),''),v_journal,v_user,
         case when p_refund_received then now() else null end)
  returning id into v_return;
+ update public.accounting_journals set source_id=v_return where id=v_journal;
 
  insert into public.supplier_return_items(supplier_return_id,inventory_unit_id,source_receipt_id,unit_cost)
  select v_return,iu.id,iu.source_receipt_id,iu.acquisition_cost
