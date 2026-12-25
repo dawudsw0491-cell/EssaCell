@@ -69,14 +69,16 @@ export default function HomePage(){
   let active=true;
   async function loadDashboardPanels(){
    setOverviewLoading(true);
-   const [payments,units]=await Promise.all([
+   const [payments,units,tradeins]=await Promise.all([
     db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}).limit(500),
-    db.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true)
+    db.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
+    db.from("sales_tradeins").select("trade_in_value,created_at").order("created_at",{ascending:false}).limit(500)
    ]);
    if(!active)return;
    setMonitorUnits((units.data??[]) as MonitorUnit[]);
    const mix=new Map<string,number>();
    for(const row of payments.data??[]){const method=String(row.method||"Lainnya");mix.set(method,(mix.get(method)||0)+Number(row.amount||0));}
+   for(const row of tradeins.data??[]){mix.set("Trade-in",(mix.get("Trade-in")||0)+Number(row.trade_in_value||0));}
    setPaymentMix(Array.from(mix,([method,amount])=>({method,amount})).sort((a,b)=>b.amount-a.amount));
    setOverviewLoading(false);
   }
@@ -93,15 +95,15 @@ export default function HomePage(){
    const [today,total,stock,monitoring,accounting]=await Promise.all([
     db.rpc("get_sales_daily_summary",{p_start:window.start.toISOString(),p_end:window.end.toISOString()}),
     db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
-    db.from("inventory_units").select("id").eq("is_present",true),
+    db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
     db.rpc("get_inventory_product_monitoring",{p_as_of:window.asOf}),
     db.rpc("get_accounting_summary")
    ]);
    if(!active)return;
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
-   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[];
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockUnits:units.length,totalAssets:(Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0)+Number((accounting.data as any)?.inventory??0)),ownerFunds:Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0),storeFunds:Number((accounting.data as any)?.store_cash??0)+Number((accounting.data as any)?.store_bank??0),physicalAssets:Number((accounting.data as any)?.inventory??0),capital:Number((accounting.data as any)?.capital??0)});
+   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],liveInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0),ownerFunds=Number((accounting.data as any)?.owner_cash??0)+Number((accounting.data as any)?.owner_bank??0);
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.profit??0),stockUnits:units.length,totalAssets:ownerFunds+liveInventory,ownerFunds,storeFunds:Number((accounting.data as any)?.store_cash??0)+Number((accounting.data as any)?.store_bank??0),physicalAssets:liveInventory,capital:Number((accounting.data as any)?.capital??0)});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -121,6 +123,11 @@ export default function HomePage(){
   scheduleReset();
   const channel=db.channel("dashboard-sales-daily-live")
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_transactions"},scheduleRealtimeRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"inventory_units"},scheduleRealtimeRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_payment_lines"},scheduleRealtimeRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_tradeins"},scheduleRealtimeRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"accounting_journals"},scheduleRealtimeRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"accounting_profit_withdrawals"},scheduleRealtimeRefresh)
    .subscribe();
   return()=>{
    active=false;
