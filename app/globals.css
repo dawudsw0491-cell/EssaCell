@@ -221,10 +221,10 @@ body{font-family:Roboto,Arial,Helvetica,sans-serif;background:radial-gradient(el
 .balance-edit-context span,.balance-edit-comparison span,.balance-cost-delta span{color:#a7b3c4}
 .balance-modal-heading,.balance-modal-actions{border-color:#304965}
 .balance-modal-backdrop{background:#020812c9}
-.content:not(.retur-page):not(.stock-balance-page) .balance-table th{background:#1b3551;color:#d8e4f2}
-.content:not(.retur-page):not(.stock-balance-page) .balance-table td{border-color:#304965;color:#e6edf7}
-.content:not(.retur-page):not(.stock-balance-page) .balance-table td strong{color:#ffffff}
-.content:not(.retur-page):not(.stock-balance-page) .balance-subtext{color:#b7c7da}
+.content:not(.retur-page):not(.stock-balance-page):not(.stock-opname-page):not(.sales-page) .balance-table th{background:#1b3551;color:#d8e4f2}
+.content:not(.retur-page):not(.stock-balance-page):not(.stock-opname-page):not(.sales-page) .balance-table td{border-color:#304965;color:#e6edf7}
+.content:not(.retur-page):not(.stock-balance-page):not(.stock-opname-page):not(.sales-page) .balance-table td strong{color:#ffffff}
+.content:not(.retur-page):not(.stock-balance-page):not(.stock-opname-page):not(.sales-page) .balance-subtext{color:#b7c7da}
 .balance-qty-zero{background:#26384d;color:#bdc9d8}
 .balance-status{background:#26384d;color:#d4deeb}
 .status-available{background:#16a34a;color:#fff}
