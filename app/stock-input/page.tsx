@@ -356,8 +356,23 @@ export default function StockInputPage() {
       void refreshCatalog().catch(catalogError => {
         console.error("Pembaruan katalog Stock Input berjalan di latar belakang dan akan dicoba kembali saat data diminta.", catalogError);
       });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Data gagal disimpan. Tidak ada transaksi parsial yang dibuat.");
+    } catch (cause) {
+      console.error("Stock Input gagal disimpan:", cause);
+      const failure = cause && typeof cause === "object"
+        ? cause as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown }
+        : null;
+      const parts = [
+        failure?.message,
+        failure?.details,
+        failure?.hint,
+        failure?.code ? "Kode: " + String(failure.code) : null
+      ].filter((value): value is string => typeof value === "string" && value.trim().length > 0);
+      const reason = parts.length
+        ? [...new Set(parts)].join(" — ")
+        : typeof cause === "string"
+          ? cause
+          : "Penyebab teknis tidak dikirim oleh server.";
+      setError("Penyimpanan gagal: " + reason + ". Tidak ada transaksi parsial yang dibuat.");
     } finally {
       setBusy(false);
     }
