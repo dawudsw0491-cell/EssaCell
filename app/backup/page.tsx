@@ -22,11 +22,6 @@ export default function BackupPage() {
             <p className="panel-copy">Cadangan ESA CELL dirancang sebagai satu buku Google Sheets dengan lembar data yang saling terhubung.</p>
           </div>
         </div>
-        <div className="stat-grid" style={{ gridTemplateColumns: "repeat(3,minmax(0,1fr))", marginTop: 16 }}>
-          <article className="stat-card"><span className="stat-label">Bentuk cadangan</span><div className="stat-value">Google Sheets</div></article>
-          <article className="stat-card"><span className="stat-label">Hubungan data</span><div className="stat-value">Antarlembar</div></article>
-          <article className="stat-card"><span className="stat-label">Status koneksi</span><div className="stat-value">Belum terhubung</div></article>
-        </div>
         <p className="error-message" style={{ marginTop: 16, textAlign: "left" }}>
           Google Sheets dan Google Drive belum diotorisasi pada aplikasi. Karena itu, pembuatan cadangan dan unduhan belum dapat dijalankan.
         </p>
