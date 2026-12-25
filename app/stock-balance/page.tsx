@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
-type Unit = { id: string; product_id: string; variant_id: string; unit_sku: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string };
-type StockRow = { product: Product; variant: Variant; unit: Unit };
+type ReceiptSource = { id: string; receipt_number: string; source_type: string; source_name: string; funding_source: string; funding_account_code: string | null };\ntype Unit = { id: string; product_id: string; variant_id: string; unit_sku: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string; source_receipt_id: string | null };
+type StockRow = { product: Product; variant: Variant; unit: Unit; receipt: ReceiptSource | null };
 
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
@@ -38,19 +38,27 @@ export default function StockBalancePage() {
       const [productsResult, variantsResult, unitsResult] = await Promise.all([
         db.from("products").select("id,name,brand").order("name"),
         db.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type").order("sku"),
-        db.from("inventory_units").select("id,product_id,variant_id,unit_sku,identifier_type,identifier,acquisition_cost,status,is_present,received_at").eq("status", "AVAILABLE").eq("is_present", true).order("received_at", { ascending: false }).order("id", { ascending: true })
+        db.from("inventory_units").select("id,product_id,variant_id,unit_sku,identifier_type,identifier,acquisition_cost,status,is_present,received_at,source_receipt_id").eq("status", "AVAILABLE").eq("is_present", true).order("received_at", { ascending: false }).order("id", { ascending: true })
       ]);
       if (productsResult.error) throw productsResult.error;
       if (variantsResult.error) throw variantsResult.error;
       if (unitsResult.error) throw unitsResult.error;
+      const unitList = (unitsResult.data ?? []) as Unit[];
+      const receiptIds = [...new Set(unitList.map(unit => unit.source_receipt_id).filter((id): id is string => Boolean(id)))];
+      const receiptsResult = receiptIds.length
+        ? await db.from("stock_receipts").select("id,receipt_number,source_type,source_name,funding_source,funding_account_code").in("id", receiptIds)
+        : { data: [], error: null };
+      if (receiptsResult.error) throw receiptsResult.error;
+      const receiptMap = new Map(((receiptsResult.data ?? []) as ReceiptSource[]).map(receipt => [receipt.id, receipt]));
       const productMap = new Map((productsResult.data ?? []).map((item: Product) => [item.id, item]));
       const variantList = (variantsResult.data ?? []) as Variant[];
       setVariants(variantList);
       const variantMap = new Map(variantList.map(item => [item.id, item]));
-      setRows(((unitsResult.data ?? []) as Unit[]).flatMap(unit => {
+      setRows(unitList.flatMap(unit => {
         const product = productMap.get(unit.product_id);
         const variant = variantMap.get(unit.variant_id);
-        return product && variant ? [{ product, variant, unit }] : [];
+        const receipt = unit.source_receipt_id ? receiptMap.get(unit.source_receipt_id) ?? null : null;
+        return product && variant ? [{ product, variant, unit, receipt }] : [];
       }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal memuat Stock Balance.");
@@ -189,7 +197,7 @@ export default function StockBalancePage() {
                   <div><dt className="panel-copy">Warna</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.variant.color ?? "—"}</dd></div>
                   <div><dt className="panel-copy">Harga modal</dt><dd style={{ margin: 0, textAlign: "left" }}>{money(Number(detail.unit.acquisition_cost))}</dd></div>
                   <div><dt className="panel-copy">Qty</dt><dd style={{ margin: 0, textAlign: "left" }}>1</dd></div>
-                  <div><dt className="panel-copy">Diterima</dt><dd style={{ margin: 0, textAlign: "left" }}>{date(detail.unit.received_at)}</dd></div>
+                  <div><dt className="panel-copy">Diterima</dt><dd style={{ margin: 0, textAlign: "left" }}>{date(detail.unit.received_at)}</dd></div>\n                  <div><dt className="panel-copy">Sumber barang</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : detail.receipt.source_type === "SUPPLIER" ? "Supplier" : "Lainnya") + " · " + detail.receipt.source_name : "Tidak tercatat pada data penerimaan"}</dd></div>\n                  <div><dt className="panel-copy">Sumber pendanaan</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.funding_source === "OPENING_STOCK" ? "Stok awal toko" : detail.receipt.funding_source === "STORE_CASH" ? "Kas toko" : detail.receipt.funding_source === "STORE_BANK" ? "Bank toko" : detail.receipt.funding_source === "OWNER_CASH" ? "Kas Owner" : detail.receipt.funding_source === "OWNER_BANK" ? "Bank Owner" : detail.receipt.funding_source) : "Tidak tercatat pada data penerimaan"}</dd></div>
                 </dl>
                 <button className="primary-button" type="button" onClick={openEdit}>Edit</button>
               </>
