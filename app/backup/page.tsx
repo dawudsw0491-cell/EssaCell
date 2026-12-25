@@ -19,14 +19,14 @@ export default function BackupPage() {
         <div className="panel-heading">
           <div>
             <h2 className="panel-title">Cadangkan Database</h2>
-            <p className="panel-copy">Cadangan ESA CELL dirancang sebagai satu buku Google Sheets dengan lembar data yang saling terhubung.</p>
+            <p className="panel-copy">Cadangan utama ESA CELL adalah berkas database yang dapat dipulihkan. Google Sheets hanya menjadi pilihan ekspor untuk melihat dan mengolah data, bukan syarat pencadangan.</p>
           </div>
         </div>
-        <p className="error-message" style={{ marginTop: 16, textAlign: "left" }}>
-          Google Sheets dan Google Drive belum diotorisasi pada aplikasi. Karena itu, pembuatan cadangan dan unduhan belum dapat dijalankan.
-        </p>
-        <div className="submit-row" style={{ justifyContent: "flex-start", marginBottom: 0 }}>
-          <button className="primary-button" type="button" disabled>Cadangkan dan unduh</button>
+        <div className="module-card" style={{ marginTop: 16 }}>
+          <h3>Prosedur pencadangan saat ini</h3>
+          <p style={{ minHeight: 0 }}>Google Sheets belum diotorisasi, sehingga ekspor langsung ke Google Sheets belum tersedia. Pencadangan database tetap dapat dilakukan melalui Supabase Dashboard atau Supabase CLI oleh pengelola yang memiliki akses proyek.</p>
+          <p style={{ minHeight: 0, marginTop: 10 }}>Simpan berkas cadangan di tempat aman di luar aplikasi. Pastikan berkas mencakup data operasional dan komponen database yang diperlukan untuk pemulihan. Uji pemulihan pada lingkungan terpisah sebelum menjadikannya dasar reset.</p>
+          <p style={{ minHeight: 0, marginTop: 10 }}>Halaman ini belum menjalankan pencadangan otomatis dan tidak boleh dianggap sudah menghasilkan berkas cadangan.</p>
         </div>
       </section>
       <section className="panel">
@@ -48,7 +48,7 @@ export default function BackupPage() {
       </section>
       <section className="panel">
         <h2 className="panel-title">Rumus dan keterkaitan data</h2>
-        <p className="panel-copy">Rumus akan ditempatkan pada lembar Ringkasan dan kolom perhitungan yang relevan, bukan menggantikan data sumber. Nilai persediaan, jumlah unit tersedia, omzet, HPP, laba, dan saldo jurnal dihitung dari lembar transaksi terkait.</p>
+        <p className="panel-copy">Susunan sembilan lembar ini merupakan rancangan ekspor Google Sheets. Rumus dan hubungan antarlembar baru dapat digunakan setelah integrasi Google diotorisasi dan proses ekspor dibangun. Rancangan ini bukan bukti bahwa cadangan database sudah tersedia.</p>
       </section>
     </main>
   );
