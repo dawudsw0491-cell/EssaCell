@@ -70,7 +70,7 @@ export default function HomePage(){
   async function loadDashboardPanels(){
    setOverviewLoading(true);
    const [payments,units,tradeins]=await Promise.all([
-    db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}).limit(500),
+    db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}),
     db.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
     db.from("sales_tradeins").select("trade_in_value,transaction_id,sales_transactions!inner(total_amount,created_at)").order("created_at",{ascending:false})
    ]);
