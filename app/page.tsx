@@ -112,8 +112,8 @@ export default function HomePage(){
    if(!active)return;
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
-   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},storeFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),bookInventory=Number(financial.inventory??0),physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??0),stockUnits:units.length,totalAssets:storeFunds+bookInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:bookInventory,capital:storeFunds,stockValuationDifference:bookInventory-physicalInventory});
+   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},storeFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),ownerFunds=Number(financial.capital??0),physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??0),stockUnits:units.length,totalAssets:ownerFunds+physicalInventory,ownerFunds,storeFunds,physicalAssets:physicalInventory,capital:ownerFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -164,7 +164,7 @@ export default function HomePage(){
   <article className="dashboard-summary-card dashboard-summary-dual">
    <div className="summary-card-heading"><span className="summary-label">Modal &amp; Nilai Stok</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.totalAssets)}</strong>
-   <div><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
+   <div><span>Modal Owner</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
    <div><span>Nilai Stok</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
   </article>
   <article className="dashboard-summary-card">
