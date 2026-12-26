@@ -19,6 +19,14 @@ type ReceiptItem = {
 const ramOptions = ["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","32GB","64GB"];
 const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"];
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
+function normalizeStockIdentifier(value: string, type: "IMEI" | "SN") {
+  const trimmed = value.trim().toLocaleUpperCase("id-ID");
+  if (type === "SN") return trimmed;
+  const imeiLabel = trimmed.match(/IMEI\\s*1?\\s*[:：#-]?\\s*([0-9\\s-]+)/i);
+  const candidate = imeiLabel?.[1] ?? trimmed.replace(/^IMEI\\s*1?\\s*[:：#-]?/i, "");
+  return candidate.replace(/\\D/g, "");
+}
+
 
 const blankItem = (): ReceiptItem => ({
   key: crypto.randomUUID(), condition: "NEW", product_id: "", create_product: false, product_name: "", brand: "",
@@ -314,11 +322,11 @@ export default function StockInputPage() {
       if (items.some(item => item.units.length === 0)) throw new Error("Setiap item produk wajib memiliki minimal satu unit fisik dengan IMEI/SN.");
       if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
-      const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
+      const allIdentifiers = items.flatMap(item => item.units.map(unit => normalizeStockIdentifier(unit.identifier, unit.identifier_type)));
       if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(parseThousandsInput(unit.unit_cost)) || parseThousandsInput(unit.unit_cost) < 0))) {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
-      if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\d{5,15}$/.test(unit.identifier.trim())))) {
+      if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\\d{5,15}$/.test(normalizeStockIdentifier(unit.identifier, "IMEI"))))) {
         throw new Error("IMEI wajib berupa 5 sampai 15 digit angka. Lima digit terakhir dapat digunakan.");
       }
       if (items.some(item => item.units.some(unit => unit.identifier_type === "SN" && (unit.identifier.trim().length < 5 || unit.identifier.trim().length > 100)))) {
@@ -359,7 +367,7 @@ export default function StockInputPage() {
           } : null,
           units: item.units.map(unit => ({
             identifier_type: unit.identifier_type,
-            identifier: unit.identifier.trim().toLocaleUpperCase("id-ID"),
+            identifier: normalizeStockIdentifier(unit.identifier, unit.identifier_type),
             unit_cost: parseThousandsInput(unit.unit_cost)
           }))
         }))
