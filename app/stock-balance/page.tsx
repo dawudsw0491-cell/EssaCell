@@ -78,7 +78,8 @@ export default function StockBalancePage() {
     if (!query) return rows;
     return rows.filter(({ product, variant, unit }) => [
       product.name, product.brand, unit.unit_sku, variant.sku, variant.network, variant.ram,
-      variant.rom, variant.color, variant.warranty_type, unit.identifier_type, unit.identifier
+      variant.rom, variant.color, variant.warranty_type, unit.identifier_type, unit.identifier,
+      row.receipt?.receipt_number, row.receipt?.source_name, row.receipt?.source_type
     ].filter(Boolean).some(value => normalize(String(value)).includes(query)));
   }, [rows, search]);
 
@@ -171,11 +172,12 @@ export default function StockBalancePage() {
         {loading ? <p className="panel-copy">Memuat stok tersedia...</p> : filteredRows.length === 0 ? <p className="balance-empty">{rows.length === 0 ? "Belum ada unit AVAILABLE." : "Tidak ada unit yang sesuai dengan pencarian."}</p> : (
           <div className="balance-table-wrap">
             <table className="balance-table">
-              <thead><tr><th>Product</th><th>Kode SKU</th><th>IMEI / Serial Number</th><th>Qty</th><th>Nilai modal</th><th>Status</th><th>Diterima</th></tr></thead>
+              <thead><tr><th>Product</th><th>Kode SKU</th><th>Sumber Barang</th><th>IMEI / Serial Number</th><th>Qty</th><th>Nilai modal</th><th>Status</th><th>Diterima</th></tr></thead>
               <tbody>{filteredRows.map(row => (
                 <tr key={row.unit.id}>
                   <td style={{ textAlign: "left" }}><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand}</span></td>
                   <td style={{ textAlign: "left" }}><button type="button" className="stock-balance-sku-link" onClick={() => openDetail(row)}>{row.unit.unit_sku}</button><span className="balance-subtext">{specs(row.variant)}</span></td>
+                  <td style={{ textAlign: "left" }}><strong>{row.receipt ? (row.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : row.receipt.source_type === "SUPPLIER" ? "Supplier" : "Lainnya") : "Tidak tercatat"}</strong><span className="balance-subtext">{row.receipt?.source_name || "Sumber belum tersedia"}{row.receipt?.receipt_number ? " · " + row.receipt.receipt_number : ""}</span></td>
                   <td><strong>{row.unit.identifier}</strong></td>
                   <td>1</td>
                   <td>{money(Number(row.unit.acquisition_cost))}</td>
