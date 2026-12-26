@@ -13,11 +13,7 @@ type ActivityNotification = {
   category: ActivityCategory;
   title: string;
   description: string;
-  detail: string;
   createdAt: string;
-  actorId: string | null;
-  sourceId: string | null;
-  href: string;
 };
 
 const navGroups: NavGroup[] = [
@@ -186,20 +182,14 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const soundEnabledRef = useRef(false);
   const seenNotificationIdsRef = useRef<Set<string> | null>(null);
-  const [selectedNotification, setSelectedNotification] = useState<ActivityNotification | null>(null);
-  const selectedNotificationRef = useRef<ActivityNotification | null>(null);
-  selectedNotificationRef.current = selectedNotification;
-
   useEffect(() => {
-    if (!selectedNotification && !notificationsOpen) return;
+    if (!notificationsOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      if (selectedNotification) setSelectedNotification(null);
-      else setNotificationsOpen(false);
+      if (event.key === "Escape") setNotificationsOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedNotification, notificationsOpen]);
+  }, [notificationsOpen]);
   const routeProgressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const identityInitial = (identity.trim().charAt(0) || "P").toUpperCase();
   const unreadCount = notifications.filter((item) => !readNotificationIds.includes(item.id)).length;
@@ -351,11 +341,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: isInitialVariant ? "Produk dan SKU dibuat" : "SKU ditambahkan",
         description: (product ? product.brand + " · " + product.name : "Product") + (row.color ? " · " + row.color : ""),
-        detail: (specs ? "Spesifikasi variant: " + specs + ".\n\n" : "") + "SKU: " + row.sku + ".\n\nRincian unit fisik:\n" + unitDetails,
-        createdAt: row.created_at,
-        actorId: row.created_by ?? product?.created_by ?? null,
-        sourceId: row.sku ?? row.id,
-        href: "/stock-balance",
       });
     }
 
@@ -373,11 +358,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: wasUpdated ? "Produk diperbarui" : "Produk dibuat",
         description: row.brand + " · " + row.name,
-        detail: "Kategori " + row.category + " · kondisi " + row.condition + ".",
-        createdAt: wasUpdated ? row.updated_at : row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: "/stock-balance",
       });
     }
 
@@ -388,15 +368,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "sales",
         title: "Penjualan berhasil dicatat",
         description: row.transaction_number + (row.customer_name ? " · " + row.customer_name : ""),
-        detail: transactionItems.map((item) => [
-          "Product: " + item.product_name,
-          "SKU: " + item.sku,
-          "Harga jual: " + formatActivityAmount(item.sale_price),
-        ].join("\n")).join("\n"),
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.transaction_number ?? row.id,
-        href: "/sales",
       });
     }
 
@@ -406,14 +377,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "sales",
         title: "Invoice diterbitkan",
         description: row.invoice_number,
-        detail: [
-          "No. Invoice: " + row.invoice_number,
-          "Status invoice: Diterbitkan",
-        ].join("\n"),
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.invoice_number ?? row.id,
-        href: "/sales",
       });
     }
 
@@ -423,26 +386,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: "Penerimaan stok dicatat",
         description: row.receipt_number + " · " + row.source_name,
-        detail: [
-          "Nomor penerimaan: " + row.receipt_number,
-          "Sumber: " + (({ SUPPLIER: "Supplier", CUSTOMER: "Pelanggan", OWNER: "Pemilik" } as Record<string,string>)[row.source_type] ?? row.source_type) + (row.source_name ? " · " + row.source_name : ""),
-          "Tanggal penerimaan: " + formatActivityDate(row.received_at ?? row.created_at),
-          "Catatan: " + (row.notes || "—"),
-          "Rincian unit diterima:",
-          ...((receiptItems.data ?? []) as any[]).filter((item) => item.receipt_id === row.id).map((item, index) => {
-            const product = productsById.get(item.product_id);
-            const variant = variantsById.get(item.variant_id);
-            const specs = variant ? [variant.network, variant.ram, variant.rom, variant.color, variant.warranty_type].filter(Boolean).join(" · ") : "Varian tidak tersedia";
-            return (index + 1) + ". " + (product ? product.name : "Produk") + " · " + (variant?.sku ?? "SKU tidak tersedia")
-              + "\n   " + specs + "\n   " + item.identifier_type + ": " + item.identifier
-              + " · HPP: " + formatActivityAmount(item.unit_cost);
-          }),
-          "Jumlah unit: " + ((receiptItems.data ?? []) as any[]).filter((item) => item.receipt_id === row.id).length,
-        ].join("\n"),
-        createdAt: row.received_at ?? row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.receipt_number ?? row.id,
-        href: "/stock-balance",
       });
     }
 
@@ -464,14 +407,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: actionLabels[row.action] ?? "Perubahan unit inventory",
         description: auditedProduct ? auditedProduct.name : "Unit " + shortReference(row.inventory_unit_id),
-        detail: [
-          changes,
-          row.reason ? "Alasan: " + row.reason : "",
-        ].filter(Boolean).join("\n"),
-        createdAt: row.changed_at,
-        actorId: row.changed_by ?? null,
-        sourceId: row.inventory_unit_id ?? row.id,
-        href: "/stock-balance",
       });
     }
 
@@ -492,11 +427,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: movementLabels[row.movement_type] ?? "Pergerakan stok",
         description: (sourceLabels[row.source_type] ?? row.source_type) + " · " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"),
-        detail: ["Jenis pergerakan: " + (movementLabels[row.movement_type] ?? row.movement_type), "Arah: " + (Number(row.direction) > 0 ? "Stok masuk" : "Stok keluar"), "Kuantitas: " + row.quantity + " unit", "Identitas unit: " + (row.inventory_unit_id ?? "—"), "Nomor referensi: " + shortReference(row.source_id), "Dicatat pada: Catatan Pergerakan Stok."].join("\n"),
-        createdAt: row.occurred_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.source_id ?? row.id,
-        href: "/stock-balance",
       });
     }
 
@@ -506,24 +436,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "opname",
         title: "Aktivitas stock opname",
         description: row.opname_number + " · " + row.status,
-        detail: [
-          "Nomor sesi: " + row.opname_number,
-          "Status: " + row.status,
-          "Unit fisik: " + row.expected_units,
-          "Ditemukan: " + row.counted_units,
-          "Tidak ditemukan: " + row.missing_units,
-          "Rincian hasil hitung:",
-          ...((opnameLines.data ?? []) as any[]).filter((line) => line.session_id === row.id).map((line, index) => {
-            const product = productsById.get(line.product_id);
-            const variant = variantsById.get(line.variant_id);
-            return (index + 1) + ". " + (product?.name ?? "Produk") + " · " + (variant?.sku ?? "SKU tidak tersedia")
-              + " · " + line.identifier + " · " + (line.is_counted ? "Ditemukan" : "Tidak ditemukan");
-          }),
-        ].join("\n"),
-        createdAt: row.posted_at ?? row.created_at,
-        actorId: row.posted_by ?? row.created_by ?? null,
-        sourceId: row.opname_number ?? row.id,
-        href: "/stock-opname",
       });
     }
 
@@ -533,11 +445,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "accounting",
         title: "Penarikan laba dicatat",
         description: formatActivityAmount(row.amount),
-        detail: row.description,
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: "/accounting",
       });
     }
 
@@ -547,11 +454,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "accounting",
         title: "Periode akuntansi ditutup",
         description: row.period_start + " sampai " + row.period_end,
-        detail: "Omzet periode " + formatActivityAmount(row.revenue) + " · laba bersih " + formatActivityAmount(row.net_profit) + ".",
-        createdAt: row.closed_at,
-        actorId: row.closed_by ?? null,
-        sourceId: row.id,
-        href: "/accounting",
       });
     }
 
@@ -570,15 +472,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "accounting",
         title: journalActivity.title,
         description: formatActivityAmount(amount),
-        detail: [
-          "Nominal: " + formatActivityAmount(amount),
-          "Keterangan: " + (row.description || "—"),
-          "Rincian: " + (lineMemo || "—"),
-        ].join("\n"),
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.journal_number ?? row.id,
-        href: "/accounting",
       });
     }
 
@@ -588,11 +481,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: "Retur pelanggan dicatat",
         description: row.return_number + (row.customer_name ? " · " + row.customer_name : ""),
-        detail: ["Nomor retur: " + row.return_number, "Nilai pengembalian: " + formatActivityAmount(row.refund_amount), "Status pengembalian dana: " + (row.refund_status ?? "—"), "Alasan: " + (row.reason || "—")].join("\n"),
-        createdAt: row.refunded_at ?? row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.return_number ?? row.id,
-        href: "/retur",
       });
     }
 
@@ -603,11 +491,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "inventory",
         title: "Retur supplier dicatat",
         description: row.return_number + " · " + row.supplier_name,
-        detail: ["Nomor retur: " + row.return_number, "Nilai retur: " + formatActivityAmount(row.total_value), "Status pengembalian dana: " + (row.refund_status ?? "—"), "Unit dikembalikan: " + items.length, "Catatan: " + (row.notes || "—")].join("\n"),
-        createdAt: row.refunded_at ?? row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.return_number ?? row.id,
-        href: "/retur",
       });
     }
 
@@ -617,11 +500,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "accounting",
         title: "Pemindahan dana ke Owner dicatat",
         description: formatActivityAmount(row.amount),
-        detail: ["Tanggal: " + row.transfer_date, "Nominal: " + formatActivityAmount(row.amount), "Keterangan: " + (row.description || "—"), "Jurnal: " + (row.journal_id || "—")].join("\n"),
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.journal_id ?? row.id,
-        href: "/accounting",
       });
     }
 
@@ -631,11 +509,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "accounting",
         title: "Perpindahan Kas/Bank dicatat",
         description: formatActivityAmount(row.amount),
-        detail: ["Nomor transaksi: " + row.transaction_number, "Jenis: " + row.transaction_type, "Dari akun: " + (row.from_account || "—"), "Ke akun: " + (row.to_account || "—"), "Nominal: " + formatActivityAmount(row.amount), "Keterangan: " + (row.description || "—")].join("\n"),
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.transaction_number ?? row.id,
-        href: "/accounting",
       });
     }
 
@@ -645,11 +518,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "accounting",
         title: "Komitmen modal investor dicatat",
         description: row.investor_name + " · " + formatActivityAmount(row.commitment_amount),
-        detail: ["Investor: " + row.investor_name, "Nilai komitmen: " + formatActivityAmount(row.commitment_amount), "Status: " + row.status, "Keterangan: " + (row.notes || "—")].join("\n"),
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: "/accounting",
       });
     }
 
@@ -659,11 +527,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         category: "accounting",
         title: row.status === "VERIFIED" ? "Realisasi modal investor diverifikasi" : "Realisasi modal investor dicatat",
         description: row.realization_type === "GOODS" ? "Barang · " + formatActivityAmount(row.amount) : formatActivityAmount(row.amount),
-        detail: ["Jenis realisasi: " + row.realization_type, "Nominal: " + formatActivityAmount(row.amount), "Status: " + row.status, "Tanggal: " + row.transaction_date, "Keterangan: " + (row.notes || "—")].join("\n"),
-        createdAt: row.verified_at ?? row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: row.realization_type === "GOODS" ? "/stock-balance" : "/accounting",
       });
     }
 
@@ -766,9 +629,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     persistReadIds(Array.from(new Set([...readNotificationIds, ...notifications.map((item) => item.id)])));
   }
 
-  function openNotification(item: ActivityNotification) {
+  function markNotificationRead(item: ActivityNotification) {
     if (!readNotificationIds.includes(item.id)) persistReadIds([...readNotificationIds, item.id]);
-    setSelectedNotification(item);
   }
 
   async function logout() {
@@ -886,7 +748,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                         type="button"
                         key={item.id}
                         className={"notification-item" + (readNotificationIds.includes(item.id) ? " is-read" : " is-unread")}
-                        onClick={() => openNotification(item)}
+                        onClick={() => markNotificationRead(item)}
                       >
                         <span className={"notification-category notification-category-" + item.category}>{item.category === "sales" ? "JUAL" : item.category === "inventory" ? "STOK" : item.category === "opname" ? "OPNAME" : "AKUN"}</span>
                         <span className="notification-item-copy">
@@ -917,54 +779,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         {children}
       </div>
 
-      {selectedNotification && (
-        <div className="activity-detail-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setSelectedNotification(null);
-        }}>
-          <section className="activity-detail-modal" role="dialog" aria-modal="true" aria-labelledby="activity-detail-title">
-            <div className="activity-detail-heading">
-              <div>
-                <span className="eyebrow">DETAIL AKTIVITAS</span>
-                <h2 id="activity-detail-title">{selectedNotification.title}</h2>
-              </div>
-              <button type="button" className="notification-close" aria-label="Tutup detail" onClick={() => setSelectedNotification(null)}>×</button>
-            </div>
-            <p className="activity-detail-description">{selectedNotification.description}</p>
-            <div className="activity-detail-text">
-              {selectedNotification.detail.split("\n").filter(Boolean).map((line, index) => {
-                const separator = line.indexOf(":");
-                const label = separator >= 0 ? line.slice(0, separator).trim() : "";
-                const value = separator >= 0 ? line.slice(separator + 1).trim() : line;
-                const parts = value.split("\\u001f");
-                return label
-                  ? <div className="activity-detail-field" key={index}>
-                      <span className="activity-detail-label">{label}</span>
-                      {parts.length === 3
-                        ? <span className="activity-detail-value"><del>{parts[1]}</del><strong>{parts[2]}</strong></span>
-                        : <span className="activity-detail-value">{value}</span>}
-                    </div>
-                  : <div key={index}>{line}</div>;
-              })}
-            </div>
-            <dl className="activity-detail-meta">
-              <div><dt>Waktu</dt><dd>{formatActivityDate(selectedNotification.createdAt)}</dd></div>
-              <div><dt>Pengguna</dt><dd>{selectedNotification.actorId === authUserId ? (identity.trim() || "Tidak tersedia") : selectedNotification.actorId ? "Peran tidak tersedia" : "Tidak tercatat"}</dd></div>
-              <div><dt>Referensi</dt><dd>{selectedNotification.sourceId ?? "—"}</dd></div>
-              <div><dt>Kategori</dt><dd>{selectedNotification.category.toUpperCase()}</dd></div>
-            </dl>
-            <div className="activity-detail-actions">
-              <button type="button" className="secondary-button" onClick={() => setSelectedNotification(null)}>Tutup</button>
-              <button type="button" className="primary-button" onClick={() => {
-                const destination = selectedNotification.href;
-                if (!destination || !destination.startsWith("/") || destination.startsWith("//")) return;
-                setSelectedNotification(null);
-                setNotificationsOpen(false);
-                router.push(destination);
-              }}>Buka modul terkait</button>
-            </div>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
