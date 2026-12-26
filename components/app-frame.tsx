@@ -526,20 +526,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       });
     }
 
-    for (const row of (withdrawals.data ?? []) as any[]) {
-      events.push({
-        id: "withdrawal:" + row.id,
-        category: "accounting",
-        title: "Penarikan laba dicatat",
-        description: formatActivityAmount(row.amount),
-        detail: row.description,
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: "/accounting",
-      });
-    }
-
     for (const row of (closebooks.data ?? []) as any[]) {
       events.push({
         id: "closebook:" + row.id,
