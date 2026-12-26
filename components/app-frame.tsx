@@ -630,34 +630,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       });
     }
 
-    for (const row of (capitalCommitments.data ?? []) as any[]) {
-      events.push({
-        id: "capital-commitment:" + row.id,
-        category: "accounting",
-        title: "Komitmen modal investor dicatat",
-        description: row.investor_name + " · " + formatActivityAmount(row.commitment_amount),
-        detail: ["Investor: " + row.investor_name, "Nilai komitmen: " + formatActivityAmount(row.commitment_amount), "Status: " + row.status, "Keterangan: " + (row.notes || "—")].join("\n"),
-        createdAt: row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: "/accounting",
-      });
-    }
-
-    for (const row of (capitalRealizations.data ?? []) as any[]) {
-      events.push({
-        id: "capital-realization:" + row.id,
-        category: "accounting",
-        title: row.status === "VERIFIED" ? "Realisasi modal investor diverifikasi" : "Realisasi modal investor dicatat",
-        description: row.realization_type === "GOODS" ? "Barang · " + formatActivityAmount(row.amount) : formatActivityAmount(row.amount),
-        detail: ["Jenis realisasi: " + row.realization_type, "Nominal: " + formatActivityAmount(row.amount), "Status: " + row.status, "Tanggal: " + row.transaction_date, "Keterangan: " + (row.notes || "—")].join("\n"),
-        createdAt: row.verified_at ?? row.created_at,
-        actorId: row.created_by ?? null,
-        sourceId: row.id,
-        href: row.realization_type === "GOODS" ? "/stock-balance" : "/accounting",
-      });
-    }
-
     events.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     const nextIds = new Set(events.map((event) => event.id));
     const previousIds = seenNotificationIdsRef.current;
