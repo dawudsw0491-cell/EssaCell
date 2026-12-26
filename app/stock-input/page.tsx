@@ -33,7 +33,6 @@ export default function StockInputPage() {
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
   const [qtyDraft, setQtyDraft] = useState<Record<string, string>>({});
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
-  const [fundingSource, setFundingSource] = useState<"OPENING_STOCK" | "CAPITAL_CASH">("OPENING_STOCK");
   const [sourceName, setSourceName] = useState("");
   const [sourceNameHistory, setSourceNameHistory] = useState<string[]>([]);
   const [receivedAt, setReceivedAt] = useState(new Date().toISOString().slice(0, 10));
@@ -318,8 +317,6 @@ export default function StockInputPage() {
       const payload = {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
-        funding_source: fundingSource === "CAPITAL_CASH" ? "STORE_CASH" : "OPENING_STOCK",
-        funding_account_code: fundingSource === "CAPITAL_CASH" ? "1000" : null,
         source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
@@ -352,7 +349,6 @@ export default function StockInputPage() {
       if (saveError) throw saveError;
       setMessage("Penerimaan berhasil disimpan. Data unit tercatat pada Stock Balance.");
       setItems([blankItem()]);
-      setFundingSource("OPENING_STOCK");
       void refreshCatalog().catch(catalogError => {
         console.error("Pembaruan katalog Stock Input berjalan di latar belakang dan akan dicoba kembali saat data diminta.", catalogError);
       });
@@ -400,11 +396,6 @@ export default function StockInputPage() {
         {items.some(item => item.units.length > 0) && <section className="panel">
           <h2 className="panel-title">Informasi unit fisik</h2>
           <div className="form-grid">
-            <label className="field">Sumber pendanaan stok
-              <select value={fundingSource} onChange={e => setFundingSource(e.target.value as typeof fundingSource)}>
-                <option value="OPENING_STOCK">Stok Awal Toko</option><option value="CAPITAL_CASH">Pembelian Modal</option>
-              </select>
-            </label>
             <label className="field">Sumber barang
               <select value={sourceType} onChange={e => setSourceType(e.target.value as typeof sourceType)}>
                 <option value="SUPPLIER">Supplier</option><option value="CUSTOMER_BUYBACK">Pembelian dari pelanggan</option><option value="OTHER">Lainnya</option>
