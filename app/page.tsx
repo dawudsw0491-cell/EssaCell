@@ -2,6 +2,7 @@
 
 import {useEffect,useMemo,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
+import {formatJakartaDate,formatJakartaDateTime,useSystemClock} from "@/lib/use-system-clock";
 
 type MonitorItem={product_id:string;variant_id:string;product_name:string;brand:string;sku:string;variant_label:string;available_units:number;days_without_sale?:number;last_sale_date?:string|null;first_received_date?:string|null};
 type Monitoring={fast_moving:MonitorItem[];slow_moving:MonitorItem[];unsold_five_days:MonitorItem[];as_of:string};
@@ -26,6 +27,7 @@ function ProductList({title,caption,items,units}:{title:string;caption:string;it
 }
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
+ const systemNow=useSystemClock();
  const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
@@ -155,7 +157,7 @@ export default function HomePage(){
   </div>
   <div className="welcome-date">
    <span className="welcome-calendar" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span>
-   <span><strong>{new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"2-digit",month:"short",year:"numeric"}).format(new Date())}</strong><small>Periode : {new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(new Date())}</small></span>
+   <span><strong>{systemNow?new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Jakarta"}).format(systemNow):"Menyinkronkan tanggal..."}</strong><small>{formatJakartaDateTime(systemNow)}</small></span>
   </div>
  </section>
  {error&&<p className="error-message" role="alert">{error}</p>}
