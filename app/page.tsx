@@ -113,7 +113,7 @@ export default function HomePage(){
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
    const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},actualStoreFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),unpaidUnitPurchases=Number(financial.unpaid_unit_purchase??0),storeFunds=actualStoreFunds-unpaidUnitPurchases,physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.available_profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.available_profit??0),stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory});
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.operating_profit??a.closed_profit??0),stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
