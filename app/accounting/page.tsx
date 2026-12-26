@@ -56,7 +56,7 @@ export default function AccountingPage(){
  <div className="panel-heading"><div><h2 className="panel-title" style={{color:"#173b60"}}>Saldo Modal Awal</h2><p className="panel-copy" style={{color:"#526b86"}}>Catat saldo awal kas/bank toko satu kali. Nilai ini menjadi saldo awal kas dan dasar pelunasan otomatis utang pembelian unit.</p></div></div>
  <div className="form-grid">
   <label className="field">Tanggal<input type="date" value={openingDate} onChange={e=>setOpeningDate(e.target.value)}/></label>
-  <label className="field">Jenis Saldo<input value="SALDO KAS/BANK TOKO" readOnly/></label>
+  <label className="field">Jenis Saldo<select value="1000" onChange={()=>{}}><option value="1000">Kas/Bank Toko</option></select></label>
   <label className="field">Input Saldo (Rp)<input type="text" inputMode="numeric" value={openingAmount} onChange={e=>setOpeningAmount(formatThousandsInput(e.target.value))} placeholder="Masukkan saldo awal"/></label>
   <label className="field">Catatan<input value={openingNotes} onChange={e=>setOpeningNotes(e.target.value)} placeholder="Catatan (opsional)"/></label>
  </div>
