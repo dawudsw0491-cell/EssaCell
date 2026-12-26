@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { formatThousandsInput, parseThousandsInput } from "@/lib/number-format";
+import {formatJakartaDate,useSystemClock} from "@/lib/use-system-clock";
 
 type Product = { id: string; name: string; brand: string; condition: "NEW" | "SECOND" };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
@@ -26,6 +27,8 @@ const blankItem = (): ReceiptItem => ({
 
 export default function StockInputPage() {
   const supabase = useMemo(() => createClient(), []);
+  const systemNow = useSystemClock();
+  const systemDate = formatJakartaDate(systemNow);
   const [userId, setUserId] = useState<string | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
@@ -35,7 +38,6 @@ export default function StockInputPage() {
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
   const [sourceName, setSourceName] = useState("");
   const [sourceNameHistory, setSourceNameHistory] = useState<string[]>([]);
-  const [receivedAt, setReceivedAt] = useState(new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -318,7 +320,6 @@ export default function StockInputPage() {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
         source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
-        received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
           product_id: item.create_product ? null : item.product_id,
           create_product: item.create_product,
@@ -406,7 +407,7 @@ export default function StockInputPage() {
               <datalist id="stock-input-source-history">{sourceNameHistory.map(name => <option key={name} value={name} />)}</datalist>
             </label>
             <label className="field">Tanggal penerimaan
-              <input type="date" required value={receivedAt} onChange={e => setReceivedAt(e.target.value)} />
+              <input type="date" value={systemDate} readOnly required aria-readonly="true" />
             </label>
           </div>
         </section>}
