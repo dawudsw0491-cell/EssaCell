@@ -2,7 +2,7 @@
 
 import {useEffect,useMemo,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
-import {formatJakartaDateTime,useSystemClock} from "@/lib/use-system-clock";
+import {formatJakartaDate,formatJakartaDateTime,useSystemClock} from "@/lib/use-system-clock";
 
 type MonitorItem={product_id:string;variant_id:string;product_name:string;brand:string;sku:string;variant_label:string;available_units:number;days_without_sale?:number;last_sale_date?:string|null;first_received_date?:string|null};
 type Monitoring={fast_moving:MonitorItem[];slow_moving:MonitorItem[];unsold_five_days:MonitorItem[];as_of:string};
@@ -28,6 +28,7 @@ function ProductList({title,caption,items,units}:{title:string;caption:string;it
 export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
  const systemNow=useSystemClock();
+ const systemDate=formatJakartaDate(systemNow);
  const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
@@ -41,8 +42,9 @@ export default function HomePage(){
  useEffect(()=>{
   let active=true;
   async function loadSalesChart(){
+   if(!systemNow)return;
    setSalesChartLoading(true);setSalesChartError("");setActiveSalesPoint(null);setSalesSeries([]);
-   const now=Date.now();
+   const now=systemNow.getTime();
    const jakartaNow=new Date(now+JAKARTA_OFFSET_MS);
    const todayStart=Date.UTC(jakartaNow.getUTCFullYear(),jakartaNow.getUTCMonth(),jakartaNow.getUTCDate())-JAKARTA_OFFSET_MS;
    const start=new Date(todayStart-(chartRange-1)*DAY_MS);
@@ -72,7 +74,7 @@ export default function HomePage(){
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_tradeins"},()=>{void loadSalesChart();})
    .subscribe();
   return()=>{active=false;void db.removeChannel(channel);};
- },[db,chartRange]);
+ },[db,chartRange,systemDate]);
  useEffect(()=>{
   let active=true;
   async function loadDashboardPanels(){
@@ -102,8 +104,11 @@ export default function HomePage(){
   let resetTimer:ReturnType<typeof setTimeout>|undefined;
   let refreshTimer:ReturnType<typeof setTimeout>|undefined;
   async function load(){
+   if(!systemNow)return;
    setLoading(true);setError("");
-   const window=getJakartaSalesWindow();
+   const {data:serverClock}=await db.rpc("get_system_clock");
+   const referenceTime=serverClock?new Date(serverClock as string).getTime():systemNow.getTime();
+   const window=getJakartaSalesWindow(referenceTime);
    const [today,total,stock,monitoring,accounting]=await Promise.all([
     db.rpc("get_sales_daily_summary",{p_start:window.start.toISOString(),p_end:window.end.toISOString()}),
     db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
@@ -121,11 +126,8 @@ export default function HomePage(){
   }
   function scheduleReset(){
    if(resetTimer)clearTimeout(resetTimer);
-   const {nextReset}=getJakartaSalesWindow();
-   resetTimer=setTimeout(()=>{
-    void load();
-    scheduleReset();
-   },Math.max(0,nextReset-Date.now()+100));
+   const {nextReset}=getJakartaSalesWindow(systemNow?.getTime());
+   resetTimer=setTimeout(()=>{void load();},Math.max(0,nextReset-(systemNow?.getTime()??Date.now())+100));
   }
   function scheduleRealtimeRefresh(){
    if(refreshTimer)clearTimeout(refreshTimer);
@@ -147,7 +149,7 @@ export default function HomePage(){
    if(refreshTimer)clearTimeout(refreshTimer);
    void db.removeChannel(channel);
   };
- },[db]);
+ },[db,systemDate]);
  return <main className="content dashboard-content">
  <section className="welcome-card" aria-label="Selamat datang">
   <div className="welcome-copy">
