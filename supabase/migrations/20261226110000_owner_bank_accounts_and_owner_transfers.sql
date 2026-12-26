@@ -56,3 +56,6 @@ begin
 end;$function$;
 revoke all on function public.post_owner_transfer(date,numeric,uuid,text) from public,anon;
 grant execute on function public.post_owner_transfer(date,numeric,uuid,text) to authenticated;
+
+revoke all on function public.post_profit_withdrawal(date,numeric,text,text) from public,anon,authenticated;
+revoke all on function private.post_profit_withdrawal(date,numeric,text,text) from public,anon,authenticated;
