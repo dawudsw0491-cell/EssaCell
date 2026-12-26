@@ -2,6 +2,7 @@
 import {Fragment,useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {formatThousandsInput,parseThousandsInput} from "@/lib/number-format";
+import {formatJakartaDate,useSystemClock} from "@/lib/use-system-clock";
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 const currentMonth=()=>today().slice(0,7);
@@ -27,12 +28,14 @@ const journalSourceLabel=(source:string)=>{
 type LedgerLine={account_code:string;debit:number;credit:number;memo:string|null;accounting_journals:{id:string;journal_number:string;journal_date:string;description:string;source_type:string;status:string;created_at:string}};
 export default function AccountingPage(){
  const db=useMemo(()=>createClient(),[]);
+ const systemNow=useSystemClock();
+ const systemDate=formatJakartaDate(systemNow);
  const [journals,setJournals]=useState<any[]>([]),[journalLines,setJournalLines]=useState<Record<string,any[]>>({}),[ownerTransfers,setOwnerTransfers]=useState<any[]>([]),[ownerBankAccounts,setOwnerBankAccounts]=useState<any[]>([]),[journalPage,setJournalPage]=useState(1),[journalCount,setJournalCount]=useState(0),[selectedJournal,setSelectedJournal]=useState<string|null>(null);
  const [accounts,setAccounts]=useState<any[]>([]),[ledgerEntries,setLedgerEntries]=useState<LedgerLine[]>([]),[selectedAccount,setSelectedAccount]=useState(""),[periodMode,setPeriodMode]=useState<"monthly"|"yearly">("monthly"),[ledgerMonth,setLedgerMonth]=useState(currentMonth()),[ledgerYear,setLedgerYear]=useState(String(new Date().getFullYear()));
- const [cashType,setCashType]=useState<"CASH">("CASH"),[cashAmount,setCashAmount]=useState(""),[cashDate,setCashDate]=useState(today()),[cashNotes,setCashNotes]=useState("");
- const [ownerTransferDate,setOwnerTransferDate]=useState(today()),[ownerTransferAmount,setOwnerTransferAmount]=useState(""),[ownerTransferDescription,setOwnerTransferDescription]=useState(""),[ownerTransferBankId,setOwnerTransferBankId]=useState("");
+ const [cashType,setCashType]=useState<"CASH">("CASH"),[cashAmount,setCashAmount]=useState(""),[cashNotes,setCashNotes]=useState("");
+ const [ownerTransferAmount,setOwnerTransferAmount]=useState(""),[ownerTransferDescription,setOwnerTransferDescription]=useState(""),[ownerTransferBankId,setOwnerTransferBankId]=useState("");
  const [bankDialogOpen,setBankDialogOpen]=useState(false),[newBankName,setNewBankName]=useState(""),[newBankNumber,setNewBankNumber]=useState(""),[newBankHolder,setNewBankHolder]=useState(""),[bankSaving,setBankSaving]=useState(false);
- const [openingDate,setOpeningDate]=useState(today()),[openingAmount,setOpeningAmount]=useState(""),[openingNotes,setOpeningNotes]=useState("");
+ const [openingAmount,setOpeningAmount]=useState(""),[openingNotes,setOpeningNotes]=useState("");
  const [loading,setLoading]=useState(true),[ledgerLoading,setLedgerLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
  const savingRef=useRef(false);
  useEffect(()=>{if(!error&&!message)return;const timeout=window.setTimeout(()=>{setError(current=>current===error?"":current);setMessage(current=>current===message?"":current);},5000);return()=>window.clearTimeout(timeout);},[error,message]);
@@ -55,12 +58,12 @@ export default function AccountingPage(){
 <section className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}>
  <div className="panel-heading"><div><h2 className="panel-title" style={{color:"#173b60"}}>Saldo Modal Awal</h2><p className="panel-copy" style={{color:"#526b86"}}>Catat saldo awal kas/bank toko satu kali. Nilai ini menjadi saldo awal kas dan dasar pelunasan otomatis utang pembelian unit.</p></div></div>
  <div className="form-grid">
-  <label className="field">Tanggal<input type="date" value={openingDate} onChange={e=>setOpeningDate(e.target.value)}/></label>
+  <label className="field">Tanggal<input type="date" value={systemDate} readOnly aria-readonly="true"/></label>
   <label className="field">Jenis Saldo<select value="1000" onChange={()=>{}}><option value="1000">Kas/Bank Toko</option></select></label>
   <label className="field">Input Saldo (Rp)<input type="text" inputMode="numeric" value={openingAmount} onChange={e=>setOpeningAmount(formatThousandsInput(e.target.value))} placeholder="Masukkan saldo awal"/></label>
   <label className="field">Catatan<input value={openingNotes} onChange={e=>setOpeningNotes(e.target.value)} placeholder="Catatan (opsional)"/></label>
  </div>
- <button className="primary-button" style={{marginTop:16}} disabled={saving||!openingAmount||parseThousandsInput(openingAmount)<=0} onClick={async()=>{const ok=await run("post_opening_capital_with_notes",{p_amount:parseThousandsInput(openingAmount),p_date:openingDate,p_notes:openingNotes.trim()||null},"Saldo Modal Awal berhasil dicatat.");if(ok){setOpeningAmount("");setOpeningNotes("");}}}>Simpan Saldo Awal</button>
+ <button className="primary-button" style={{marginTop:16}} disabled={saving||!openingAmount||parseThousandsInput(openingAmount)<=0} onClick={async()=>{const ok=await run("post_opening_capital_with_notes",{p_amount:parseThousandsInput(openingAmount),p_date:systemDate,p_notes:openingNotes.trim()||null},"Saldo Modal Awal berhasil dicatat.");if(ok){setOpeningAmount("");setOpeningNotes("");}}}>Simpan Saldo Awal</button>
 </section>
  <section id="riwayat-jurnal" className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}>
   <div className="panel-heading"><h2 className="panel-title" style={{color:"#173b60"}}>Riwayat Jurnal</h2></div>
@@ -86,12 +89,12 @@ export default function AccountingPage(){
  <section className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}>
   <div className="panel-heading"><div><h2 className="panel-title" style={{color:"#173b60"}}>Setoran Owner</h2><p className="panel-copy" style={{color:"#526b86"}}>Catat pemindahan dana dari Kas/Bank Toko ke rekening Owner. Transaksi ini mengurangi saldo Kas/Bank Toko dan modal, bukan margin penjualan.</p></div></div>
   <div className="form-grid">
-   <label className="field">Tanggal<input type="date" value={ownerTransferDate} onChange={e=>setOwnerTransferDate(e.target.value)}/></label>
+   <label className="field">Tanggal<input type="date" value={systemDate} readOnly aria-readonly="true"/></label>
    <label className="field">Tujuan Rekening Owner<div style={{display:"flex",gap:8}}><select style={{flex:1,minWidth:0}} value={ownerTransferBankId} onChange={e=>setOwnerTransferBankId(e.target.value)}><option value="">Pilih rekening Owner</option>{ownerBankAccounts.map((bank:any)=><option key={bank.id} value={bank.id}>{bank.bank_name} · {bank.account_number} · {bank.account_holder}</option>)}</select><button type="button" className="secondary-button" onClick={()=>setBankDialogOpen(true)}>Tambah Rekening</button></div></label>
    <label className="field">Nominal (Rp)<input type="text" inputMode="numeric" value={ownerTransferAmount} onChange={e=>setOwnerTransferAmount(formatThousandsInput(e.target.value))}/></label>
    <label className="field">Keterangan<input value={ownerTransferDescription} onChange={e=>setOwnerTransferDescription(e.target.value)} placeholder="Setoran dana ke Owner"/></label>
   </div>
-  <button className="primary-button" style={{marginTop:16}} disabled={saving||!ownerTransferBankId||!ownerTransferAmount||parseThousandsInput(ownerTransferAmount)<=0||!ownerTransferDescription.trim()} onClick={async()=>{const amount=parseThousandsInput(ownerTransferAmount);setOwnerTransferAmount("");await run("post_owner_transfer",{p_date:ownerTransferDate,p_amount:amount,p_owner_bank_account_id:ownerTransferBankId,p_description:ownerTransferDescription.trim()},"Setoran Owner berhasil dicatat.");}}>Simpan Setoran Owner</button>
+  <button className="primary-button" style={{marginTop:16}} disabled={saving||!ownerTransferBankId||!ownerTransferAmount||parseThousandsInput(ownerTransferAmount)<=0||!ownerTransferDescription.trim()} onClick={async()=>{const amount=parseThousandsInput(ownerTransferAmount);setOwnerTransferAmount("");await run("post_owner_transfer",{p_date:systemDate,p_amount:amount,p_owner_bank_account_id:ownerTransferBankId,p_description:ownerTransferDescription.trim()},"Setoran Owner berhasil dicatat.");}}>Simpan Setoran Owner</button>
  </section>
  <section className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}><div className="panel-heading"><h2 className="panel-title" style={{color:"#173b60"}}>Riwayat Setoran Owner</h2></div><div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal</th><th>Tujuan Rekening</th><th>Nama Pemilik</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody>{loading?<tr><td colSpan={5}>Memuat riwayat...</td></tr>:ownerTransfers.length===0?<tr><td colSpan={5}>Belum ada setoran Owner.</td></tr>:ownerTransfers.map((x:any)=><tr key={x.id}><td>{x.transfer_date}</td><td>{x.owner_bank_accounts?.bank_name} · {x.owner_bank_accounts?.account_number}</td><td>{x.owner_bank_accounts?.account_holder}</td><td>{x.description}</td><td>{money(Number(x.amount))}</td></tr>)}</tbody></table></div></section>
  {bankDialogOpen&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setBankDialogOpen(false);}} style={{position:"fixed",inset:0,zIndex:1200,background:"rgba(10,27,48,.48)",display:"grid",placeItems:"center",padding:16}}>
