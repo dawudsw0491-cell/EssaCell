@@ -13,7 +13,7 @@ const JAKARTA_OFFSET_MS=7*60*60*1000;
 const DAY_MS=24*60*60*1000;
 function getJakartaSalesWindow(nowMs=Date.now()){
  const jakarta=new Date(nowMs+JAKARTA_OFFSET_MS);
- const cutoffToday=Date.UTC(jakarta.getUTCFullYear(),jakarta.getUTCMonth(),jakarta.getUTCDate(),0,1)-JAKARTA_OFFSET_MS;
+ const cutoffToday=Date.UTC(jakarta.getUTCFullYear(),jakarta.getUTCMonth(),jakarta.getUTCDate())-JAKARTA_OFFSET_MS;
  const startMs=nowMs>=cutoffToday?cutoffToday:cutoffToday-DAY_MS;
  return {start:new Date(startMs),end:new Date(startMs+DAY_MS),nextReset:startMs+DAY_MS,asOf:new Date(nowMs+JAKARTA_OFFSET_MS).toISOString().slice(0,10)};
 }
@@ -40,22 +40,23 @@ export default function HomePage(){
   let active=true;
   async function loadSalesChart(){
    setSalesChartLoading(true);setSalesChartError("");setActiveSalesPoint(null);setSalesSeries([]);
-   const now=new Date();
-   const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-   const start=new Date(today);start.setDate(start.getDate()-(chartRange-1));
-   const end=new Date(today);end.setDate(end.getDate()+1);
+   const now=Date.now();
+   const jakartaNow=new Date(now+JAKARTA_OFFSET_MS);
+   const todayStart=Date.UTC(jakartaNow.getUTCFullYear(),jakartaNow.getUTCMonth(),jakartaNow.getUTCDate())-JAKARTA_OFFSET_MS;
+   const start=new Date(todayStart-(chartRange-1)*DAY_MS);
+   const end=new Date(todayStart+DAY_MS);
    const {data,error}=await db.from("sales_transactions").select("created_at,total_amount").gte("created_at",start.toISOString()).lt("created_at",end.toISOString()).order("created_at",{ascending:true});
    if(!active)return;
    if(error){setSalesChartError(error.message);setSalesSeries([]);setSalesChartLoading(false);return;}
    const daily=new Map<string,{revenue:number;transactionCount:number}>();
    for(let offset=0;offset<chartRange;offset++){
-    const day=new Date(start);day.setDate(start.getDate()+offset);
-    const key=[day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-");
+    const day=new Date(start.getTime()+offset*DAY_MS+JAKARTA_OFFSET_MS);
+    const key=[day.getUTCFullYear(),String(day.getUTCMonth()+1).padStart(2,"0"),String(day.getUTCDate()).padStart(2,"0")].join("-");
     daily.set(key,{revenue:0,transactionCount:0});
    }
    for(const row of data??[]){
-    const date=new Date(row.created_at);
-    const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+    const date=new Date(new Date(row.created_at).getTime()+JAKARTA_OFFSET_MS);
+    const key=[date.getUTCFullYear(),String(date.getUTCMonth()+1).padStart(2,"0"),String(date.getUTCDate()).padStart(2,"0")].join("-");
     const current=daily.get(key);
     if(current){current.revenue+=Number(row.total_amount??0);current.transactionCount+=1;}
    }
@@ -191,10 +192,11 @@ export default function HomePage(){
   </div>
   {(()=>{
    const width=760,height=260,left=58,right=18,top=20,bottom=38,plotWidth=width-left-right,plotHeight=height-top-bottom;
-   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+   const jakartaNow=new Date(Date.now()+JAKARTA_OFFSET_MS);
+   const todayStart=Date.UTC(jakartaNow.getUTCFullYear(),jakartaNow.getUTCMonth(),jakartaNow.getUTCDate());
    const displaySeries=salesSeries.length?salesSeries:Array.from({length:chartRange},(_,index)=>{
-    const day=new Date(today);day.setDate(today.getDate()-(chartRange-1-index));
-    return {date:[day.getFullYear(),String(day.getMonth()+1).padStart(2,"0"),String(day.getDate()).padStart(2,"0")].join("-"),revenue:0,transactionCount:0};
+    const day=new Date(todayStart-(chartRange-1-index)*DAY_MS);
+    return {date:[day.getUTCFullYear(),String(day.getUTCMonth()+1).padStart(2,"0"),String(day.getUTCDate()).padStart(2,"0")].join("-"),revenue:0,transactionCount:0};
    });
    const maxRevenue=Math.max(1,...displaySeries.map(point=>point.revenue));
    const points=displaySeries.map((point,index)=>({...point,x:left+(displaySeries.length===1?plotWidth/2:index/(displaySeries.length-1)*plotWidth),y:top+plotHeight-(point.revenue/maxRevenue)*plotHeight}));
