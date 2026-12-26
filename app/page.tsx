@@ -63,7 +63,12 @@ export default function HomePage(){
    setSalesChartLoading(false);
   }
   void loadSalesChart();
-  return()=>{active=false;};
+  const channel=db.channel("dashboard-sales-chart-live")
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_transactions"},()=>{void loadSalesChart();})
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_payment_lines"},()=>{void loadSalesChart();})
+   .on("postgres_changes",{event:"*",schema:"public",table:"sales_tradeins"},()=>{void loadSalesChart();})
+   .subscribe();
+  return()=>{active=false;void db.removeChannel(channel);};
  },[db,chartRange]);
  useEffect(()=>{
   let active=true;
