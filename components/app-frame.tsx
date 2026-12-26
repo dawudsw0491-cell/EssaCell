@@ -596,10 +596,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     function dismissOnOutsideTap(event: PointerEvent) {
       const target = event.target;
       if (target instanceof Node && !notificationWrapRef.current?.contains(target)) {
-        if (selectedNotificationRef.current) {
-          setSelectedNotification(null);
-          return;
-        }
         setNotificationsOpen(false);
       }
     }
