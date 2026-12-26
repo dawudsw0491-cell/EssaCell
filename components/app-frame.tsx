@@ -349,7 +349,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       events.push({
         id: "product-variant:" + row.id,
         category: "inventory",
-        title: isInitialVariant ? "Master product & variant dibuat" : "Variant ditambahkan",
+        title: isInitialVariant ? "Produk dan SKU dibuat" : "SKU ditambahkan",
         description: (product ? product.brand + " · " + product.name : "Product") + (row.color ? " · " + row.color : ""),
         detail: (specs ? "Spesifikasi variant: " + specs + ".\n\n" : "") + "SKU: " + row.sku + ".\n\nRincian unit fisik:\n" + unitDetails,
         createdAt: row.created_at,
@@ -371,13 +371,13 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       events.push({
         id: "product:" + row.id + (wasUpdated ? ":updated:" + row.updated_at : ":created"),
         category: "inventory",
-        title: wasUpdated ? "Master product diperbarui" : "Master product dibuat",
+        title: wasUpdated ? "Produk diperbarui" : "Produk dibuat",
         description: row.brand + " · " + row.name,
         detail: "Kategori " + row.category + " · kondisi " + row.condition + ".",
         createdAt: wasUpdated ? row.updated_at : row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.id,
-        href: "/stock-input",
+        href: "/stock-balance",
       });
     }
 
