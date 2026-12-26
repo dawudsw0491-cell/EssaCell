@@ -84,10 +84,9 @@ begin
     'if p_account_code not in (''1000'',''1010'') then raise exception ''Pilih kas atau bank penerima''; end if;',
     '');
   v_def:=replace(v_def,
+    'if not found or v_return.refund_status<>''PENDING'' then raise exception ''Retur tidak tersedia untuk penerimaan dana''; end if;',
     'if not found or v_return.refund_status<>''PENDING'' then raise exception ''Retur tidak tersedia untuk penerimaan dana''; end if;
  select min(coalesce(r.funding_account_code,case r.funding_source when ''OWNER_CASH'' then ''1200'' when ''OWNER_BANK'' then ''1210'' when ''STORE_CASH'' then ''1000'' when ''STORE_BANK'' then ''1010'' end)) into v_return.refund_account_code from public.supplier_return_items sri join public.stock_receipts r on r.id=sri.source_receipt_id where sri.supplier_return_id=p_return_id;
- if v_return.refund_account_code not in (''1000'',''1010'',''1200'',''1210'') then raise exception ''Akun sumber dana retur tidak valid''; end if;',
-    'if not found or v_return.refund_status<>''PENDING'' then raise exception ''Retur tidak tersedia untuk penerimaan dana''; end if;
  if v_return.refund_account_code not in (''1000'',''1010'',''1200'',''1210'') then raise exception ''Akun sumber dana retur tidak valid''; end if;');
   v_def:=replace(v_def,'values(v_journal,p_account_code,v_return.total_value,0,',
     'values(v_journal,v_return.refund_account_code,v_return.total_value,0,');
