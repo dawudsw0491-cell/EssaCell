@@ -55,9 +55,9 @@ export default function AccountingPage(){
    <label className="field">Tanggal<input type="date" value={cashDate} onChange={e=>setCashDate(e.target.value)}/></label>
    <label className="field">Kas/Bank Toko<select value={cashType} onChange={e=>setCashType("CASH")}><option value="CASH">Kas/Bank Toko</option></select></label>
    <label className="field">Nominal (Rp)<input type="text" inputMode="numeric" value={cashAmount} onChange={e=>setCashAmount(formatThousandsInput(e.target.value))}/></label>
-   <label className="field">Keterangan<input value={cashNotes} onChange={e=>setCashNotes(e.target.value)} placeholder="Setoran modal Owner"/></label>
+   <label className="field">Keterangan<input value={cashNotes} onChange={e=>setCashNotes(e.target.value)} placeholder="Saldo Kas/Bank Toko"/></label>
   </div>
-  <button className="primary-button" style={{marginTop:16}} disabled={saving||!cashAmount||parseThousandsInput(cashAmount)<=0} onClick={async()=>{const ok=await run("post_owner_capital",{p_date:cashDate,p_amount:parseThousandsInput(cashAmount),p_account_code:"1000",p_description:cashNotes.trim()||"Setoran modal Owner"},"Setoran modal berhasil dicatat.");if(ok){setCashAmount("");setCashNotes("");}}}>Simpan Saldo Modal Awal</button>
+  <button className="primary-button" style={{marginTop:16}} disabled={saving||!cashAmount||parseThousandsInput(cashAmount)<=0} onClick={async()=>{const ok=await run("post_owner_capital",{p_date:cashDate,p_amount:parseThousandsInput(cashAmount),p_account_code:"1000",p_description:cashNotes.trim()||"Saldo Kas/Bank Toko"},"Setoran modal berhasil dicatat.");if(ok){setCashAmount("");setCashNotes("");}}}>Simpan Saldo Modal Awal</button>
  </section>
  <section className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}>
   <div className="panel-heading"><h2 className="panel-title" style={{color:"#173b60"}}>Riwayat Jurnal</h2></div>
