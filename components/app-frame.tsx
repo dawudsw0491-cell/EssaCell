@@ -506,7 +506,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
 
     for (const row of (opname.data ?? []) as any[]) {
       events.push({
-        id: "opname:" + row.id + ":" + row.status + ":" + (row.posted_at ?? row.created_at),
+        id: "opname:" + row.id + ":" + row.status + ":" + ((opnameLines.data ?? []) as any[]).filter((line) => line.session_id === row.id).map((line) => line.identifier + "=" + (line.is_counted ? "1" : "0")).sort().join(","),
         category: "opname",
         title: "Aktivitas stock opname",
         description: row.opname_number + " · " + row.status,
