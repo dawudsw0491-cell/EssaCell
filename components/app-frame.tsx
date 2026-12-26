@@ -307,7 +307,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
       supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").in("source_type", ["OPENING_CAPITAL", "OWNER_CAPITAL", "UNIT_PURCHASE_PAYABLE_SETTLEMENT"]).order("created_at", { ascending: false }).limit(30),
-      supabase.from("accounting_journal_lines").select("journal_id,account_code,debit,credit,memo").in("account_code", ["1000", "3000"]),
+      supabase.from("accounting_journal_lines").select("journal_id,account_code,debit,credit,memo").in("account_code", ["1000", "2200", "3000"]),
       supabase.from("sales_transaction_items").select("transaction_id,product_name,brand,sku,variant_label,identifier_type,identifier,unit_cost,sale_price,gross_profit").order("created_at", { ascending: false }).limit(300),
       supabase.from("sales_payment_lines").select("transaction_id,method,amount").order("created_at", { ascending: false }).limit(100),
       supabase.from("stock_receipt_items").select("receipt_id,product_id,variant_id,identifier_type,identifier,unit_cost").order("created_at", { ascending: false }).limit(300),
