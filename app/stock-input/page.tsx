@@ -115,9 +115,9 @@ export default function StockInputPage() {
       const value = raw.trim().toLocaleUpperCase("id-ID");
       if (target.identifierType === "IMEI") {
         const digits = value.replace(/\D/g, "");
-        return /^\d{15}$/.test(digits) ? digits : "";
+        return /^\d{5,15}$/.test(digits) ? digits : "";
       }
-      return value.length >= 4 && value.length <= 64 ? value : "";
+      return value.length >= 5 && value.length <= 100 ? value : "";
     };
     const accept = (raw: string) => {
       const value = normalize(raw);
@@ -299,11 +299,11 @@ export default function StockInputPage() {
       if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(parseThousandsInput(unit.unit_cost)) || parseThousandsInput(unit.unit_cost) < 0))) {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
-      if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\d{15}$/.test(unit.identifier.trim())))) {
-        throw new Error("IMEI wajib terdiri dari tepat 15 digit angka.");
+      if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\d{5,15}$/.test(unit.identifier.trim())))) {
+        throw new Error("IMEI wajib berupa 5 sampai 15 digit angka. Lima digit terakhir dapat digunakan.");
       }
-      if (items.some(item => item.units.some(unit => unit.identifier_type === "SN" && (unit.identifier.trim().length < 3 || unit.identifier.trim().length > 100)))) {
-        throw new Error("Serial Number harus berisi 3 sampai 100 karakter.");
+      if (items.some(item => item.units.some(unit => unit.identifier_type === "SN" && (unit.identifier.trim().length < 5 || unit.identifier.trim().length > 100)))) {
+        throw new Error("Serial Number harus berisi 5 sampai 100 karakter.");
       }
       if (new Set(allIdentifiers).size !== allIdentifiers.length) throw new Error("Ada IMEI/SN duplikat pada input ini.");
       if (items.some(item => item.create_product ? (!item.product_name.trim() || !item.brand.trim()) : !item.product_id)) {
@@ -476,7 +476,7 @@ export default function StockInputPage() {
                 {item.units.map((unit, unitIndex) => (
                   <div className="unit-row" key={unitIndex}>
                     <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(item.key, unitIndex, "identifier_type", e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
-                    <div className="field unit-identity-field"><span>IMEI / Serial Number</span><div className="unit-identity-control"><input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" /><button className="secondary-button" type="button" aria-label="Buka kamera untuk scan IMEI atau Serial Number" title="Scan barcode" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style={{ fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" }}><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M8 3h8"/></svg></button></div></div>
+                    <div className="field unit-identity-field"><span>IMEI / Serial Number (minimal 5 karakter)</span><div className="unit-identity-control"><input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU INPUT MINIMAL 5 KARAKTER" /><button className="secondary-button" type="button" aria-label="Buka kamera untuk scan IMEI atau Serial Number" title="Scan barcode" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style={{ fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" }}><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M8 3h8"/></svg></button></div></div>
                     <label className="field">Harga modal (Rp)<input required type="text" inputMode="numeric" value={unit.unit_cost} onFocus={e => e.currentTarget.select()} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", formatThousandsInput(e.target.value))} placeholder="0" /></label>
                     <button className="remove-button compact-remove-button unit-remove-button" type="button" disabled={item.units.length === 1} onClick={() => removeUnit(item.key, unitIndex)}>Hapus unit</button>
                   </div>
