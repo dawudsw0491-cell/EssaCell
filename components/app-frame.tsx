@@ -956,10 +956,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
               <button type="button" className="secondary-button" onClick={() => setSelectedNotification(null)}>Tutup</button>
               <button type="button" className="primary-button" onClick={() => {
                 const destination = selectedNotification.href;
+                if (!destination || !destination.startsWith("/") || destination.startsWith("//")) return;
                 setSelectedNotification(null);
                 setNotificationsOpen(false);
-                startRouteProgress();
-                window.location.assign(destination);
+                router.push(destination);
               }}>Buka modul terkait</button>
             </div>
           </section>
