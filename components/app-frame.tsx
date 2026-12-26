@@ -35,7 +35,7 @@ const navGroups: NavGroup[] = [
     label: "Finance",
     items: [
       { label: "Sales", href: "/sales", icon: "cart" },
-      { label: "Accounting", href: "/accounting#riwayat-jurnal", icon: "book" },
+      { label: "Accounting", href: "/accounting", icon: "book" },
     ],
   },
   {
@@ -537,7 +537,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.id,
-        href: "/accounting#riwayat-jurnal",
+        href: "/accounting",
       });
     }
 
@@ -551,7 +551,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.closed_at,
         actorId: row.closed_by ?? null,
         sourceId: row.id,
-        href: "/accounting#riwayat-jurnal",
+        href: "/accounting",
       });
     }
 
@@ -578,7 +578,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.journal_number ?? row.id,
-        href: "/accounting#riwayat-jurnal",
+        href: "/accounting",
       });
     }
 
@@ -621,7 +621,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.journal_id ?? row.id,
-        href: "/accounting#riwayat-jurnal",
+        href: "/accounting",
       });
     }
 
@@ -635,7 +635,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.transaction_number ?? row.id,
-        href: "/accounting#riwayat-jurnal",
+        href: "/accounting",
       });
     }
 
@@ -649,7 +649,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.id,
-        href: "/accounting#riwayat-jurnal",
+        href: "/accounting",
       });
     }
 
