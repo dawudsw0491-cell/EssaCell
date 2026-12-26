@@ -22,9 +22,9 @@ const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", uni
 function normalizeStockIdentifier(value: string, type: "IMEI" | "SN") {
   const trimmed = value.trim().toLocaleUpperCase("id-ID");
   if (type === "SN") return trimmed;
-  const imeiLabel = trimmed.match(/IMEI\\s*1?\\s*[:：#-]?\\s*([0-9\\s-]+)/i);
-  const candidate = imeiLabel?.[1] ?? trimmed.replace(/^IMEI\\s*1?\\s*[:：#-]?/i, "");
-  return candidate.replace(/\\D/g, "");
+  const imeiLabel = trimmed.match(/IMEI\s*1?\s*[:：#-]?\s*([0-9\s-]+)/i);
+  const candidate = imeiLabel?.[1] ?? trimmed.replace(/^IMEI\s*1?\s*[:：#-]?/i, "");
+  return candidate.replace(/\D/g, "");
 }
 
 
@@ -326,7 +326,7 @@ export default function StockInputPage() {
       if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(parseThousandsInput(unit.unit_cost)) || parseThousandsInput(unit.unit_cost) < 0))) {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
-      if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\\d{5,15}$/.test(normalizeStockIdentifier(unit.identifier, "IMEI"))))) {
+      if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\d{5,15}$/.test(normalizeStockIdentifier(unit.identifier, "IMEI"))))) {
         throw new Error("IMEI wajib berupa 5 sampai 15 digit angka. Lima digit terakhir dapat digunakan.");
       }
       if (items.some(item => item.units.some(unit => unit.identifier_type === "SN" && (unit.identifier.trim().length < 5 || unit.identifier.trim().length > 100)))) {
