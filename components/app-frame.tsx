@@ -94,17 +94,17 @@ async function playActivityNotificationSound() {
       const envelope = context.createGain();
       const harmonicEnvelope = context.createGain();
 
-      fundamental.type = "sine";
+      fundamental.type = "triangle";
       fundamental.frequency.setValueAtTime(frequency, start);
       harmonic.type = "sine";
       harmonic.frequency.setValueAtTime(frequency * 2, start);
 
       envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(0.052, start + 0.035);
+      envelope.gain.exponentialRampToValueAtTime(0.2, start + 0.025);
       envelope.gain.exponentialRampToValueAtTime(0.0001, end);
 
       harmonicEnvelope.gain.setValueAtTime(0.0001, start);
-      harmonicEnvelope.gain.exponentialRampToValueAtTime(0.009, start + 0.025);
+      harmonicEnvelope.gain.exponentialRampToValueAtTime(0.045, start + 0.02);
       harmonicEnvelope.gain.exponentialRampToValueAtTime(0.0001, end);
 
       fundamental.connect(envelope);
