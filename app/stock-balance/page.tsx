@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { formatThousandsInput, parseThousandsInput } from "@/lib/number-format";
 
 type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
@@ -96,7 +97,7 @@ export default function StockBalancePage() {
     setRam(detail.variant.ram ?? "");
     setRom(detail.variant.rom ?? "");
     setColor(detail.variant.color ?? "");
-    setCost(String(Number(detail.unit.acquisition_cost)));
+    setCost(formatThousandsInput(String(Number(detail.unit.acquisition_cost))));
     setReason("");
     setEditing(true);
     setError("");
@@ -110,7 +111,7 @@ export default function StockBalancePage() {
       const nextRam = ram.trim().toUpperCase() || null;
       const nextRom = rom.trim().toUpperCase() || null;
       const nextColor = color.trim().toUpperCase() || null;
-      const nextCost = Number(cost);
+      const nextCost = parseThousandsInput(cost);
       if (!Number.isFinite(nextCost) || nextCost < 0) throw new Error("Harga modal harus berupa angka nol atau lebih.");
       if (reason.trim().length < 3) throw new Error("Alasan koreksi wajib diisi minimal 3 karakter.");
 
@@ -219,7 +220,7 @@ export default function StockBalancePage() {
                 <label className="field">RAM<input value={ram} onChange={event => setRam(event.target.value)} /></label>
                 <label className="field">ROM<input value={rom} onChange={event => setRom(event.target.value)} /></label>
                 <label className="field">Warna<input value={color} onChange={event => setColor(event.target.value)} /></label>
-                <label className="field">Harga modal (Rp)<input type="number" min="0" step="1" value={cost} onChange={event => setCost(event.target.value)} /></label>
+                <label className="field">Harga modal (Rp)<input type="text" inputMode="numeric" value={cost} onChange={event => setCost(formatThousandsInput(event.target.value))} /></label>
                 <label className="field" style={{ gridColumn: "1 / -1" }}>Alasan koreksi<input value={reason} onChange={event => setReason(event.target.value)} placeholder="Alasan perubahan unit" /></label>
                 <div style={{ display: "flex", gap: 8, gridColumn: "1 / -1", justifyContent: "flex-end" }}>
                   <button className="secondary-button" type="button" disabled={saving} onClick={() => setEditing(false)}>Batal</button>
