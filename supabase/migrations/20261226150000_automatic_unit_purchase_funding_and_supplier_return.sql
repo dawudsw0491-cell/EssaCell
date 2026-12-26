@@ -17,9 +17,9 @@ create index if not exists inventory_unit_purchase_funding_outstanding_idx
 alter table public.supplier_returns
   add column if not exists refund_receivable_amount numeric(18,2) not null default 0;
 
-insert into public.accounting_accounts(account_code,account_name,account_type,is_active)
+insert into public.accounting_accounts(code,name,account_type,is_system)
 values ('2200','Utang Pembelian Unit','LIABILITY',true)
-on conflict (account_code) do update set account_name=excluded.account_name, account_type=excluded.account_type, is_active=true;
+on conflict (code) do update set name=excluded.name, account_type=excluded.account_type, is_system=true;
 
 create or replace function private.settle_unit_purchase_payables()
 returns numeric
