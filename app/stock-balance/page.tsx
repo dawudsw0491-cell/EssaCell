@@ -52,7 +52,13 @@ export default function StockBalancePage() {
         ? await db.from("stock_receipts").select("id,receipt_number,source_type,source_name,funding_source,funding_account_code").in("id", receiptIds)
         : { data: [], error: null };
       if (receiptsResult.error) throw receiptsResult.error;
+      const returnedUnitIds = unitList.map(unit => unit.id);
+      const customerReturnsResult = returnedUnitIds.length
+        ? await db.from("customer_returns").select("inventory_unit_id,return_number,customer_name,created_at").in("inventory_unit_id", returnedUnitIds)
+        : { data: [], error: null };
+      if (customerReturnsResult.error) throw customerReturnsResult.error;
       const receiptMap = new Map(((receiptsResult.data ?? []) as ReceiptSource[]).map(receipt => [receipt.id, receipt]));
+      const customerReturnMap = new Map(((customerReturnsResult.data ?? []) as { inventory_unit_id: string; return_number: string; customer_name: string; created_at: string }[]).map(item => [item.inventory_unit_id, item]));
       const productMap = new Map((productsResult.data ?? []).map((item: Product) => [item.id, item]));
       const variantList = (variantsResult.data ?? []) as Variant[];
       setVariants(variantList);
@@ -60,7 +66,10 @@ export default function StockBalancePage() {
       setRows(unitList.flatMap(unit => {
         const product = productMap.get(unit.product_id);
         const variant = variantMap.get(unit.variant_id);
-        const receipt = unit.source_receipt_id ? receiptMap.get(unit.source_receipt_id) ?? null : null;
+        const customerReturn = customerReturnMap.get(unit.id);
+        const receipt = customerReturn
+          ? { id: "", receipt_number: customerReturn.return_number, source_type: "CUSTOMER_BUYBACK", source_name: customerReturn.customer_name, funding_source: "", funding_account_code: null }
+          : unit.source_receipt_id ? receiptMap.get(unit.source_receipt_id) ?? null : null;
         return product && variant ? [{ product, variant, unit, receipt }] : [];
       }));
     } catch (cause) {
@@ -70,7 +79,13 @@ export default function StockBalancePage() {
     }
   }, [db]);
 
-  useEffect(() => { void loadBalance(); }, [loadBalance]);
+  useEffect(() => {
+    void loadBalance();
+    const channel = db.channel("stock-balance-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "inventory_units" }, () => { void loadBalance(); })
+      .subscribe();
+    return () => { void db.removeChannel(channel); };
+  }, [db, loadBalance]);
 
   const filteredRows = useMemo(() => {
     const normalize = (value: string) => value.toLocaleLowerCase("id-ID").replace(/[^a-z0-9]/g, "");
