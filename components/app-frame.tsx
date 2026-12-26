@@ -702,7 +702,13 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_ledger" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_opname_sessions" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_opname_lines" }, refresh)
-        .on("postgres_changes", { event: "*", schema: "public", table: "accounting_closebooks" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "customer_returns" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "supplier_returns" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "owner_fund_transfers" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "cash_flow_transactions" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "investor_capital_commitments" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "investor_capital_realizations" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_closebooks" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "accounting_journals" }, refresh)
       .subscribe();
     return () => {
