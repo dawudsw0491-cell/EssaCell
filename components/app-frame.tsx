@@ -294,7 +294,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, closebooks, journals, journalLines, saleItems, salePayments, saleTradeins, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, unitFunding] = await Promise.all([
+    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, closebooks, journals, journalLines, saleItems, salePayments, saleTradeins, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,received_at").order("received_at", { ascending: false }).limit(300),
@@ -317,10 +317,9 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("supplier_return_items").select("supplier_return_id,inventory_unit_id,unit_cost").limit(300),
       supabase.from("owner_fund_transfers").select("id,transfer_date,amount,description,created_by,created_at,journal_id").order("created_at", { ascending: false }).limit(15),
       supabase.from("cash_flow_transactions").select("id,transaction_number,transaction_date,transaction_type,from_account,to_account,amount,description,created_by,created_at,journal_id").order("created_at", { ascending: false }).limit(15),
-      supabase.from("inventory_unit_purchase_funding").select("inventory_unit_id,receipt_id,source_type,purchase_cost,paid_amount,outstanding_amount,funding_account_code,settled_at,created_at").order("created_at", { ascending: false }).limit(300),
     ]);
 
-    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, closebooks, journals, journalLines, saleItems, salePayments, saleTradeins, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, unitFunding];
+    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, closebooks, journals, journalLines, saleItems, salePayments, saleTradeins, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
