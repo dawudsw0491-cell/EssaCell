@@ -161,7 +161,7 @@ export default function StockInputPage() {
         }
       }
 
-      setScannerStatus("Scanner gratis aktif. Arahkan barcode yang dipilih ke kotak tengah.");
+      setScannerStatus("Pemindai aktif. Arahkan barcode atau teks IMEI/SN ke kotak tengah.");
 
       const scan = async () => {
         if (stopped || scanning) return;
@@ -509,7 +509,7 @@ export default function StockInputPage() {
         {scannerTarget && (
           <div className="scanner-overlay" role="dialog" aria-modal="true" aria-label="Pemindai barcode">
             <div className="scanner-dialog">
-              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Pusatkan satu barcode di kotak bidik. Area pembacaan lebih lebar agar barcode tidak terpotong; IMEI hanya diterima jika tepat 15 digit.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
+              <div className="scanner-heading"><div><h2 className="panel-title">Scan IMEI / Serial Number</h2><p className="panel-copy">Arahkan kamera ke barcode atau layar informasi *#06#. Scanner membaca IMEI 1 atau SN secara otomatis melalui barcode dan teks.</p></div><button className="remove-button" type="button" onClick={() => setScannerTarget(null)}>Tutup</button></div>
               <div className="scanner-viewfinder"><video ref={videoRef} className="scanner-video" autoPlay muted playsInline /><div className="scanner-target-frame" aria-hidden="true"><span /></div></div>
               <div className="scanner-live-status" role="status">{scannerStatus}</div>
               <p className="panel-copy">Pastikan browser mendapat izin kamera dan halaman dibuka melalui HTTPS.</p>
