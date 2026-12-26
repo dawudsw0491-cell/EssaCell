@@ -294,7 +294,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines] = await Promise.all([
+    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,received_at").order("received_at", { ascending: false }).limit(300),
@@ -307,13 +307,14 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
       supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").in("source_type", ["OPENING_CAPITAL", "OWNER_CAPITAL", "UNIT_PURCHASE_PAYABLE_SETTLEMENT"]).order("created_at", { ascending: false }).limit(30),
+      supabase.from("accounting_journal_lines").select("journal_id,account_code,debit,credit,memo").in("account_code", ["1000", "3000"]),
       supabase.from("sales_transaction_items").select("transaction_id,product_name,brand,sku,variant_label,identifier_type,identifier,unit_cost,sale_price,gross_profit").order("created_at", { ascending: false }).limit(300),
       supabase.from("sales_payment_lines").select("transaction_id,method,amount").order("created_at", { ascending: false }).limit(100),
       supabase.from("stock_receipt_items").select("receipt_id,product_id,variant_id,identifier_type,identifier,unit_cost").order("created_at", { ascending: false }).limit(300),
       supabase.from("stock_opname_lines").select("session_id,product_id,variant_id,identifier,is_counted").limit(500),
     ]);
 
-    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, saleItems, salePayments, receiptItems, opnameLines];
+    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
@@ -549,16 +550,24 @@ export default function AppFrame({ children }: { children: ReactNode }) {
 
     for (const row of (journals.data ?? []) as any[]) {
       const journalActivity = row.source_type === "OWNER_CAPITAL"
-        ? { id: "owner-capital:", title: "Setoran Owner dicatat" }
+        ? { id: "owner-capital:", title: "Saldo Modal dicatat" }
         : row.source_type === "UNIT_PURCHASE_PAYABLE_SETTLEMENT"
           ? { id: "purchase-payable-settlement:", title: "Pelunasan utang pembelian unit" }
           : { id: "opening-capital:", title: "Modal awal dicatat" };
+      const relatedLines = ((journalLines.data ?? []) as any[]).filter((line) => line.journal_id === row.id);
+      const cashLine = relatedLines.find((line) => line.account_code === "1000");
+      const amount = Number(cashLine?.debit ?? 0) || Number(cashLine?.credit ?? 0);
+      const lineMemo = relatedLines.map((line) => line.memo).filter(Boolean).join(" · ");
       events.push({
         id: journalActivity.id + row.id,
         category: "accounting",
         title: journalActivity.title,
-        description: row.journal_number,
-        detail: row.description,
+        description: formatActivityAmount(amount),
+        detail: [
+          "Nominal: " + formatActivityAmount(amount),
+          "Keterangan: " + (row.description || "—"),
+          "Rincian: " + (lineMemo || "—"),
+        ].join("\n"),
         createdAt: row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.journal_number ?? row.id,
