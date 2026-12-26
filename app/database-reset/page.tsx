@@ -1,42 +1,76 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
 const clearItems = [
-  "Master produk dan varian",
-  "Penerimaan stok, unit IMEI/SN, dan pergerakan persediaan",
-  "Penjualan, rincian transaksi, pembayaran, dan invoice",
-  "Retur pelanggan dan supplier",
+  "Produk dan varian",
+  "Penerimaan stok, unit IMEI/SN, dan riwayat pergerakan stok",
+  "Penjualan, pembayaran, invoice, dan trade-in",
+  "Retur pelanggan dan retur supplier",
   "Sesi serta rincian Stock Opname",
-  "Jurnal, transaksi kas, modal, dan penarikan laba"
+  "Jurnal, arus kas, realisasi modal, dan penarikan laba"
 ];
 const keepItems = [
-  "Akun login dan role pengguna",
-  "Konfigurasi akun dan pengaturan sistem",
+  "Akun login, profil pengguna, dan role",
+  "Daftar akun akuntansi dan rekening bank Owner",
   "Struktur tabel, relasi, dan indeks database",
   "Fungsi database, pemicu, dan kebijakan akses",
-  "Riwayat migrasi dan alur kerja aplikasi"
+  "Riwayat migrasi dan implementasi aplikasi"
 ];
 
 export default function DatabaseResetPage() {
+  const router = useRouter();
+  const [confirmation, setConfirmation] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function runReset() {
+    if (confirmation.trim() !== "RESET ESA CELL" || busy) return;
+    setBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      const client = createClient();
+      const { data: auth, error: authError } = await client.auth.getUser();
+      if (authError || !auth.user) throw new Error("Sesi login tidak ditemukan. Silakan masuk kembali.");
+      const { data, error: resetError } = await client.rpc("reset_operational_data");
+      if (resetError) throw new Error(resetError.message);
+      if (!data?.success) throw new Error("Database tidak mengembalikan status reset berhasil.");
+      setMessage("Reset berhasil. Data operasional pada Supabase telah dikosongkan. Akun login, role, dan struktur sistem tetap dipertahankan.");
+      setConfirmation("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Reset gagal. Tidak ada konfirmasi keberhasilan dari database.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="content">
       <section className="panel" style={{ marginTop: 0 }}>
         <div className="panel-heading">
           <div>
             <h2 className="panel-title">Reset Database</h2>
-            <p className="panel-copy">Membersihkan data operasional tanpa mengubah akun login, role, konfigurasi, struktur, dan fungsi sistem. Proses hanya boleh dilakukan setelah cadangan database penuh berhasil dibuat dan pemulihannya teruji.</p>
+            <p className="panel-copy">Menghapus data operasional langsung pada Supabase yang terhubung ke ESA CELL. Akun login dan struktur sistem tetap dipertahankan.</p>
           </div>
         </div>
-        <div className="module-card" style={{ marginTop: 16 }}>
-          <h3>Reset belum dapat dijalankan</h3>
-          <p style={{ minHeight: 0 }}>Buat cadangan database penuh melalui Supabase Dashboard atau Supabase CLI terlebih dahulu. Google Sheets bukan pengganti cadangan database dan otorisasi Google tidak membuka kunci reset.</p>
-          <p style={{ minHeight: 0, marginTop: 10 }}>Setelah cadangan tersedia, pengelola wajib memeriksa isi berkas dan menguji pemulihan pada lingkungan terpisah. Reset tetap dikunci sampai pemeriksaan tabel, relasi, serta pengecualian data sistem selesai.</p>
+        <div className="module-card" style={{ marginTop: 14 }}>
+          <h3>Perhatian</h3>
+          <p style={{ minHeight: 0 }}>Reset bersifat permanen dan tidak dapat dibatalkan dari aplikasi. Pencadangan dianjurkan, tetapi tidak diwajibkan untuk menjalankan reset.</p>
+          <div className="submit-row" style={{ justifyContent: "flex-start", margin: "14px 0 0" }}>
+            <button className="secondary-button" type="button" onClick={() => router.push("/backup")}>Cadangkan Database</button>
+          </div>
         </div>
       </section>
+
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <h2 className="panel-title">Cakupan reset</h2>
-            <p className="panel-copy">Pemisahan data yang dihapus dan data yang tetap dipertahankan.</p>
+            <h2 className="panel-title">Cakupan Reset</h2>
+            <p className="panel-copy">Data yang dihapus dan yang dipertahankan.</p>
           </div>
         </div>
         <div className="module-grid" style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }}>
@@ -52,17 +86,26 @@ export default function DatabaseResetPage() {
           </article>
         </div>
       </section>
+
       <section className="panel">
-        <h2 className="panel-title">Pemeriksaan sebelum reset</h2>
-        <p className="panel-copy">Reset baru dapat diaktifkan setelah seluruh syarat berikut dipenuhi.</p>
-        <ol className="panel-copy" style={{ paddingLeft: 20, lineHeight: 2 }}>
-          <li>Cadangan penuh dibuat melalui Supabase dan berkasnya dapat dibaca.</li>
-          <li>Pemulihan cadangan berhasil diuji pada lingkungan terpisah; akun, role, konfigurasi, dan fungsi sistem tetap utuh.</li>
-          <li>Daftar tabel operasional dan tabel yang dipertahankan telah diverifikasi.</li>
-          <li>Penghapusan data diuji tanpa menghapus role, konfigurasi, atau fungsi sistem.</li>
-          <li>Proses reset berjalan dalam satu transaksi agar kegagalan dapat dibatalkan.</li>
-        </ol>
-        <button className="remove-button" type="button" disabled>Reset Database</button>
+        <h2 className="panel-title">Konfirmasi Reset</h2>
+        <p className="panel-copy">Untuk mencegah reset tidak sengaja, ketik <strong>RESET ESA CELL</strong> lalu jalankan proses.</p>
+        <input
+          type="text"
+          value={confirmation}
+          onChange={event => setConfirmation(event.target.value)}
+          placeholder="Ketik RESET ESA CELL"
+          autoComplete="off"
+          disabled={busy}
+          style={{ width: "100%", maxWidth: 420, marginTop: 12 }}
+        />
+        <div className="submit-row" style={{ justifyContent: "flex-start", margin: "14px 0 0" }}>
+          <button className="remove-button" type="button" onClick={runReset} disabled={busy || confirmation.trim() !== "RESET ESA CELL"}>
+            {busy ? "Mereset database..." : "Tetap Reset Database"}
+          </button>
+        </div>
+        {message && <p className="panel-copy" style={{ marginTop: 12 }}>{message}</p>}
+        {error && <p className="error-message" style={{ marginTop: 12, textAlign: "left" }}>{error}</p>}
       </section>
     </main>
   );
