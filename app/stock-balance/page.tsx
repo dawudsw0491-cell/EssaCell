@@ -76,10 +76,10 @@ export default function StockBalancePage() {
     const normalize = (value: string) => value.toLocaleLowerCase("id-ID").replace(/[^a-z0-9]/g, "");
     const query = normalize(search);
     if (!query) return rows;
-    return rows.filter(({ product, variant, unit }) => [
+    return rows.filter(({ product, variant, unit, receipt }) => [
       product.name, product.brand, unit.unit_sku, variant.sku, variant.network, variant.ram,
       variant.rom, variant.color, variant.warranty_type, unit.identifier_type, unit.identifier,
-      row.receipt?.receipt_number, row.receipt?.source_name, row.receipt?.source_type
+      receipt?.receipt_number, receipt?.source_name, receipt?.source_type
     ].filter(Boolean).some(value => normalize(String(value)).includes(query)));
   }, [rows, search]);
 
