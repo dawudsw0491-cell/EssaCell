@@ -33,7 +33,7 @@ export default function StockInputPage() {
   const [items, setItems] = useState<ReceiptItem[]>([blankItem()]);
   const [qtyDraft, setQtyDraft] = useState<Record<string, string>>({});
   const [sourceType, setSourceType] = useState<"SUPPLIER" | "CUSTOMER_BUYBACK" | "OTHER">("SUPPLIER");
-  const [fundingSource, setFundingSource] = useState<"OPENING_STOCK" | "CAPITAL_CASH" | "CAPITAL_BANK" | "OWNER_CASH" | "OWNER_BANK">("OPENING_STOCK");
+  const [fundingSource, setFundingSource] = useState<"OPENING_STOCK" | "CAPITAL_CASH">("OPENING_STOCK");
   const [sourceName, setSourceName] = useState("");
   const [sourceNameHistory, setSourceNameHistory] = useState<string[]>([]);
   const [receivedAt, setReceivedAt] = useState(new Date().toISOString().slice(0, 10));
@@ -318,8 +318,8 @@ export default function StockInputPage() {
       const payload = {
         receipt_number: "SI-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         source_type: sourceType,
-        funding_source: fundingSource === "CAPITAL_CASH" ? "STORE_CASH" : fundingSource === "CAPITAL_BANK" ? "STORE_BANK" : fundingSource === "OWNER_CASH" ? "OWNER_CASH" : fundingSource === "OWNER_BANK" ? "OWNER_BANK" : "OPENING_STOCK",
-        funding_account_code: fundingSource === "CAPITAL_CASH" ? "1000" : fundingSource === "CAPITAL_BANK" ? "1010" : fundingSource === "OWNER_CASH" ? "1200" : fundingSource === "OWNER_BANK" ? "1210" : null,
+        funding_source: fundingSource === "CAPITAL_CASH" ? "STORE_CASH" : "OPENING_STOCK",
+        funding_account_code: fundingSource === "CAPITAL_CASH" ? "1000" : null,
         source_name: sourceName.trim().toLocaleUpperCase("id-ID"),
         received_at: new Date(receivedAt + "T00:00:00").toISOString(),
         items: items.map(item => ({
@@ -402,7 +402,7 @@ export default function StockInputPage() {
           <div className="form-grid">
             <label className="field">Sumber pendanaan stok
               <select value={fundingSource} onChange={e => setFundingSource(e.target.value as typeof fundingSource)}>
-                <option value="OPENING_STOCK">Stok Awal</option><option value="CAPITAL_CASH">Kas Toko</option><option value="CAPITAL_BANK">Bank Toko</option><option value="OWNER_CASH">Kas Owner</option><option value="OWNER_BANK">Bank Owner</option>
+                <option value="OPENING_STOCK">Stok Awal Toko</option><option value="CAPITAL_CASH">Pembelian Modal</option>
               </select>
             </label>
             <label className="field">Sumber barang
