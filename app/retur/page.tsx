@@ -34,7 +34,7 @@ export default function ReturPage(){
  const [customerAmount,setCustomerAmount]=useState("");
  const [customerReason,setCustomerReason]=useState("");
  const [refundReceived,setRefundReceived]=useState(false);
- const [refundAccount,setRefundAccount]=useState<"1000"|"1010">("1000");
+ const [refundAccount,setRefundAccount]=useState<"1000">("1000");
  const [refundTarget,setRefundTarget]=useState<RefundTarget|null>(null);
  const [loading,setLoading]=useState(true);
  const [saving,setSaving]=useState(false);
@@ -67,7 +67,7 @@ export default function ReturPage(){
  const customerFiltered=useMemo(()=>{const q=search.trim().toLocaleLowerCase("id-ID");return customerUnits.filter(u=>!q||[u.identifier,u.unit_sku,u.product_name,u.brand,u.sku,u.transaction_number,u.customer_name].filter(Boolean).join(" ").toLocaleLowerCase("id-ID").includes(q));},[customerUnits,search]);
  const chosen=supplierUnits.filter(u=>selectedSupplier.includes(u.id));
  const total=chosen.reduce((sum,u)=>sum+Number(u.purchase_cost??0),0);
- const fundingAccount=(unit:SupplierUnit)=>unit.stock_receipts?.funding_account_code??({OWNER_CASH:"1200",OWNER_BANK:"1210",STORE_CASH:"1000",STORE_BANK:"1010"} as Record<string,string>)[unit.stock_receipts?.funding_source??""]??"";
+ const fundingAccount=(unit:SupplierUnit)=>unit.stock_receipts?.funding_account_code??({OWNER_CASH:"1000",OWNER_BANK:"1000",STORE_CASH:"1000",STORE_BANK:"1000"} as Record<string,string>)[unit.stock_receipts?.funding_source??""]??"";
  const mixedFundingAccounts=new Set(chosen.map(fundingAccount).filter(Boolean)).size>1;
  const selectedCustomerUnit=customerUnits.find(u=>u.id===selectedCustomer);
 
