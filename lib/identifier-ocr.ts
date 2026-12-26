@@ -75,12 +75,13 @@ export async function readIdentifierFromImage(
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
 
   if (type === "IMEI") {
-    const labeled = text.match(/IMEI\s*1?\s*[:：#-]?\s*([0-9][0-9\s-]{3,24})/i);
+    const labeled = text.match(/IMEI\s*1\s*[:：#-]?\s*([0-9][0-9\s-]{3,24})/i);
     const labeledDigits = labeled?.[1]?.replace(/\D/g, "").slice(0, 15);
     if (labeledDigits && /^\d{5,15}$/.test(labeledDigits)) return labeledDigits;
 
     const candidates = lines.flatMap(line => {
-      const values = line.match(/\d[\d\s-]{3,24}/g) ?? [];
+      const cleanLine = line.replace(/IMEI\s*2/gi, " ");
+      const values = cleanLine.match(/\d[\d\s-]{3,24}/g) ?? [];
       return values.map(value => value.replace(/\D/g, "").slice(0, 15)).filter(value => /^\d{5,15}$/.test(value));
     });
     return candidates[0] ?? null;
