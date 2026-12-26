@@ -327,7 +327,8 @@ export default function StockInputPage() {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
       if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\d{5,15}$/.test(normalizeStockIdentifier(unit.identifier, "IMEI"))))) {
-        throw new Error("IMEI wajib berupa 5 sampai 15 digit angka. Lima digit terakhir dapat digunakan.");
+        setError("IMEI tidak valid. Masukkan 5 sampai 15 digit angka.");
+        return;
       }
       if (items.some(item => item.units.some(unit => unit.identifier_type === "SN" && (unit.identifier.trim().length < 5 || unit.identifier.trim().length > 100)))) {
         throw new Error("Serial Number harus berisi 5 sampai 100 karakter.");
