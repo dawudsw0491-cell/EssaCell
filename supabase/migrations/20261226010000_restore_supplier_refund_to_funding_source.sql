@@ -35,7 +35,7 @@ begin
 
   -- Make new supplier returns derive the refund destination from the original receipt.
   v_def:=pg_get_functiondef('private.create_supplier_return(uuid[],boolean,text,text)'::regprocedure);
-  v_def:=replace(v_def,'v_account text;','v_account text; v_funding_account text;');
+  v_def:=replace(v_def,'v_account text;','v_account text; v_funding_account text; v_funding_count integer;');
   v_def:=replace(v_def,
     'if p_refund_received and p_refund_account_code not in (''1000'',''1010'') then
     raise exception ''Pilih kas atau bank penerima pengembalian dana'';
@@ -52,10 +52,10 @@ begin
      or (select count(*) from public.inventory_units where id=any(p_unit_ids)) <> array_length(p_unit_ids,1)',
     'select min(coalesce(r.funding_account_code,case r.funding_source when ''OWNER_CASH'' then ''1200'' when ''OWNER_BANK'' then ''1210'' when ''STORE_CASH'' then ''1000'' when ''STORE_BANK'' then ''1010'' end)),
            count(distinct coalesce(r.funding_account_code,case r.funding_source when ''OWNER_CASH'' then ''1200'' when ''OWNER_BANK'' then ''1210'' when ''STORE_CASH'' then ''1000'' when ''STORE_BANK'' then ''1010'' end))
-      into v_funding_account,v_item_count
+      into v_funding_account,v_funding_count
       from public.inventory_units iu join public.stock_receipts r on r.id=iu.source_receipt_id
       where iu.id=any(p_unit_ids);
-  if v_funding_account not in (''1000'',''1010'',''1200'',''1210'') or v_item_count<>1 then
+  if v_funding_account not in (''1000'',''1010'',''1200'',''1210'') or v_funding_count<>1 then
     raise exception ''Unit retur harus berasal dari satu sumber rekening modal/kas yang valid; pisahkan retur berdasarkan sumber dana'';
   end if;
 
