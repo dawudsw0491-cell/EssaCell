@@ -294,7 +294,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines] = await Promise.all([
+    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, capitalCommitments, capitalRealizations] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,received_at").order("received_at", { ascending: false }).limit(300),
@@ -312,9 +312,16 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("sales_payment_lines").select("transaction_id,method,amount").order("created_at", { ascending: false }).limit(100),
       supabase.from("stock_receipt_items").select("receipt_id,product_id,variant_id,identifier_type,identifier,unit_cost").order("created_at", { ascending: false }).limit(300),
       supabase.from("stock_opname_lines").select("session_id,product_id,variant_id,identifier,is_counted").limit(500),
+      supabase.from("customer_returns").select("id,return_number,customer_name,return_date,refund_amount,refund_status,reason,created_by,created_at,refunded_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("supplier_returns").select("id,return_number,supplier_name,return_date,total_value,refund_status,notes,created_by,created_at,refunded_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("supplier_return_items").select("supplier_return_id,inventory_unit_id,unit_cost").limit(300),
+      supabase.from("owner_fund_transfers").select("id,transfer_date,amount,description,created_by,created_at,journal_id").order("created_at", { ascending: false }).limit(15),
+      supabase.from("cash_flow_transactions").select("id,transaction_number,transaction_date,transaction_type,from_account,to_account,amount,description,created_by,created_at,journal_id").order("created_at", { ascending: false }).limit(15),
+      supabase.from("investor_capital_commitments").select("id,investor_name,commitment_amount,commitment_date,notes,status,created_by,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("investor_capital_realizations").select("id,commitment_id,realization_type,amount,receipt_id,transaction_date,notes,status,created_by,created_at,verified_at").order("created_at", { ascending: false }).limit(20),
     ]);
 
-    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines];
+    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, capitalCommitments, capitalRealizations];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
@@ -348,7 +355,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.created_at,
         actorId: row.created_by ?? product?.created_by ?? null,
         sourceId: row.sku ?? row.id,
-        href: "/stock-input",
+        href: "/stock-balance",
       });
     }
 
@@ -435,7 +442,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         createdAt: row.received_at ?? row.created_at,
         actorId: row.created_by ?? null,
         sourceId: row.receipt_number ?? row.id,
-        href: "/stock-input",
+        href: "/stock-balance",
       });
     }
 
@@ -572,6 +579,91 @@ export default function AppFrame({ children }: { children: ReactNode }) {
         actorId: row.created_by ?? null,
         sourceId: row.journal_number ?? row.id,
         href: "/accounting",
+      });
+    }
+
+    for (const row of (customerReturns.data ?? []) as any[]) {
+      events.push({
+        id: "customer-return:" + row.id,
+        category: "inventory",
+        title: "Retur pelanggan dicatat",
+        description: row.return_number + (row.customer_name ? " · " + row.customer_name : ""),
+        detail: ["Nomor retur: " + row.return_number, "Nilai pengembalian: " + formatActivityAmount(row.refund_amount), "Status pengembalian dana: " + (row.refund_status ?? "—"), "Alasan: " + (row.reason || "—")].join("\n"),
+        createdAt: row.refunded_at ?? row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.return_number ?? row.id,
+        href: "/retur",
+      });
+    }
+
+    for (const row of (supplierReturns.data ?? []) as any[]) {
+      const items = ((supplierReturnItems.data ?? []) as any[]).filter((item) => item.supplier_return_id === row.id);
+      events.push({
+        id: "supplier-return:" + row.id,
+        category: "inventory",
+        title: "Retur supplier dicatat",
+        description: row.return_number + " · " + row.supplier_name,
+        detail: ["Nomor retur: " + row.return_number, "Nilai retur: " + formatActivityAmount(row.total_value), "Status pengembalian dana: " + (row.refund_status ?? "—"), "Unit dikembalikan: " + items.length, "Catatan: " + (row.notes || "—")].join("\n"),
+        createdAt: row.refunded_at ?? row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.return_number ?? row.id,
+        href: "/retur",
+      });
+    }
+
+    for (const row of (ownerTransfers.data ?? []) as any[]) {
+      events.push({
+        id: "owner-transfer:" + row.id,
+        category: "accounting",
+        title: "Pemindahan dana ke Owner dicatat",
+        description: formatActivityAmount(row.amount),
+        detail: ["Tanggal: " + row.transfer_date, "Nominal: " + formatActivityAmount(row.amount), "Keterangan: " + (row.description || "—"), "Jurnal: " + (row.journal_id || "—")].join("\n"),
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.journal_id ?? row.id,
+        href: "/accounting",
+      });
+    }
+
+    for (const row of (cashFlows.data ?? []) as any[]) {
+      events.push({
+        id: "cash-flow:" + row.id,
+        category: "accounting",
+        title: "Perpindahan Kas/Bank dicatat",
+        description: formatActivityAmount(row.amount),
+        detail: ["Nomor transaksi: " + row.transaction_number, "Jenis: " + row.transaction_type, "Dari akun: " + (row.from_account || "—"), "Ke akun: " + (row.to_account || "—"), "Nominal: " + formatActivityAmount(row.amount), "Keterangan: " + (row.description || "—")].join("\n"),
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.transaction_number ?? row.id,
+        href: "/accounting",
+      });
+    }
+
+    for (const row of (capitalCommitments.data ?? []) as any[]) {
+      events.push({
+        id: "capital-commitment:" + row.id,
+        category: "accounting",
+        title: "Komitmen modal investor dicatat",
+        description: row.investor_name + " · " + formatActivityAmount(row.commitment_amount),
+        detail: ["Investor: " + row.investor_name, "Nilai komitmen: " + formatActivityAmount(row.commitment_amount), "Status: " + row.status, "Keterangan: " + (row.notes || "—")].join("\n"),
+        createdAt: row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.id,
+        href: "/accounting",
+      });
+    }
+
+    for (const row of (capitalRealizations.data ?? []) as any[]) {
+      events.push({
+        id: "capital-realization:" + row.id,
+        category: "accounting",
+        title: row.status === "VERIFIED" ? "Realisasi modal investor diverifikasi" : "Realisasi modal investor dicatat",
+        description: row.realization_type === "GOODS" ? "Barang · " + formatActivityAmount(row.amount) : formatActivityAmount(row.amount),
+        detail: ["Jenis realisasi: " + row.realization_type, "Nominal: " + formatActivityAmount(row.amount), "Status: " + row.status, "Tanggal: " + row.transaction_date, "Keterangan: " + (row.notes || "—")].join("\n"),
+        createdAt: row.verified_at ?? row.created_at,
+        actorId: row.created_by ?? null,
+        sourceId: row.id,
+        href: row.realization_type === "GOODS" ? "/stock-balance" : "/accounting",
       });
     }
 
@@ -867,7 +959,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                 setSelectedNotification(null);
                 setNotificationsOpen(false);
                 startRouteProgress();
-                router.push(destination);
+                window.location.assign(destination);
               }}>Buka modul terkait</button>
             </div>
           </section>
