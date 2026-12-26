@@ -87,26 +87,25 @@ export default function DatabaseResetPage() {
         </div>
       </section>
 
-      <section className="panel">
+      <section className="panel" style={{ paddingBottom: 16 }}>
         <h2 className="panel-title">Konfirmasi Reset</h2>
         <p className="panel-copy">Untuk mencegah reset tidak sengaja, ketik <strong>RESET ESA CELL</strong> lalu jalankan proses.</p>
         <input
           type="text"
           value={confirmation}
           onChange={event => setConfirmation(event.target.value)}
-          placeholder="Ketik RESET ESA CELL"
           autoComplete="off"
           disabled={busy}
-          style={{ width: "100%", maxWidth: 420, marginTop: 12 }}
+          style={{ display: "block", width: "100%", maxWidth: 420, marginTop: 8 }}
         />
-        <div className="submit-row" style={{ justifyContent: "flex-start", margin: "14px 0 0" }}>
-          <button className="remove-button" type="button" onClick={runReset} disabled={busy || confirmation.trim() !== "RESET ESA CELL"}>
-            {busy ? "Mereset database..." : "Tetap Reset Database"}
-          </button>
-        </div>
-        {message && <p className="panel-copy" style={{ marginTop: 12 }}>{message}</p>}
-        {error && <p className="error-message" style={{ marginTop: 12, textAlign: "left" }}>{error}</p>}
+        {message && <p className="panel-copy" style={{ marginTop: 8 }}>{message}</p>}
+        {error && <p className="error-message" style={{ marginTop: 8, textAlign: "left" }}>{error}</p>}
       </section>
+      <div className="submit-row" style={{ justifyContent: "flex-start", margin: "10px 0 0" }}>
+        <button className="remove-button" type="button" onClick={runReset} disabled={busy || confirmation.trim() !== "RESET ESA CELL"}>
+          {busy ? "Mereset database..." : "Reset"}
+        </button>
+      </div>
     </main>
   );
 }
