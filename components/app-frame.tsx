@@ -294,7 +294,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     setNotificationsLoading(true);
     setNotificationsError("");
 
-    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, capitalCommitments, capitalRealizations] = await Promise.all([
+    const [products, variants, units, sales, invoices, receipts, audits, ledger, opname, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, capitalCommitments, capitalRealizations] = await Promise.all([
       supabase.from("products").select("id,name,brand,category,condition,created_by,created_at,updated_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("product_variants").select("id,product_id,sku,network,ram,rom,color,warranty_type,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost,received_at").order("received_at", { ascending: false }).limit(300),
@@ -304,8 +304,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("inventory_unit_audit").select("id,inventory_unit_id,action,reason,before_data,after_data,changed_by,changed_at").order("changed_at", { ascending: false }).limit(15),
       supabase.from("stock_ledger").select("id,inventory_unit_id,quantity,movement_type,direction,source_type,source_id,created_by,occurred_at").in("movement_type", ["RETURN", "STOCK_ADJUSTMENT", "REVERSAL"]).order("occurred_at", { ascending: false }).limit(15),
       supabase.from("stock_opname_sessions").select("id,opname_number,notes,status,expected_units,counted_units,missing_units,created_by,posted_by,created_at,posted_at").order("created_at", { ascending: false }).limit(15),
-      supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
-      supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
+       supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
       supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").in("source_type", ["OPENING_CAPITAL", "OWNER_CAPITAL", "UNIT_PURCHASE_PAYABLE_SETTLEMENT"]).order("created_at", { ascending: false }).limit(30),
       supabase.from("accounting_journal_lines").select("journal_id,account_code,debit,credit,memo").in("account_code", ["1000", "2200", "3000"]),
       supabase.from("sales_transaction_items").select("transaction_id,product_name,brand,sku,variant_label,identifier_type,identifier,unit_cost,sale_price,gross_profit").order("created_at", { ascending: false }).limit(300),
@@ -321,7 +320,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("investor_capital_realizations").select("id,commitment_id,realization_type,amount,receipt_id,transaction_date,notes,status,created_by,created_at,verified_at").order("created_at", { ascending: false }).limit(20),
     ]);
 
-    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, withdrawals, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, capitalCommitments, capitalRealizations];
+    const responses = [products, variants, units, sales, invoices, receipts, audits, ledger, opname, closebooks, journals, journalLines, saleItems, salePayments, receiptItems, opnameLines, customerReturns, supplierReturns, supplierReturnItems, ownerTransfers, cashFlows, capitalCommitments, capitalRealizations];
     const hasError = responses.some((response) => response.error);
     const events: ActivityNotification[] = [];
 
@@ -717,9 +716,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_ledger" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_opname_sessions" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_opname_lines" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_expenses" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_profit_withdrawals" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "accounting_closebooks" }, refresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "accounting_closebooks" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "accounting_journals" }, refresh)
       .subscribe();
     return () => {
