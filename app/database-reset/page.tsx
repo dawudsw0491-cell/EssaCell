@@ -35,14 +35,20 @@ export default function DatabaseResetPage() {
     try {
       const client = createClient();
       const { data: auth, error: authError } = await client.auth.getUser();
-      if (authError || !auth.user) throw new Error("Sesi login tidak ditemukan. Silakan masuk kembali.");
+      if (authError || !auth.user) throw new Error("Sesi masuk tidak ditemukan. Silakan masuk kembali.");
       const { data, error: resetError } = await client.rpc("reset_operational_data");
-      if (resetError) throw new Error(resetError.message);
-      if (!data?.success) throw new Error("Database tidak mengembalikan status reset berhasil.");
+      if (resetError) {
+        const detail = resetError.message.toLowerCase();
+        if (detail.includes("cannot truncate a table referenced in a foreign key constraint") || detail.includes("foreign key constraint")) {
+          throw new Error("Reset gagal karena masih ada data yang saling terhubung. Hubungan data perlu diperbaiki terlebih dahulu.");
+        }
+        throw new Error("Reset gagal. Periksa hubungan data atau hubungi pengelola sistem.");
+      }
+      if (!data?.success) throw new Error("Reset belum berhasil. Silakan coba lagi atau hubungi pengelola sistem.");
       setMessage("Reset berhasil. Data operasional pada Supabase telah dikosongkan. Akun login, role, dan struktur sistem tetap dipertahankan.");
       setConfirmation("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Reset gagal. Tidak ada konfirmasi keberhasilan dari database.");
+      setError(cause instanceof Error ? cause.message : "Reset gagal. Silakan hubungi pengelola sistem.");
     } finally {
       setBusy(false);
     }
