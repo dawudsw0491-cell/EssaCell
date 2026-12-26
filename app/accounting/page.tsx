@@ -13,10 +13,8 @@ const journalSourceLabel=(source:string)=>{
   STOCK_INPUT:"Barang Masuk",
   STOCK_OPNAME:"Pemeriksaan Persediaan",
   SALES:"Penjualan",
-  PROFIT_WITHDRAWAL:"Penarikan Laba",
   OWNER_TRANSFER:"Setoran Owner",
   CASH_FLOW:"Perpindahan Kas/Bank",
-  CLOSEBOOK:"Tutup Buku",
   INVESTOR_CAPITAL:"Setoran Modal Investor",
   STOCK_ADJUSTMENT:"Penyesuaian Persediaan",
   OPENING_CAPITAL:"Modal Awal",
@@ -95,7 +93,7 @@ export default function AccountingPage(){
    <label className="field">Nominal (Rp)<input type="text" inputMode="numeric" value={ownerTransferAmount} onChange={e=>setOwnerTransferAmount(formatThousandsInput(e.target.value))}/></label>
    <label className="field">Keterangan<input value={ownerTransferDescription} onChange={e=>setOwnerTransferDescription(e.target.value)} placeholder="Setoran dana ke Owner"/></label>
   </div>
-  <button className="primary-button" style={{marginTop:16}} disabled={saving||!systemDate||!ownerTransferBankId||!ownerTransferAmount||parseThousandsInput(ownerTransferAmount)<=0||!ownerTransferDescription.trim()} onClick={async()=>{const amount=parseThousandsInput(ownerTransferAmount);setOwnerTransferAmount("");await run("post_owner_transfer",{p_date:systemDate,p_amount:amount,p_owner_bank_account_id:ownerTransferBankId,p_description:ownerTransferDescription.trim()},"Setoran Owner berhasil dicatat.");}}>Simpan Setoran Owner</button>
+  <button className="primary-button" style={{marginTop:16}} disabled={saving||!systemDate||!ownerTransferBankId||!ownerTransferAmount||parseThousandsInput(ownerTransferAmount)<=0||!ownerTransferDescription.trim()} onClick={async()=>{const amount=parseThousandsInput(ownerTransferAmount);const ok=await run("post_owner_transfer",{p_date:systemDate,p_amount:amount,p_owner_bank_account_id:ownerTransferBankId,p_description:ownerTransferDescription.trim()},"Setoran Owner berhasil dicatat.");if(ok){setOwnerTransferAmount("");setOwnerTransferDescription("");}}}>Simpan Setoran Owner</button>
  </section>
  <section className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}><div className="panel-heading"><h2 className="panel-title" style={{color:"#173b60"}}>Riwayat Setoran Owner</h2></div><div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Tanggal &amp; Waktu</th><th>Tujuan Rekening</th><th>Nama Pemilik</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody>{loading?<tr><td colSpan={5}>Memuat riwayat...</td></tr>:ownerTransfers.length===0?<tr><td colSpan={5}>Belum ada setoran Owner.</td></tr>:ownerTransfers.map((x:any)=><tr key={x.id}><td>{formatWib(x.created_at)}</td><td>{x.owner_bank_accounts?.bank_name} · {x.owner_bank_accounts?.account_number}</td><td>{x.owner_bank_accounts?.account_holder}</td><td>{x.description}</td><td>{money(Number(x.amount))}</td></tr>)}</tbody></table></div></section>
  {bankDialogOpen&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setBankDialogOpen(false);}} style={{position:"fixed",inset:0,zIndex:1200,background:"rgba(10,27,48,.48)",display:"grid",placeItems:"center",padding:16}}>
