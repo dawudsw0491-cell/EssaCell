@@ -30,7 +30,7 @@ begin
  if v_user is null or not exists(select 1 from public.user_profiles where user_id=v_user and is_active) then raise exception 'Akun tidak aktif'; end if;
  if nullif(trim(p_bank_name),'') is null or nullif(trim(p_account_number),'') is null or nullif(trim(p_account_holder),'') is null then raise exception 'Nama bank, nomor rekening, dan nama pemilik wajib diisi'; end if;
  insert into public.owner_bank_accounts(bank_name,account_number,account_holder,created_by)
- values(trim(p_bank_name),regexp_replace(trim(p_account_number), E'\\s','','g'),trim(p_account_holder)) returning id into v_id;
+ values(trim(p_bank_name),regexp_replace(trim(p_account_number),'[^0-9]','','g'),trim(p_account_holder)) returning id into v_id;
  return v_id;
 end;$function$;
 revoke all on function public.save_owner_bank_account(text,text,text) from public,anon;
