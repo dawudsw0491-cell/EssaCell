@@ -2,7 +2,7 @@
 
 import {useEffect,useMemo,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
-import {formatJakartaDate,formatJakartaDateTime,useSystemClock} from "@/lib/use-system-clock";
+import {formatJakartaDateTime,useSystemClock} from "@/lib/use-system-clock";
 
 type MonitorItem={product_id:string;variant_id:string;product_name:string;brand:string;sku:string;variant_label:string;available_units:number;days_without_sale?:number;last_sale_date?:string|null;first_received_date?:string|null};
 type Monitoring={fast_moving:MonitorItem[];slow_moving:MonitorItem[];unsold_five_days:MonitorItem[];as_of:string};
