@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { formatThousandsInput, parseThousandsInput } from "@/lib/number-format";
 import {formatJakartaDate,useSystemClock} from "@/lib/use-system-clock";
+import { readIdentifierFromImage } from "@/lib/identifier-ocr";
 
 type Product = { id: string; name: string; brand: string; condition: "NEW" | "SECOND" };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
@@ -103,6 +104,7 @@ export default function StockInputPage() {
     let scanTimer: ReturnType<typeof setTimeout> | null = null;
     let scanning = false;
     let lastStatusAt = 0;
+    let lastOcrAt = 0;
     const video = videoRef.current;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });
@@ -199,6 +201,23 @@ export default function StockInputPage() {
               if (now - lastStatusAt > 1300) {
                 setScannerStatus("Mencari barcode... dekatkan label, pastikan fokus tajam, lalu arahkan barcode ke kotak tengah.");
                 lastStatusAt = now;
+              }
+            }
+            const now = Date.now();
+            if (now - lastOcrAt >= 1400) {
+              lastOcrAt = now;
+              try {
+                const recognized = await readIdentifierFromImage(canvas, target.identifierType);
+                if (recognized && accept(recognized)) {
+                  setScannerStatus((target.identifierType === "IMEI" ? "IMEI 1" : "Serial Number") + " berhasil dibaca melalui kamera: " + recognized);
+                  setMessage("Identitas berhasil dibaca dari teks layar atau label. Periksa sebelum menyimpan.");
+                  return;
+                }
+              } catch (ocrError) {
+                if (now - lastStatusAt > 5000) {
+                  setScannerStatus("Pemindaian teks belum siap. " + (ocrError instanceof Error ? ocrError.message : "Coba arahkan kamera lebih dekat."));
+                  lastStatusAt = now;
+                }
               }
             }
           }
