@@ -306,7 +306,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       supabase.from("stock_opname_sessions").select("id,opname_number,notes,status,expected_units,counted_units,missing_units,created_by,posted_by,created_at,posted_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_profit_withdrawals").select("id,description,amount,created_by,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("accounting_closebooks").select("id,period_start,period_end,revenue,net_profit,closed_by,closed_at").order("closed_at", { ascending: false }).limit(10),
-      supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").eq("source_type", "OPENING_CAPITAL").order("created_at", { ascending: false }).limit(10),
+      supabase.from("accounting_journals").select("id,journal_number,source_type,description,created_by,created_at").in("source_type", ["OPENING_CAPITAL", "OWNER_CAPITAL", "UNIT_PURCHASE_PAYABLE_SETTLEMENT"]).order("created_at", { ascending: false }).limit(30),
       supabase.from("sales_transaction_items").select("transaction_id,product_name,brand,sku,variant_label,identifier_type,identifier,unit_cost,sale_price,gross_profit").order("created_at", { ascending: false }).limit(300),
       supabase.from("sales_payment_lines").select("transaction_id,method,amount").order("created_at", { ascending: false }).limit(100),
       supabase.from("stock_receipt_items").select("receipt_id,product_id,variant_id,identifier_type,identifier,unit_cost").order("created_at", { ascending: false }).limit(300),
@@ -548,10 +548,15 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     }
 
     for (const row of (journals.data ?? []) as any[]) {
+      const journalActivity = row.source_type === "OWNER_CAPITAL"
+        ? { id: "owner-capital:", title: "Setoran Owner dicatat" }
+        : row.source_type === "UNIT_PURCHASE_PAYABLE_SETTLEMENT"
+          ? { id: "purchase-payable-settlement:", title: "Pelunasan utang pembelian unit" }
+          : { id: "opening-capital:", title: "Modal awal dicatat" };
       events.push({
-        id: "opening-capital:" + row.id,
+        id: journalActivity.id + row.id,
         category: "accounting",
-        title: "Modal awal dicatat",
+        title: journalActivity.title,
         description: row.journal_number,
         detail: row.description,
         createdAt: row.created_at,
