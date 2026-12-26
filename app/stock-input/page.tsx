@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { formatThousandsInput, parseThousandsInput } from "@/lib/number-format";
 
 type Product = { id: string; name: string; brand: string; condition: "NEW" | "SECOND" };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
@@ -16,8 +17,7 @@ type ReceiptItem = {
 const ramOptions = ["2GB","3GB","4GB","6GB","8GB","12GB","16GB","18GB","24GB","32GB","64GB"];
 const romOptions = ["16GB","32GB","64GB","128GB","256GB","512GB","1TB","2TB","4TB"];
 const blankUnit = (): UnitRow => ({ identifier: "", identifier_type: "IMEI", unit_cost: "" });
-const formatMoneyInput = (value: string) => value.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const parseMoneyInput = (value: string) => Number(value.replace(/,/g, ""));
+
 const blankItem = (): ReceiptItem => ({
   key: crypto.randomUUID(), condition: "NEW", product_id: "", create_product: false, product_name: "", brand: "",
   variant_id: "", create_variant: false,
@@ -294,7 +294,7 @@ export default function StockInputPage() {
       if (!sourceName.trim()) throw new Error("Nama sumber barang wajib diisi untuk penerimaan unit fisik.");
       if (!items.length) throw new Error("Tambahkan minimal satu item produk.");
       const allIdentifiers = items.flatMap(item => item.units.map(unit => unit.identifier.trim().toLocaleUpperCase("id-ID")));
-      if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(parseMoneyInput(unit.unit_cost)) || parseMoneyInput(unit.unit_cost) < 0))) {
+      if (items.some(item => item.units.some(unit => !unit.identifier.trim() || unit.unit_cost === "" || !Number.isFinite(parseThousandsInput(unit.unit_cost)) || parseThousandsInput(unit.unit_cost) < 0))) {
         throw new Error("Setiap unit wajib memiliki IMEI/SN dan harga modal yang valid.");
       }
       if (items.some(item => item.units.some(unit => unit.identifier_type === "IMEI" && !/^\d{15}$/.test(unit.identifier.trim())))) {
@@ -340,7 +340,7 @@ export default function StockInputPage() {
           units: item.units.map(unit => ({
             identifier_type: unit.identifier_type,
             identifier: unit.identifier.trim().toLocaleUpperCase("id-ID"),
-            unit_cost: parseMoneyInput(unit.unit_cost)
+            unit_cost: parseThousandsInput(unit.unit_cost)
           }))
         }))
       };
@@ -476,7 +476,7 @@ export default function StockInputPage() {
                   <div className="unit-row" key={unitIndex}>
                     <label className="field">Jenis identitas<select value={unit.identifier_type} onChange={e => updateUnit(item.key, unitIndex, "identifier_type", e.target.value)}><option value="IMEI">IMEI</option><option value="SN">Serial Number</option></select></label>
                     <div className="field unit-identity-field"><span>IMEI / Serial Number</span><div className="unit-identity-control"><input required value={unit.identifier} onChange={e => updateUnit(item.key, unitIndex, "identifier", e.target.value)} placeholder="SCAN BARCODE ATAU KETIK IDENTITAS" /><button className="secondary-button" type="button" aria-label="Buka kamera untuk scan IMEI atau Serial Number" title="Scan barcode" onClick={() => setScannerTarget({ itemKey: item.key, unitIndex, identifierType: unit.identifier_type })}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style={{ fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" }}><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M8 3h8"/></svg></button></div></div>
-                    <label className="field">Harga modal (Rp)<input required type="text" inputMode="numeric" value={unit.unit_cost} onFocus={e => e.currentTarget.select()} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", formatMoneyInput(e.target.value))} placeholder="0" /></label>
+                    <label className="field">Harga modal (Rp)<input required type="text" inputMode="numeric" value={unit.unit_cost} onFocus={e => e.currentTarget.select()} onChange={e => updateUnit(item.key, unitIndex, "unit_cost", formatThousandsInput(e.target.value))} placeholder="0" /></label>
                     <button className="remove-button compact-remove-button unit-remove-button" type="button" disabled={item.units.length === 1} onClick={() => removeUnit(item.key, unitIndex)}>Hapus unit</button>
                   </div>
                 ))}
