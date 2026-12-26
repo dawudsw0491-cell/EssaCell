@@ -500,7 +500,7 @@ export default function StockInputPage() {
         {error && <p className="error-message" role="alert">{error}</p>}
         {message && <p className="success-message" role="status">{message}</p>}
         <div className="submit-row">
-          <button className="primary-button" disabled={busy} type="submit">{busy ? "Memproses..." : "Simpan Data"}</button>
+          <button className="primary-button" disabled={busy||!systemDate} type="submit">{busy ? "Memproses..." : "Simpan Data"}</button>
         </div>
       </form>
     </main>
