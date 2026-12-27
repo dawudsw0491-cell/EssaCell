@@ -101,6 +101,7 @@ export default function StockBalancePage() {
   }, [rows, search]);
 
   async function openDetail(row: StockRow) {
+    setCancelReason("");
     setDetail(row);
     setEditing(false);
     setAuditHistory([]);
