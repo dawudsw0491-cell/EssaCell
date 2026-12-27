@@ -21,7 +21,7 @@ Deno.serve(async(req:Request)=>{
   const roleId=String(body.role_id??"").trim().toUpperCase();
   const displayName=String(body.display_name??"").trim();
   const pin=body.password;
-  if(!/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(roleId)||!displayName||displayName.length>80||typeof pin!=="string"||pin.length!==4)
+  if(!/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(roleId)||!displayName||displayName.length>80||typeof pin!=="string"||pin.length<8||pin.length>64)
    return reply({error:"Nama, Role ID, atau PIN tidak valid."},400);
   const url=Deno.env.get("SUPABASE_URL");const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!url||!serviceKey)return reply({error:"Konfigurasi server belum lengkap."},500);
@@ -33,7 +33,7 @@ Deno.serve(async(req:Request)=>{
   if((profiles?.length??0)>0||users.users.length>0)return reply({error:"Akun pertama sudah dibuat. Silakan login."},409);
   const authEmail=`role-${roleId.toLowerCase()}@essacell.internal`;
   const authPassword=await deriveAuthPassword(serviceKey,roleId,pin);
-  const {data:created,error:createError}=await admin.auth.admin.createUser({email:authEmail,password:authPassword,email_confirm:true,user_metadata:{role_id:roleId,display_name:displayName},app_metadata:{access_role:"SUPER_ADMIN"}});
+  const {data:created,error:createError}=await admin.auth.admin.createUser({email:authEmail,password:authPassword,email_confirm:true,user_metadata:{role_id:roleId,display_name:displayName},app_metadata:{access_role:"SUPER_ADMIN",password_policy_version:2}});
   if(createError||!created.user){
    const detail=createError?.message??"Unknown Auth error";
    console.error("bootstrap-owner createUser failed:",detail);
