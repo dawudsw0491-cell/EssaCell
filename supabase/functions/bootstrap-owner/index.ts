@@ -33,7 +33,7 @@ Deno.serve(async(req:Request)=>{
   if((profiles?.length??0)>0||users.users.length>0)return reply({error:"Akun pertama sudah dibuat. Silakan login."},409);
   const authEmail=`role-${roleId.toLowerCase()}@essacell.internal`;
   const authPassword=await deriveAuthPassword(serviceKey,roleId,pin);
-  const {data:created,error:createError}=await admin.auth.admin.createUser({email:authEmail,password:authPassword,email_confirm:true,user_metadata:{role_id:roleId,display_name:displayName},app_metadata:{access_role:"SUPER_ADMIN"},user_metadata:{role_id:roleId,display_name:displayName,password_policy_version:2}});
+  const {data:created,error:createError}=await admin.auth.admin.createUser({email:authEmail,password:authPassword,email_confirm:true,user_metadata:{role_id:roleId,display_name:displayName,password_policy_version:2},app_metadata:{access_role:"SUPER_ADMIN"}});
   if(createError||!created.user){
    const detail=createError?.message??"Unknown Auth error";
    console.error("bootstrap-owner createUser failed:",detail);
