@@ -14,7 +14,9 @@ const TABLES = [
   "accounting_accounts", "accounting_journals", "accounting_journal_lines",
   "accounting_closebooks", "capital_cash_movements", "cash_flow_transactions", "sales_tradeins",
   "supplier_returns", "supplier_return_items", "customer_returns",
-  "owner_bank_accounts", "owner_fund_transfers", "inventory_unit_purchase_funding"
+  "owner_bank_accounts", "owner_fund_transfers", "inventory_unit_purchase_funding",
+  "investor_capital_commitments", "investor_capital_realizations",
+  "investor_capital_commitments", "investor_capital_realizations"
 ];
 
 const xml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
