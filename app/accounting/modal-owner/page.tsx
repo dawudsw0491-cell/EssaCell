@@ -46,30 +46,39 @@ export default function ModalOwnerPage(){
  async function saveOpening(){
   if(saving)return;
   setSaving(true);setNotice(null);
-  const {error}=await db.rpc("post_opening_capital_with_notes",{p_amount:parseThousandsInput(openingAmount),p_date:systemDate||null,p_notes:openingNotes.trim()||null});
-  if(error)setNotice({type:"error",text:"Saldo modal awal gagal disimpan. Silakan periksa kembali."});
-  else{setOpeningAmount("");setOpeningNotes("");setNotice({type:"success",text:"Saldo modal awal berhasil disimpan."});await load();}
-  setSaving(false);
+  try{
+   const {error}=await db.rpc("post_opening_capital_with_notes",{p_amount:parseThousandsInput(openingAmount),p_date:systemDate||null,p_notes:openingNotes.trim()||null});
+   if(error)setNotice({type:"error",text:"Saldo modal awal gagal disimpan. Silakan periksa kembali."});
+   else{setOpeningAmount("");setOpeningNotes("");setNotice({type:"success",text:"Saldo modal awal berhasil disimpan."});await load();}
+  }catch{
+   setNotice({type:"error",text:"Saldo modal awal gagal disimpan. Silakan coba kembali."});
+  }finally{setSaving(false);}
  }
  async function saveOwnerTransfer(){
   if(saving)return;
   setSaving(true);setNotice(null);
-  const {error}=await db.rpc("post_owner_transfer",{p_date:systemDate,p_amount:parseThousandsInput(ownerTransferAmount),p_owner_bank_account_id:ownerTransferBankId,p_description:ownerTransferDescription.trim()});
-  if(error)setNotice({type:"error",text:"Setoran Owner gagal disimpan. Silakan periksa kembali."});
-  else{setOwnerTransferAmount("");setOwnerTransferDescription("");setNotice({type:"success",text:"Setoran Owner berhasil disimpan."});await load();}
-  setSaving(false);
+  try{
+   const {error}=await db.rpc("post_owner_transfer",{p_date:systemDate,p_amount:parseThousandsInput(ownerTransferAmount),p_owner_bank_account_id:ownerTransferBankId,p_description:ownerTransferDescription.trim()});
+   if(error)setNotice({type:"error",text:"Setoran Owner gagal disimpan. Silakan periksa kembali."});
+   else{setOwnerTransferAmount("");setOwnerTransferDescription("");setNotice({type:"success",text:"Setoran Owner berhasil disimpan."});await load();}
+  }catch{
+   setNotice({type:"error",text:"Setoran Owner gagal disimpan. Silakan coba kembali."});
+  }finally{setSaving(false);}
  }
  async function saveBank(){
   if(bankSaving)return;
   setBankSaving(true);setNotice(null);
-  const {data,error}=await db.rpc("save_owner_bank_account",{p_bank_name:newBankName.trim(),p_account_number:newBankNumber.trim(),p_account_holder:newBankHolder.trim()});
-  if(error)setNotice({type:"error",text:"Rekening Owner gagal disimpan. Silakan periksa kembali."});
-  else{
-   const {data:rows,error:readError}=await db.from("owner_bank_accounts").select("id,bank_name,account_number,account_holder").eq("is_active",true).order("bank_name");
-   if(readError)setNotice({type:"error",text:"Rekening tersimpan, tetapi daftar rekening gagal diperbarui."});
-   else{setOwnerBankAccounts(rows??[]);setOwnerTransferBankId(data);setBankDialogOpen(false);setNewBankName("");setNewBankNumber("");setNewBankHolder("");setNotice({type:"success",text:"Rekening Owner berhasil disimpan."});}
-  }
-  setBankSaving(false);
+  try{
+   const {data,error}=await db.rpc("save_owner_bank_account",{p_bank_name:newBankName.trim(),p_account_number:newBankNumber.trim(),p_account_holder:newBankHolder.trim()});
+   if(error)setNotice({type:"error",text:"Rekening Owner gagal disimpan. Silakan periksa kembali."});
+   else{
+    const {data:rows,error:readError}=await db.from("owner_bank_accounts").select("id,bank_name,account_number,account_holder").eq("is_active",true).order("bank_name");
+    if(readError)setNotice({type:"error",text:"Rekening tersimpan, tetapi daftar rekening gagal diperbarui."});
+    else{setOwnerBankAccounts(rows??[]);setOwnerTransferBankId(data);setBankDialogOpen(false);setNewBankName("");setNewBankNumber("");setNewBankHolder("");setNotice({type:"success",text:"Rekening Owner berhasil disimpan."});}
+   }
+  }catch{
+   setNotice({type:"error",text:"Rekening Owner gagal disimpan. Silakan coba kembali."});
+  }finally{setBankSaving(false);}
  }
 
  return <main className="content accounting-page" style={{color:"#24364b"}}>
