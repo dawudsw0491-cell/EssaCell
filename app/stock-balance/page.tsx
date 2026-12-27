@@ -30,6 +30,8 @@ export default function StockBalancePage() {
   const [cost, setCost] = useState("");
   const [reason, setReason] = useState("");
   const [auditHistory, setAuditHistory] = useState<any[]>([]);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
 
   const loadBalance = useCallback(async () => {
     setLoading(true);
@@ -172,6 +174,31 @@ export default function StockBalancePage() {
     }
   }
 
+  async function cancelStockInputUnit() {
+    if (!detail) return;
+    if (cancelReason.trim().length < 3) {
+      setError("Alasan pembatalan wajib diisi minimal 3 karakter.");
+      return;
+    }
+    setCancelling(true);
+    setError("");
+    try {
+      const { data, error: cancelError } = await db.rpc("cancel_stock_input_unit", {
+        p_unit_id: detail.unit.id,
+        p_reason: cancelReason.trim()
+      });
+      if (cancelError) throw cancelError;
+      setDetail(null);
+      setCancelReason("");
+      await loadBalance();
+      window.alert("Pembatalan berhasil. Jurnal " + (data?.journal_number ?? "") + " sudah dicatat.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Pembatalan Stock Input gagal.");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   return (
     <main className="content stock-balance-page">
       <section className="panel" style={{ marginTop: 0 }}>
@@ -231,6 +258,18 @@ export default function StockBalancePage() {
                   {auditHistory.length === 0 ? <p className="panel-copy">Belum ada perubahan yang tercatat.</p> : <div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Waktu</th><th>Perubahan</th><th>Harga sebelum</th><th>Harga sesudah</th><th>Alasan</th></tr></thead><tbody>{auditHistory.map((item, index) => <tr key={item.changed_at + "-" + index}><td>{date(item.changed_at)}</td><td>{item.action === "COST_UPDATED" ? "Koreksi harga modal" : "Perubahan data unit"}</td><td>{money(Number(item.before_data?.acquisition_cost ?? 0))}</td><td>{money(Number(item.after_data?.acquisition_cost ?? 0))}</td><td>{item.reason || "—"}</td></tr>)}</tbody></table></div>}
                 </section>
                 <button className="primary-button" type="button" onClick={openEdit}>Edit</button>
+                {detail.unit.source_receipt_id && detail.unit.status === "AVAILABLE" && detail.unit.is_present && (
+                  <section style={{ marginTop: 18, borderTop: "1px solid #d8e2ed", paddingTop: 14 }}>
+                    <h3 className="panel-title" style={{ fontSize: 14 }}>Batalkan penerimaan unit</h3>
+                    <p className="panel-copy">Hanya untuk unit Stock Input yang belum terjual dan belum memiliki pergerakan lanjutan. Nilai yang sudah dibayar dikembalikan ke Kas/Bank Toko; sisa utang pembelian dikoreksi melalui Buku Besar.</p>
+                    <label className="field">Alasan pembatalan
+                      <input value={cancelReason} onChange={event => setCancelReason(event.target.value)} placeholder="Contoh: salah input unit saat penerimaan" disabled={cancelling} />
+                    </label>
+                    <button className="remove-button" type="button" disabled={cancelling || cancelReason.trim().length < 3} onClick={() => void cancelStockInputUnit()}>
+                      {cancelling ? "Memproses pembatalan..." : "Batalkan unit Stock Input"}
+                    </button>
+                  </section>
+                )}
               </>
             ) : (
               <div className="form-grid" style={{ marginTop: 18 }}>
