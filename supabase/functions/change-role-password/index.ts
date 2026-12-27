@@ -23,7 +23,7 @@ Deno.serve(async(req:Request)=>{
   if(!url||!serviceKey||!anonKey)return reply({error:"Konfigurasi autentikasi server belum lengkap."},500);
   const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
   const auth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  const userAuth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:`Bearer ${token}`}}});
+  
   const {data:identity,error:identityError}=await auth.auth.getUser(token);
   if(identityError||!identity.user)return reply({error:"Sesi login tidak valid. Silakan login kembali."},401);
   const {data:profile,error:profileError}=await admin.from("user_profiles").select("role_id,auth_email,is_active").eq("user_id",identity.user.id).maybeSingle();
@@ -32,9 +32,11 @@ Deno.serve(async(req:Request)=>{
   const {error:verifyError}=await auth.auth.signInWithPassword({email:profile.auth_email,password:oldAuthPassword});
   if(verifyError)return reply({error:"Kata sandi saat ini tidak sesuai."},401);
   const nextAuthPassword=await deriveAuthPassword(serviceKey,profile.role_id,newPassword);
-  const userMetadata={...(identity.user.user_metadata??{}),password_policy_version:2};
-  const {error:updateError}=await userAuth.auth.updateUser({password:nextAuthPassword,data:userMetadata});
-  if(updateError){console.error("change-role-password update failed:",updateError.message);return reply({error:"Supabase Auth gagal memperbarui kata sandi."},500);}
+  const passwordResponse=await fetch(`${url}/auth/v1/user`,{method:"PUT",headers:{apikey:anonKey,Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({password:nextAuthPassword})});
+  if(!passwordResponse.ok){console.error("change-role-password password update failed:",await passwordResponse.text());return reply({error:"Supabase Auth gagal memperbarui kata sandi."},400);}
+  const appMetadata={...(identity.user.app_metadata??{}),password_policy_version:2};
+  const {error:updateError}=await admin.auth.admin.updateUserById(identity.user.id,{app_metadata:appMetadata});
+  if(updateError){console.error("change-role-password policy marker update failed:",updateError.message);return reply({error:"Kata sandi berubah, tetapi penanda kebijakan belum tersimpan. Hubungi administrator."},500);}
   return reply({updated:true},200);
  }catch(error){
   console.error("change-role-password failed:",error instanceof Error?error.message:String(error));
