@@ -29,7 +29,7 @@ export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
  const systemNow=useSystemClock();
  const systemDate=formatJakartaDate(systemNow);
- const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0,unpaidUnitPurchase:0});
+ const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,todayCost:0,todayTransactions:0,totalRevenue:0,totalProfit:0,totalCost:0,totalTransactions:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0,unpaidUnitPurchase:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
@@ -39,9 +39,9 @@ export default function HomePage(){
  const [activeSalesPoint,setActiveSalesPoint]=useState<number|null>(null);
  const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]);
  const [overviewLoading,setOverviewLoading]=useState(true);
- const [showAssetDetail,setShowAssetDetail]=useState(false);
- const [showAssetDetailTooltip,setShowAssetDetailTooltip]=useState(false);
- useEffect(()=>{if(!showAssetDetail){setShowAssetDetailTooltip(false);return;}const timer=setTimeout(()=>setShowAssetDetailTooltip(true),3000);return()=>clearTimeout(timer);},[showAssetDetail]);
+ const [activeSummaryCard,setActiveSummaryCard]=useState<string|null>(null);
+ const [showSummaryDetail,setShowSummaryDetail]=useState(false);
+ useEffect(()=>{if(!activeSummaryCard){setShowSummaryDetail(false);return;}const timer=setTimeout(()=>setShowSummaryDetail(true),1500);return()=>clearTimeout(timer);},[activeSummaryCard]);
  useEffect(()=>{
   let active=true;
   async function loadSalesChart(){
@@ -148,7 +148,7 @@ export default function HomePage(){
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
    const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},actualStoreFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),unpaidUnitPurchases=Number(financial.unpaid_unit_purchase??0),storeFunds=actualStoreFunds-unpaidUnitPurchases,physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??a.profit??0),stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory,unpaidUnitPurchase:unpaidUnitPurchases});
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),todayCost:Number(t.cost??0),todayTransactions:Number(t.transaction_count??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??a.profit??0),totalCost:Number(a.cost??0),totalTransactions:Number(a.transaction_count??0),stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory,unpaidUnitPurchase:unpaidUnitPurchases});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -192,13 +192,13 @@ export default function HomePage(){
  {error&&<p className="error-message" role="alert">{error}</p>}
 
  <section className="dashboard-summary" aria-label="Ringkasan dashboard">
-  <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-asset-detail" onMouseEnter={()=>setShowAssetDetail(true)} onMouseLeave={()=>setShowAssetDetail(false)} onFocus={()=>setShowAssetDetail(true)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setShowAssetDetail(false);}} style={{overflow:"visible",zIndex:showAssetDetail?20:1}}>
+  <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-asset-detail" onMouseEnter={()=>setActiveSummaryCard("assets")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("assets")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{overflow:"visible",zIndex:activeSummaryCard==="assets"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Modal &amp; Nilai Stok</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.totalAssets)}</strong>
    <div><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
    <div><span>Nilai Stok</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
-   <aside id="dashboard-asset-detail" role="tooltip" style={{display:showAssetDetailTooltip?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
-    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7}}>Rincian Modal &amp; Nilai Stok</strong>
+   <aside id="dashboard-asset-detail" role="tooltip" style={{display:activeSummaryCard==="assets"&&showSummaryDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
+    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7,color:"#23364b"}}>Rincian Modal &amp; Nilai Stok</strong>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Kas/Bank Toko</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Nilai Stok Tersedia</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
     {stats.unpaidUnitPurchase>0&&<div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Utang Pembelian Unit</span><strong style={{color:"#23364b"}}>{money(stats.unpaidUnitPurchase)}</strong></div>}
@@ -206,19 +206,44 @@ export default function HomePage(){
     <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Utang pembelian unit sudah dikurangkan dari kas toko.</p>
    </aside>
   </article>
-  <article className="dashboard-summary-card">
+  <article className="dashboard-summary-card" tabIndex={0} aria-describedby="dashboard-stock-detail" onMouseEnter={()=>setActiveSummaryCard("stock")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("stock")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="stock"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Stok Keseluruhan</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.4 8.5-4.4M12 12.1V21M7.5 5.3l9 4.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")+" Unit"}</strong>
+   <aside id="dashboard-stock-detail" role="tooltip" style={{display:activeSummaryCard==="stock"&&showSummaryDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
+    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7,color:"#23364b"}}>Rincian Stok Keseluruhan</strong>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Unit tersedia secara fisik</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":stats.stockUnits.toLocaleString("id-ID")+" Unit"}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0"}}><span style={{color:"#536579"}}>Nilai modal stok</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
+    {Math.abs(stats.stockValuationDifference)>0&&<div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderTop:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Selisih catatan persediaan</span><strong style={{color:"#23364b"}}>{money(stats.stockValuationDifference)}</strong></div>}
+    <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Menghitung unit berstatus tersedia dan tercatat ada secara fisik. Setiap unit memiliki IMEI atau nomor seri.</p>
+   </aside>
   </article>
-  <article className="dashboard-summary-card dashboard-summary-dual">
+  <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-revenue-detail" onMouseEnter={()=>setActiveSummaryCard("revenue")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("revenue")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="revenue"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Omzet</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
    <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
+   <aside id="dashboard-revenue-detail" role="tooltip" style={{display:activeSummaryCard==="revenue"&&showSummaryDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
+    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7,color:"#23364b"}}>Rincian Omzet</strong>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih hari ini</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Transaksi hari ini</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":stats.todayTransactions.toLocaleString("id-ID")}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0"}}><span style={{color:"#536579"}}>Transaksi keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":stats.totalTransactions.toLocaleString("id-ID")}</strong></div>
+    <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Omzet bersih sudah memperhitungkan pengembalian pelanggan.</p>
+   </aside>
   </article>
-  <article className="dashboard-summary-card dashboard-summary-dual">
+  <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-margin-detail" onMouseEnter={()=>setActiveSummaryCard("margin")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("margin")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="margin"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Margin</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 13l3 3 8-9"/><path d="M15 7h5v5"/><path d="M4 21h16"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
    <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
+   <aside id="dashboard-margin-detail" role="tooltip" style={{display:activeSummaryCard==="margin"&&showSummaryDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
+    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7,color:"#23364b"}}>Rincian Margin</strong>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih hari ini</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>HPP hari ini</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.todayCost)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Margin hari ini</span><strong style={{color:"#172b42"}}>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>HPP keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.totalCost)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0"}}><span style={{color:"#536579"}}>Margin keseluruhan</span><strong style={{color:"#172b42"}}>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
+    <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Margin dihitung dari omzet bersih dikurangi HPP, tanpa biaya operasional.</p>
+   </aside>
   </article>
  </section>
  <section className="dashboard-analytics-grid" aria-label="Analisis penjualan">
