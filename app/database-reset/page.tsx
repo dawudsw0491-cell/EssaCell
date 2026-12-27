@@ -63,12 +63,12 @@ export default function DatabaseResetPage() {
             <p className="panel-copy">Menghapus data operasional langsung pada Supabase yang terhubung ke ESA CELL. Akun login dan struktur sistem tetap dipertahankan.</p>
           </div>
         </div>
-        <div className="module-card" style={{ marginTop: 14 }}>
-          <h3>Perhatian</h3>
-          <p style={{ minHeight: 0 }}>Reset bersifat permanen dan tidak dapat dibatalkan dari aplikasi. Pencadangan dianjurkan, tetapi tidak diwajibkan untuk menjalankan reset.</p>
-          <div className="submit-row" style={{ justifyContent: "flex-start", margin: "14px 0 0" }}>
-            <button className="secondary-button" type="button" onClick={() => router.push("/backup")}>Cadangkan Database</button>
-          </div>
+        <div className="module-card" style={{ marginTop: 14, background: "#ffffff", color: "#20364d", border: "1px solid #d8e2ed", boxShadow: "0 5px 16px rgba(24,59,96,.06)" }}>
+          <h3 style={{ color: "#173b60" }}>Perhatian</h3>
+          <p style={{ minHeight: 0, color: "#526579" }}>Reset bersifat permanen dan tidak dapat dibatalkan dari aplikasi. Pencadangan dianjurkan, tetapi tidak diwajibkan untuk menjalankan reset.</p>
+        </div>
+        <div className="submit-row" style={{ justifyContent: "flex-start", margin: "14px 0 0" }}>
+          <button className="secondary-button" type="button" onClick={() => router.push("/backup")}>Cadangkan Database</button>
         </div>
       </section>
 
@@ -80,15 +80,15 @@ export default function DatabaseResetPage() {
           </div>
         </div>
         <div className="module-grid" style={{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }}>
-          <article className="module-card">
-            <span className="module-index">DIHAPUS</span>
-            <h3>Data operasional</h3>
-            <ul style={{ color: "#d7e4f2", paddingLeft: 20, margin: "12px 0 0", lineHeight: 1.9 }}>{clearItems.map(item => <li key={item}>{item}</li>)}</ul>
+          <article className="module-card" style={{ background: "#ffffff", color: "#20364d", border: "1px solid #d8e2ed", boxShadow: "0 5px 16px rgba(24,59,96,.06)" }}>
+            <span className="module-index" style={{ color: "#647b91" }}>DIHAPUS</span>
+            <h3 style={{ color: "#173b60" }}>Data operasional</h3>
+            <ul style={{ color: "#526579", paddingLeft: 20, margin: "12px 0 0", lineHeight: 1.9 }}>{clearItems.map(item => <li key={item}>{item}</li>)}</ul>
           </article>
-          <article className="module-card">
-            <span className="module-index">DIPERTAHANKAN</span>
-            <h3>Data sistem dan akses</h3>
-            <ul style={{ color: "#d7e4f2", paddingLeft: 20, margin: "12px 0 0", lineHeight: 1.9 }}>{keepItems.map(item => <li key={item}>{item}</li>)}</ul>
+          <article className="module-card" style={{ background: "#ffffff", color: "#20364d", border: "1px solid #d8e2ed", boxShadow: "0 5px 16px rgba(24,59,96,.06)" }}>
+            <span className="module-index" style={{ color: "#647b91" }}>DIPERTAHANKAN</span>
+            <h3 style={{ color: "#173b60" }}>Data sistem dan akses</h3>
+            <ul style={{ color: "#526579", paddingLeft: 20, margin: "12px 0 0", lineHeight: 1.9 }}>{keepItems.map(item => <li key={item}>{item}</li>)}</ul>
           </article>
         </div>
       </section>
