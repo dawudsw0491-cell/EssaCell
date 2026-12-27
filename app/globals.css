@@ -986,8 +986,8 @@ body{
   border:1px solid #355574;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
 }
-.module-card h3{color:#f4f8fd!important}
-.module-card p{color:#c0cede!important}
+.module-card h3{color:#f4f8fd}
+.module-card p{color:#c0cede}
 .module-index{color:#9bb5d1}
 .module-link{color:#a9d2ff}
 
