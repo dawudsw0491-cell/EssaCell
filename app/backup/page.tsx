@@ -15,7 +15,6 @@ const TABLES = [
   "accounting_closebooks", "capital_cash_movements", "cash_flow_transactions", "sales_tradeins",
   "supplier_returns", "supplier_return_items", "customer_returns",
   "owner_bank_accounts", "owner_fund_transfers", "inventory_unit_purchase_funding",
-  "investor_capital_commitments", "investor_capital_realizations",
   "investor_capital_commitments", "investor_capital_realizations"
 ];
 
