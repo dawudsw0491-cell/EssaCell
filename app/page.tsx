@@ -204,7 +204,7 @@ export default function HomePage(){
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Nilai Stok Tersedia</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
     {stats.unpaidUnitPurchase>0&&<div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Utang Pembelian Unit</span><strong style={{color:"#23364b"}}>{money(stats.unpaidUnitPurchase)}</strong></div>}
     <div style={{display:"flex",justifyContent:"space-between",gap:8,paddingTop:7,marginTop:3,borderTop:"1px solid #dbe3ec",fontSize:11,fontWeight:700}}><strong style={{color:"#172b42"}}>Total Gabungan</strong><strong style={{color:"#172b42"}}>{loading?"Memuat...":money(stats.totalAssets)}</strong></div>
-    <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Utang pembelian unit sudah dikurangkan dari kas toko.</p>
+    <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Utang pembelian unit dicatat terpisah dari saldo Kas/Bank Toko.</p>
    </aside>
   </article>
   <article className="dashboard-summary-card" tabIndex={0} aria-describedby="dashboard-stock-detail" onMouseEnter={()=>setActiveSummaryCard("stock")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("stock")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="stock"?20:1}}>
@@ -223,19 +223,7 @@ export default function HomePage(){
    <strong className="summary-value">{loading?"Memuat...":money(stats.todayCashMovement)}</strong>
   </article>
   {/* REVENUE_CARD_REMOVED */}
-  {false&&<article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-revenue-detail" onMouseEnter={()=>setActiveSummaryCard("revenue")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("revenue")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="revenue"?20:1}}>
-   <div className="summary-card-heading"><span className="summary-label">Omzet</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg></span></div>
-   <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
-   <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
-   <aside id="dashboard-revenue-detail" role="tooltip" style={{display:activeSummaryCard==="revenue"&&showSummaryDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
-    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7,color:"#23364b"}}>Rincian Omzet</strong>
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih hari ini</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Transaksi hari ini</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":stats.todayTransactions.toLocaleString("id-ID")}</strong></div>
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0"}}><span style={{color:"#536579"}}>Transaksi keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":stats.totalTransactions.toLocaleString("id-ID")}</strong></div>
-    <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Omzet bersih sudah memperhitungkan pengembalian pelanggan.</p>
-   </aside>
-  </article>}
+
   <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-margin-detail" onMouseEnter={()=>setActiveSummaryCard("margin")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("margin")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="margin"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Margin</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 13l3 3 8-9"/><path d="M15 7h5v5"/><path d="M4 21h16"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
