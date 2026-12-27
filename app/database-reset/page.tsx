@@ -68,7 +68,7 @@ export default function DatabaseResetPage() {
           <p style={{ minHeight: 0, color: "#526579" }}>Reset bersifat permanen dan tidak dapat dibatalkan dari aplikasi. Pencadangan dianjurkan, tetapi tidak diwajibkan untuk menjalankan reset.</p>
         </div>
         <div className="submit-row" style={{ justifyContent: "flex-start", margin: "14px 0 0" }}>
-          <button className="secondary-button" type="button" onClick={() => router.push("/backup")}>Cadangkan Database</button>
+          <button className="primary-button" type="button" onClick={() => router.push("/backup")}>Cadangkan Database</button>
         </div>
       </section>
 
