@@ -39,6 +39,7 @@ export default function HomePage(){
  const [activeSalesPoint,setActiveSalesPoint]=useState<number|null>(null);
  const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]);
  const [overviewLoading,setOverviewLoading]=useState(true);
+ const [showAssetDetail,setShowAssetDetail]=useState(false);
  useEffect(()=>{
   let active=true;
   async function loadSalesChart(){
@@ -189,11 +190,20 @@ export default function HomePage(){
  {error&&<p className="error-message" role="alert">{error}</p>}
 
  <section className="dashboard-summary" aria-label="Ringkasan dashboard">
-  <article className="dashboard-summary-card dashboard-summary-dual">
+  <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-asset-detail" onMouseEnter={()=>setShowAssetDetail(true)} onMouseLeave={()=>setShowAssetDetail(false)} onFocus={()=>setShowAssetDetail(true)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setShowAssetDetail(false);}} style={{overflow:"visible",zIndex:showAssetDetail?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Modal &amp; Nilai Stok</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.totalAssets)}</strong>
    <div><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
    <div><span>Nilai Stok</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
+   <div id="dashboard-asset-detail" role="tooltip" style={{display:showAssetDetail?"block":"none",position:"absolute",top:"calc(100% + 8px)",left:0,width:"min(360px, calc(100vw - 40px))",padding:16,borderRadius:12,background:"#102b48",border:"1px solid #527da3",boxShadow:"0 14px 32px rgba(0,0,0,.3)",color:"#f4f8fc",zIndex:50,whiteSpace:"normal",fontSize:12,lineHeight:1.5}}>
+    <strong style={{display:"block",fontSize:13,marginBottom:10}}>Rincian Modal &amp; Nilai Stok</strong>
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,paddingBottom:7,borderBottom:"1px solid rgba(211,230,250,.2)"}}><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
+    <p style={{margin:"5px 0 10px",color:"#c9ddef"}}>Dana toko yang tercatat dari penerimaan dan pengeluaran transaksi. Angka ini bukan omzet.</p>
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,paddingBottom:7,borderBottom:"1px solid rgba(211,230,250,.2)"}}><span>Nilai Stok Tersedia</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
+    <p style={{margin:"5px 0 10px",color:"#c9ddef"}}>Jumlah harga modal unit yang masih berstatus tersedia dan tercatat ada secara fisik. Bukan harga jual.</p>
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,paddingTop:8,borderTop:"1px solid rgba(211,230,250,.25)",fontSize:13}}><strong>Total gabungan</strong><strong>{loading?"Memuat...":money(stats.totalAssets)}</strong></div>
+    <p style={{margin:"8px 0 0",color:"#c9ddef"}}>Perhitungan: Kas/Bank Toko + Nilai Stok Tersedia. Modal awal adalah sumber dana, bukan angka yang ditambahkan lagi ke total ini.</p>
+   </div>
   </article>
   <article className="dashboard-summary-card">
    <div className="summary-card-heading"><span className="summary-label">Stok Keseluruhan</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z"/><path d="m3.5 7.7 8.5 4.4 8.5-4.4M12 12.1V21M7.5 5.3l9 4.5"/></svg></span></div>
