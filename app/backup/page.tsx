@@ -12,11 +12,9 @@ const TABLES = [
   "sales_transactions", "sales_transaction_items", "sales_payment_lines",
   "sales_invoices", "stock_opname_sessions", "stock_opname_lines",
   "accounting_accounts", "accounting_journals", "accounting_journal_lines",
-  "accounting_closebooks", "accounting_profit_withdrawals",
-  "investor_capital_commitments", "investor_capital_realizations",
-  "capital_cash_movements", "cash_flow_transactions", "sales_tradeins",
+  "accounting_closebooks", "capital_cash_movements", "cash_flow_transactions", "sales_tradeins",
   "supplier_returns", "supplier_return_items", "customer_returns",
-  "owner_bank_accounts", "owner_fund_transfers"
+  "owner_bank_accounts", "owner_fund_transfers", "inventory_unit_purchase_funding"
 ];
 
 const xml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -121,7 +119,7 @@ export default function BackupPage() {
         </div>
         <div className="module-card" style={{ marginTop: 14 }}>
           <h3>Isi pencadangan</h3>
-          <p style={{ minHeight: 0 }}>Seluruh 29 tabel skema public diekspor, termasuk data master, stok, transaksi, retur, jurnal, modal, dan profil pengguna. Setiap tabel disimpan pada lembar terpisah, disertai indeks jumlah baris dan kolom.</p>
+          <p style={{ minHeight: 0 }}>Seluruh tabel skema public yang terdaftar dan tersedia diekspor, termasuk data master, stok, transaksi, retur, jurnal, pendanaan unit, dan profil pengguna. Setiap tabel disimpan pada lembar terpisah, disertai indeks jumlah baris dan kolom.</p>
           <p style={{ minHeight: 0, marginTop: 8 }}>Berkas ini mencadangkan isi tabel, bukan struktur SQL, fungsi, pemicu, kebijakan akses, akun autentikasi, atau berkas Storage. Akun login dan kredensial tidak diekspor.</p>
         </div>
         <div className="submit-row" style={{ justifyContent: "flex-start", margin: "16px 0 0" }}>
