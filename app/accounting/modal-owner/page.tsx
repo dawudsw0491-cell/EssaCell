@@ -83,9 +83,7 @@ export default function ModalOwnerPage(){
 
  return <main className="content accounting-page" style={{color:"#24364b"}}>
   {notice&&<div role="status" aria-live="polite" style={{position:"fixed",top:20,right:20,zIndex:1500,maxWidth:"min(420px,calc(100vw - 32px))",padding:"13px 18px",borderRadius:10,background:notice.type==="success"?"#e8f7ee":"#fff0f0",border:"1px solid "+(notice.type==="success"?"#a8dfba":"#efb5b5"),color:notice.type==="success"?"#176534":"#a32626",boxShadow:"0 8px 24px rgba(15,35,55,.16)",fontWeight:600}}>{notice.text}</div>}
-  <section className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}>
-   <div className="panel-heading"><div><h2 className="panel-title" style={{color:"#173b60"}}>Modal &amp; Setoran Owner</h2><p className="panel-copy" style={{color:"#526b86"}}>Pencatatan saldo modal awal dan penyerahan dana kepada Owner.</p></div><Link className="secondary-button" href="/accounting">Kembali ke Accounting</Link></div>
-  </section>
+  <div style={{display:"flex",justifyContent:"flex-end",marginBottom:12}}><Link className="secondary-button" href="/accounting">Kembali ke Accounting</Link></div>
   <section className="panel" style={{background:"#ffffff",color:"#24364b",borderColor:"#d8e2ed",boxShadow:"0 5px 16px rgba(24,59,96,.06)"}}>
    <div className="panel-heading"><div><h2 className="panel-title" style={{color:"#173b60"}}>Saldo Modal Awal</h2><p className="panel-copy" style={{color:"#526b86"}}>Catat saldo awal kas/bank toko satu kali. Nilai ini menjadi saldo awal kas dan dasar pelunasan otomatis utang pembelian unit.</p></div></div>
    <div className="form-grid">
