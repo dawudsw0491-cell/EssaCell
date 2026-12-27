@@ -119,10 +119,10 @@ export default function BackupPage() {
             <p className="panel-copy">Ekspor data aktual seluruh tabel skema public dari Supabase ke berkas yang dapat dibuka melalui Excel atau diimpor ke Google Sheets.</p>
           </div>
         </div>
-        <div className="module-card" style={{ marginTop: 14 }}>
-          <h3>Isi pencadangan</h3>
-          <p style={{ minHeight: 0 }}>Seluruh tabel skema public yang terdaftar dan tersedia diekspor, termasuk data master, stok, transaksi, retur, jurnal, pendanaan unit, dan profil pengguna. Setiap tabel disimpan pada lembar terpisah, disertai indeks jumlah baris dan kolom.</p>
-          <p style={{ minHeight: 0, marginTop: 8 }}>Berkas ini mencadangkan isi tabel, bukan struktur SQL, fungsi, pemicu, kebijakan akses, akun autentikasi, atau berkas Storage. Akun login dan kredensial tidak diekspor.</p>
+        <div className="module-card" style={{ marginTop: 14, background: "#ffffff", color: "#20364d", border: "1px solid #d8e2ed", boxShadow: "0 5px 16px rgba(24,59,96,.06)" }}>
+          <h3 style={{ color: "#173b60" }}>Isi pencadangan</h3>
+          <p style={{ minHeight: 0, color: "#526579" }}>Seluruh tabel skema public yang terdaftar dan tersedia diekspor, termasuk data master, stok, transaksi, retur, jurnal, pendanaan unit, dan profil pengguna. Setiap tabel disimpan pada lembar terpisah, disertai indeks jumlah baris dan kolom.</p>
+          <p style={{ minHeight: 0, marginTop: 8, color: "#526579" }}>Berkas ini mencadangkan isi tabel, bukan struktur SQL, fungsi, pemicu, kebijakan akses, akun autentikasi, atau berkas Storage. Akun login dan kredensial tidak diekspor.</p>
         </div>
         <div className="submit-row" style={{ justifyContent: "flex-start", margin: "16px 0 0" }}>
           <button className="primary-button" type="button" onClick={downloadBackup} disabled={busy}>{busy ? "Mencadangkan..." : "Cadangkan Database ke Excel"}</button>
