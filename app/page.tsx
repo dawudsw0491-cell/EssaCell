@@ -149,7 +149,7 @@ export default function HomePage(){
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error,cashMovement.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
    const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},storeFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),unpaidUnitPurchases=Number(financial.unpaid_unit_purchase??0),cashLines=(cashMovement.data??[]).filter((line:any)=>line.accounting_journals?.source_type!=="OPENING_CAPITAL"),todayCashIn=cashLines.reduce((sum:number,line:any)=>sum+Number(line.debit??0),0),todayCashOut=cashLines.reduce((sum:number,line:any)=>sum+Number(line.credit??0),0),todayCashMovement=todayCashIn-todayCashOut,physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),todayCost:Number(t.cost??0),todayTransactions:Number(t.transaction_count??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??a.profit??0),totalCost:Number(a.cost??0),totalTransactions:Number(a.transaction_count??0),todayCashMovement,todayCashIn,todayCashOut,stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory,unpaidUnitPurchase:unpaidUnitPurchases});
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),todayCost:Number(t.cost??0),todayTransactions:Number(t.transaction_count??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(financial.available_profit??financial.saldo_laba??a.margin??a.profit??0),totalCost:Number(a.cost??0),totalTransactions:Number(a.transaction_count??0),todayCashMovement,todayCashIn,todayCashOut,stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory,unpaidUnitPurchase:unpaidUnitPurchases});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -221,14 +221,14 @@ export default function HomePage(){
   <article className="dashboard-summary-card" aria-label="Dana hari ini">
    <div className="summary-card-heading"><span className="summary-label">Dana Hari Ini</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":(stats.todayCashMovement>0?"+":"")+money(stats.todayCashMovement)}</strong>
-   <div><span>Dana Masuk</span><strong>{loading?"Memuat...":money(stats.todayCashIn)}</strong></div>
-   <div><span>Dana Keluar</span><strong>{loading?"Memuat...":money(stats.todayCashOut)}</strong></div>
+   <div style={{display:"flex",justifyContent:"space-between",gap:8,marginTop:7}}><span>Dana Masuk</span><strong>{loading?"Memuat...":money(stats.todayCashIn)}</strong></div>
+   <div style={{display:"flex",justifyContent:"space-between",gap:8,marginTop:5}}><span>Dana Keluar</span><strong>{loading?"Memuat...":money(stats.todayCashOut)}</strong></div>
   </article>
 
   <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-margin-detail" onMouseEnter={()=>setActiveSummaryCard("margin")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("margin")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="margin"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Margin</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 13l3 3 8-9"/><path d="M15 7h5v5"/><path d="M4 21h16"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
-   <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
+   <div><span>Tersedia</span><strong>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
    <aside id="dashboard-margin-detail" role="tooltip" style={{display:activeSummaryCard==="margin"&&showSummaryDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
     <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7,color:"#23364b"}}>Rincian Margin</strong>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih hari ini</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
@@ -236,7 +236,7 @@ export default function HomePage(){
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Margin hari ini</span><strong style={{color:"#172b42"}}>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Omzet bersih keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>HPP keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.totalCost)}</strong></div>
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0"}}><span style={{color:"#536579"}}>Margin keseluruhan</span><strong style={{color:"#172b42"}}>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0"}}><span style={{color:"#536579"}}>Margin tersedia setelah Setoran Owner</span><strong style={{color:"#172b42"}}>{loading?"Memuat...":money(stats.totalProfit)}</strong></div>
     <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Margin dihitung dari omzet bersih dikurangi HPP, tanpa biaya operasional.</p>
    </aside>
   </article>
