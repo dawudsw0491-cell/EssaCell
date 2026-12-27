@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "ESA CELL ERP",
+  "short_name": "ESA CELL",
+  "description": "Sistem kasir dan pengelolaan persediaan ESA CELL.",
+  "lang": "id-ID",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071426",
+  "theme_color": "#0b1f3a",
+  "icons": [
+    {
+      "src": "/icons/esa-cell.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
