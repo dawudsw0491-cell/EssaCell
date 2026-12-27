@@ -8,7 +8,9 @@ type Product = { id: string; name: string; brand: string };
 type Variant = { id: string; product_id: string; sku: string; network: string | null; ram: string | null; rom: string | null; color: string | null; warranty_type: string | null };
 type ReceiptSource = { id: string; receipt_number: string; source_type: string; source_name: string; funding_source: string; funding_account_code: string | null };
 type Unit = { id: string; product_id: string; variant_id: string; unit_sku: string; identifier_type: "IMEI" | "SN"; identifier: string; acquisition_cost: number | string; status: "AVAILABLE" | "SOLD"; is_present: boolean; received_at: string; source_receipt_id: string | null };
-type StockRow = { product: Product; variant: Variant; unit: Unit; receipt: ReceiptSource | null };
+type CustomerReturnSource = { return_number: string; customer_name: string; created_at: string };
+type StockRow = { product: Product; variant: Variant; unit: Unit; receipt: ReceiptSource | null; customerReturn: CustomerReturnSource | null };
+const receiptSourceLabel = (source: string) => source === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : source === "SUPPLIER" ? "Pembelian dari supplier" : "Lainnya";
 
 const date = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value));
 const money = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
@@ -68,11 +70,9 @@ export default function StockBalancePage() {
       setRows(unitList.flatMap(unit => {
         const product = productMap.get(unit.product_id);
         const variant = variantMap.get(unit.variant_id);
-        const customerReturn = customerReturnMap.get(unit.id);
-        const receipt = customerReturn
-          ? { id: "", receipt_number: customerReturn.return_number, source_type: "CUSTOMER_RETURN", source_name: customerReturn.customer_name, funding_source: "", funding_account_code: null }
-          : unit.source_receipt_id ? receiptMap.get(unit.source_receipt_id) ?? null : null;
-        return product && variant ? [{ product, variant, unit, receipt }] : [];
+        const customerReturn = customerReturnMap.get(unit.id) ?? null;
+        const receipt = unit.source_receipt_id ? receiptMap.get(unit.source_receipt_id) ?? null : null;
+        return product && variant ? [{ product, variant, unit, receipt, customerReturn }] : [];
       }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Gagal memuat Stock Balance.");
@@ -98,7 +98,7 @@ export default function StockBalancePage() {
       return [
         product.name, product.brand, unit.unit_sku, variant.sku, variant.network, variant.ram,
         variant.rom, variant.color, variant.warranty_type, unit.identifier_type, unit.identifier,
-        row.receipt?.receipt_number, row.receipt?.source_name, row.receipt?.source_type
+        row.receipt?.receipt_number, row.receipt?.source_name, row.receipt?.source_type, row.customerReturn?.return_number, row.customerReturn?.customer_name
       ].filter(Boolean).some(value => normalize(String(value)).includes(query));
     });
   }, [rows, search]);
@@ -223,7 +223,7 @@ export default function StockBalancePage() {
                 <tr key={row.unit.id}>
                   <td style={{ textAlign: "left" }}><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand}</span></td>
                   <td style={{ textAlign: "left" }}><button type="button" className="stock-balance-sku-link" onClick={() => openDetail(row)}>{row.unit.unit_sku}</button><span className="balance-subtext">{specs(row.variant)}</span></td>
-                  <td style={{ textAlign: "left" }}><strong>{row.receipt ? (row.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : row.receipt.source_type === "CUSTOMER_RETURN" ? "Retur dari pelanggan" : row.receipt.source_type === "SUPPLIER" ? "Pembelian dari supplier" : "Lainnya") : "Tidak tercatat"}</strong><span className="balance-subtext">{row.receipt?.source_name || "Sumber belum tersedia"}{row.receipt?.receipt_number ? " · " + row.receipt.receipt_number : ""}</span></td>
+                  <td style={{ textAlign: "left" }}>{row.receipt ? <><strong>{receiptSourceLabel(row.receipt.source_type)}</strong><span className="balance-subtext">{row.receipt.source_name} · {row.receipt.receipt_number}</span></> : <strong>Tidak tercatat</strong>}{row.customerReturn && <span className="balance-subtext">Retur dari pelanggan · {row.customerReturn.customer_name} · {row.customerReturn.return_number}</span>}</td>
                   <td><strong>{row.unit.identifier}</strong></td>
                   <td>1</td>
                   <td>{money(Number(row.unit.acquisition_cost))}</td>
@@ -254,7 +254,7 @@ export default function StockBalancePage() {
                   <div><dt className="panel-copy">Harga modal</dt><dd style={{ margin: 0, textAlign: "left" }}>{money(Number(detail.unit.acquisition_cost))}</dd></div>
                   <div><dt className="panel-copy">Qty</dt><dd style={{ margin: 0, textAlign: "left" }}>1</dd></div>
                   <div><dt className="panel-copy">Diterima</dt><dd style={{ margin: 0, textAlign: "left" }}>{date(detail.unit.received_at)}</dd></div>
-                  <div><dt className="panel-copy">Sumber barang</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : detail.receipt.source_type === "CUSTOMER_RETURN" ? "Retur dari pelanggan" : detail.receipt.source_type === "SUPPLIER" ? "Pembelian dari supplier" : "Lainnya") + " · " + detail.receipt.source_name : "Tidak tercatat pada data penerimaan"}</dd></div>
+                  <div><dt className="panel-copy">Sumber barang</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? receiptSourceLabel(detail.receipt.source_type) + " · " + detail.receipt.source_name + " · " + detail.receipt.receipt_number : "Tidak tercatat pada data penerimaan"}{detail.customerReturn && <span className="balance-subtext">Retur dari pelanggan · {detail.customerReturn.customer_name} · {detail.customerReturn.return_number}</span>}</dd></div>
                   <div><dt className="panel-copy">Sumber pendanaan</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.funding_source === "OPENING_STOCK" ? "Stok awal toko" : detail.receipt.funding_source === "STORE_CASH" ? "Kas toko" : detail.receipt.funding_source === "STORE_BANK" ? "Bank toko" : detail.receipt.funding_source === "OWNER_CASH" ? "Kas Owner" : detail.receipt.funding_source === "OWNER_BANK" ? "Bank Owner" : detail.receipt.funding_source) : "Tidak tercatat pada data penerimaan"}</dd></div>
                 </dl>
                 <section style={{ margin: "4px 0 18px", borderTop: "1px solid #d8e2ed", paddingTop: 14 }}>
