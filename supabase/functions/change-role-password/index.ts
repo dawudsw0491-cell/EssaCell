@@ -22,7 +22,8 @@ Deno.serve(async(req:Request)=>{
   const url=Deno.env.get("SUPABASE_URL"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anonKey=Deno.env.get("SUPABASE_ANON_KEY");
   if(!url||!serviceKey||!anonKey)return reply({error:"Konfigurasi autentikasi server belum lengkap."},500);
   const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  const auth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});\n  const userAuth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:`Bearer ${token}`}}});
+  const auth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const userAuth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:`Bearer ${token}`}}});
   const {data:identity,error:identityError}=await auth.auth.getUser(token);
   if(identityError||!identity.user)return reply({error:"Sesi login tidak valid. Silakan login kembali."},401);
   const {data:profile,error:profileError}=await admin.from("user_profiles").select("role_id,auth_email,is_active").eq("user_id",identity.user.id).maybeSingle();
@@ -31,8 +32,8 @@ Deno.serve(async(req:Request)=>{
   const {error:verifyError}=await auth.auth.signInWithPassword({email:profile.auth_email,password:oldAuthPassword});
   if(verifyError)return reply({error:"Kata sandi saat ini tidak sesuai."},401);
   const nextAuthPassword=await deriveAuthPassword(serviceKey,profile.role_id,newPassword);
-  const appMetadata={...(identity.user.app_metadata??{}),password_policy_version:2};
-  const {error:updateError}=await admin.auth.admin.updateUserById(identity.user.id,{password:nextAuthPassword,app_metadata:appMetadata});
+  const userMetadata={...(identity.user.user_metadata??{}),password_policy_version:2};
+  const {error:updateError}=await userAuth.auth.updateUser({password:nextAuthPassword,data:userMetadata});
   if(updateError){console.error("change-role-password update failed:",updateError.message);return reply({error:"Supabase Auth gagal memperbarui kata sandi."},500);}
   return reply({updated:true},200);
  }catch(error){
