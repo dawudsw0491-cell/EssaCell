@@ -1893,7 +1893,7 @@ html.app-route-loading.app-route-complete .app-route-progress>span{
 .stock-opname-create .stock-opname-note{min-height:42px}
 .stock-opname-create-button{min-height:34px;margin-top:14px;padding:8px 13px;font-size:12px}
 
-.stock-opname-page .balance-table th{color:#ffffff}
+.stock-opname-page .balance-table th{background:#1b3551;color:#ffffff}
 .stock-opname-page .balance-table td,
 .stock-opname-page .balance-table td strong,
 .stock-opname-page .balance-table td span,
@@ -1937,7 +1937,7 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .stock-opname-detail-modal .sales-totals div,
 .stock-opname-detail-modal .sales-totals span,
 .stock-opname-detail-modal .sales-totals strong{color:#24364b}
-.stock-opname-detail-modal .balance-table th{color:#ffffff}
+.stock-opname-detail-modal .balance-table th{background:#1b3551;color:#ffffff}
 .stock-opname-detail-modal .balance-table td{background:#ffffff}
 
 .stock-opname-detail-modal .sales-totals,
@@ -1951,7 +1951,7 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{border:0;border-radi
 .stock-opname-detail-modal .balance-table td strong,
 .stock-opname-detail-modal .balance-table td span{color:#24364b!important}
 .stock-opname-detail-modal .balance-subtext{color:#526b86!important}
-.stock-opname-detail-modal .balance-table th{color:#ffffff!important}
+.stock-opname-detail-modal .balance-table th{background:#1b3551!important;color:#ffffff!important}
 
 .stock-balance-page .balance-table th{background:#1b3551;color:#ffffff}
 .stock-balance-page .balance-table td{background:#ffffff;border-color:#cbd5e1;color:#24364b}
