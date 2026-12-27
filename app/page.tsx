@@ -198,11 +198,11 @@ export default function HomePage(){
    <div><span style={{color:"#536579"}}>Kas/Bank Toko</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
    <div><span>Nilai Stok</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
    <div id="dashboard-asset-detail" role="tooltip" style={{display:showAssetDetailTooltip?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
-    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7}}>Rincian Modal &amp; Nilai Stok</strong>
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
+    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7,color:"#23364b"}}>Rincian Modal &amp; Nilai Stok</strong>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Kas/Bank Toko</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Nilai Stok Tersedia</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
-    {stats.unpaidUnitPurchase>0&&<div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span>Utang Pembelian Unit</span><strong>{money(stats.unpaidUnitPurchase)}</strong></div>}
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,paddingTop:7,marginTop:3,borderTop:"1px solid #dbe3ec",fontSize:11,fontWeight:700}}><strong>Total Gabungan</strong><strong>{loading?"Memuat...":money(stats.totalAssets)}</strong></div>
+    {stats.unpaidUnitPurchase>0&&<div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span style={{color:"#536579"}}>Utang Pembelian Unit</span><strong style={{color:"#23364b"}}>{money(stats.unpaidUnitPurchase)}</strong></div>}
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,paddingTop:7,marginTop:3,borderTop:"1px solid #dbe3ec",fontSize:11,fontWeight:700}}><strong style={{color:"#172b42"}}>Total Gabungan</strong><strong style={{color:"#172b42"}}>{loading?"Memuat...":money(stats.totalAssets)}</strong></div>
     <p style={{margin:"5px 0 0",color:"#65758a",fontSize:9,fontWeight:600}}>Utang pembelian unit sudah dikurangkan dari kas toko.</p>
    </div>
   </article>
