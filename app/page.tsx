@@ -40,6 +40,8 @@ export default function HomePage(){
  const [paymentMix,setPaymentMix]=useState<PaymentMix[]>([]);
  const [overviewLoading,setOverviewLoading]=useState(true);
  const [showAssetDetail,setShowAssetDetail]=useState(false);
+ const [showAssetDetailTooltip,setShowAssetDetailTooltip]=useState(false);
+ useEffect(()=>{if(!showAssetDetail){setShowAssetDetailTooltip(false);return;}const timer=setTimeout(()=>setShowAssetDetailTooltip(true),3000);return()=>clearTimeout(timer);},[showAssetDetail]);
  useEffect(()=>{
   let active=true;
   async function loadSalesChart(){
@@ -194,7 +196,8 @@ export default function HomePage(){
    <div className="summary-card-heading"><span className="summary-label">Modal &amp; Nilai Stok</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.totalAssets)}</strong>
    <div><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
-   <div><span>Nilai Stok</span><strong>{loading?"Memuat...":mone   <div id="dashboard-asset-detail" role="tooltip" style={{display:showAssetDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
+   <div><span>Nilai Stok</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
+   <div id="dashboard-asset-detail" role="tooltip" style={{display:showAssetDetailTooltip?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
     <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7}}>Rincian Modal &amp; Nilai Stok</strong>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span>Nilai Stok Tersedia</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
