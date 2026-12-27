@@ -29,7 +29,7 @@ export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
  const systemNow=useSystemClock();
  const systemDate=formatJakartaDate(systemNow);
- const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,todayCost:0,todayTransactions:0,totalRevenue:0,totalProfit:0,totalCost:0,totalTransactions:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0,unpaidUnitPurchase:0});
+ const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,todayCost:0,todayTransactions:0,totalRevenue:0,totalProfit:0,totalCost:0,totalTransactions:0,todayCashMovement:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0,unpaidUnitPurchase:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
@@ -137,18 +137,19 @@ export default function HomePage(){
    const {data:serverClock}=await db.rpc("get_system_clock");
    const referenceTime=serverClock?new Date(serverClock as string).getTime():systemNow.getTime();
    const window=getJakartaSalesWindow(referenceTime);
-   const [today,total,stock,monitoring,accounting]=await Promise.all([
+   const [today,total,stock,monitoring,accounting,cashMovement]=await Promise.all([
     db.rpc("get_sales_daily_summary",{p_start:window.start.toISOString(),p_end:window.end.toISOString()}),
     db.rpc("get_sales_daily_summary",{p_start:"2000-01-01T00:00:00.000Z",p_end:"2100-01-01T00:00:00.000Z"}),
     db.from("inventory_units").select("id,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
     db.rpc("get_inventory_product_monitoring",{p_as_of:window.asOf}),
-    db.rpc("get_accounting_summary")
+    db.rpc("get_accounting_summary"),
+    db.from("accounting_journal_lines").select("debit,credit,accounting_journals!inner(journal_date,status)").eq("account_code","1000").eq("accounting_journals.status","POSTED").eq("accounting_journals.journal_date",window.asOf)
    ]);
    if(!active)return;
-   const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
+   const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error,cashMovement.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
-   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},actualStoreFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),unpaidUnitPurchases=Number(financial.unpaid_unit_purchase??0),storeFunds=actualStoreFunds-unpaidUnitPurchases,physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),todayCost:Number(t.cost??0),todayTransactions:Number(t.transaction_count??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??a.profit??0),totalCost:Number(a.cost??0),totalTransactions:Number(a.transaction_count??0),stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory,unpaidUnitPurchase:unpaidUnitPurchases});
+   const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},storeFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),unpaidUnitPurchases=Number(financial.unpaid_unit_purchase??0),todayCashMovement=(cashMovement.data??[]).reduce((sum:any,line:any)=>sum+Number(line.debit??0)-Number(line.credit??0),0),physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),todayCost:Number(t.cost??0),todayTransactions:Number(t.transaction_count??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??a.profit??0),totalCost:Number(a.cost??0),totalTransactions:Number(a.transaction_count??0),todayCashMovement,stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory,unpaidUnitPurchase:unpaidUnitPurchases});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -217,7 +218,12 @@ export default function HomePage(){
     <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Menghitung unit berstatus tersedia dan tercatat ada secara fisik. Setiap unit memiliki IMEI atau nomor seri.</p>
    </aside>
   </article>
-  <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-revenue-detail" onMouseEnter={()=>setActiveSummaryCard("revenue")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("revenue")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="revenue"?20:1}}>
+  <article className="dashboard-summary-card" aria-label="Dana hari ini">
+   <div className="summary-card-heading"><span className="summary-label">Dana Hari Ini</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
+   <strong className="summary-value">{loading?"Memuat...":money(stats.todayCashMovement)}</strong>
+  </article>
+  {/* REVENUE_CARD_REMOVED */}
+  {false&&<article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-revenue-detail" onMouseEnter={()=>setActiveSummaryCard("revenue")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("revenue")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="revenue"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Omzet</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayRevenue)}</strong></div>
    <div><span>Keseluruhan</span><strong>{loading?"Memuat...":money(stats.totalRevenue)}</strong></div>
@@ -229,7 +235,7 @@ export default function HomePage(){
     <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0"}}><span style={{color:"#536579"}}>Transaksi keseluruhan</span><strong style={{color:"#23364b"}}>{loading?"Memuat...":stats.totalTransactions.toLocaleString("id-ID")}</strong></div>
     <p style={{margin:"5px 0 0",color:"#536579",fontSize:9,fontWeight:600}}>Omzet bersih sudah memperhitungkan pengembalian pelanggan.</p>
    </aside>
-  </article>
+  </article>}
   <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-margin-detail" onMouseEnter={()=>setActiveSummaryCard("margin")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("margin")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="margin"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Margin</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 13l3 3 8-9"/><path d="M15 7h5v5"/><path d="M4 21h16"/></svg></span></div>
    <div><span>Hari ini</span><strong>{loading?"Memuat...":money(stats.todayProfit)}</strong></div>
