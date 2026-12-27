@@ -450,6 +450,7 @@ body{
   color:var(--foreground);
 }
 button,[role="button"],input,select,textarea{accent-color:#2563a8}
+input:not([type="password"]):not([type="email"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]),select,textarea{text-transform:uppercase}
 button,.primary-button,.secondary-button,.remove-button,.topbar-action{
   transition:transform .14s ease,box-shadow .14s ease,background-color .14s ease,border-color .14s ease,filter .14s ease;
 }
