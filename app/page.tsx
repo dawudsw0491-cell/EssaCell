@@ -170,6 +170,7 @@ export default function HomePage(){
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_payment_lines"},scheduleRealtimeRefresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_tradeins"},scheduleRealtimeRefresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"accounting_journals"},scheduleRealtimeRefresh)
+   .on("postgres_changes",{event:"*",schema:"public",table:"accounting_journal_lines"},scheduleRealtimeRefresh)
    .subscribe();
   return()=>{
    active=false;
