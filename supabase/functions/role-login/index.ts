@@ -21,7 +21,7 @@ Deno.serve(async(req:Request)=>{
   if(profileError||!profile||!profile.is_active)return reply({error:"Role ID atau PIN salah, atau akun tidak aktif."},401);
   const {data:authUser,error:authUserError}=await admin.auth.admin.getUserById(profile.user_id);
   if(authUserError||!authUser?.user)return reply({error:"Role ID atau kata sandi salah, atau akun tidak aktif."},401);
-  const policyVersion=Number(authUser.user.user_metadata?.password_policy_version??0);
+  const policyVersion=Number(authUser.user.app_metadata?.password_policy_version??0);
   if(policyVersion>=2&&pin.length<8)return reply({error:"Kata sandi minimal 8 karakter."},401);
   const authPassword=await deriveAuthPassword(serviceKey,roleId,pin);
   const {data,error}=await auth.auth.signInWithPassword({email:profile.auth_email,password:authPassword});
