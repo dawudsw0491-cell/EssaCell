@@ -1,5 +1,5 @@
 "use client";
-import {Fragment,useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {formatJakartaDate,useSystemClock} from "@/lib/use-system-clock";
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
@@ -37,7 +37,6 @@ export default function AccountingPage(){
  const [journals,setJournals]=useState<any[]>([]),[journalLines,setJournalLines]=useState<Record<string,any[]>>({}),[journalPage,setJournalPage]=useState(1),[journalCount,setJournalCount]=useState(0),[selectedJournal,setSelectedJournal]=useState<string|null>(null);
  const [accounts,setAccounts]=useState<any[]>([]),[ledgerEntries,setLedgerEntries]=useState<LedgerLine[]>([]),[profitEntries,setProfitEntries]=useState<LedgerLine[]>([]),[selectedAccount,setSelectedAccount]=useState(""),[ledgerPage,setLedgerPage]=useState(1),[periodMode,setPeriodMode]=useState<"monthly"|"yearly">("monthly"),[ledgerMonth,setLedgerMonth]=useState(currentMonth()),[ledgerYear,setLedgerYear]=useState(String(new Date().getFullYear()));
  const [loading,setLoading]=useState(true),[ledgerLoading,setLedgerLoading]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState("");
- const savingRef=useRef(false);
  useEffect(()=>{if(!error&&!message)return;const timeout=window.setTimeout(()=>{setError(current=>current===error?"":current);setMessage(current=>current===message?"":current);},5000);return()=>window.clearTimeout(timeout);},[error,message]);
  const load=useCallback(async()=>{setLoading(true);setError("");const [j,a]=await Promise.all([db.from("accounting_journals").select("id,journal_number,journal_date,description,source_type,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).range((journalPage-1)*20,journalPage*20-1),db.from("accounting_accounts").select("code,name,account_type").order("code")]);const fail=j.error||a.error;if(fail)setError(fail.message);else{setJournals(j.data??[]);setJournalCount(j.count??0);setAccounts((a.data??[]).filter(account=>![\"1010\",\"1020\",\"1200\",\"1210\"].includes(account.code)));}setLoading(false);},[db,journalPage]);
  const toggleJournal=useCallback(async(id:string)=>{if(selectedJournal===id){setSelectedJournal(null);return;}setSelectedJournal(id);if(journalLines[id])return;const {data,error}=await db.from("accounting_journal_lines").select("journal_id,account_code,debit,credit,memo,accounting_accounts(name)").eq("journal_id",id).order("account_code");if(error)setError(error.message);else setJournalLines(current=>({...current,[id]:data??[]}));},[db,journalLines,selectedJournal]);
