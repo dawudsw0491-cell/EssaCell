@@ -70,7 +70,7 @@ export default function ModalOwnerPage(){
   setBankSaving(true);setNotice(null);
   try{
    const {data,error}=await db.rpc("save_owner_bank_account",{p_bank_name:newBankName.trim(),p_account_number:newBankNumber.trim(),p_account_holder:newBankHolder.trim()});
-   if(error)setNotice({type:"error",text:"Rekening Owner gagal disimpan. Silakan periksa kembali."});
+   if(error)setNotice({type:"error",text:"Rekening Owner gagal disimpan: "+error.message});
    else{
     const {data:rows,error:readError}=await db.from("owner_bank_accounts").select("id,bank_name,account_number,account_holder").eq("is_active",true).order("bank_name");
     if(readError)setNotice({type:"error",text:"Rekening tersimpan, tetapi daftar rekening gagal diperbarui."});
