@@ -13,7 +13,7 @@ type SupplierUnit = {
 };
 type SupplierReturn = {id:string;return_number:string;supplier_name:string;return_date:string;created_at:string;total_value:number|string;refund_status:"PENDING"|"REFUNDED";refund_account_code:string|null;refund_receivable_amount:number|string;notes:string|null};
 type CustomerUnit = {id:string;identifier:string;identifier_type:"IMEI"|"SN";unit_sku:string;acquisition_cost:number|string;product_name:string;brand:string;sku:string;transaction_number:string;sale_price:number|string;customer_name:string|null};
-type CustomerReturn = {id:string;return_number:string;customer_name:string;return_date:string;created_at:string;refund_amount:number|string;margin_subsidy:number|string;refund_status:"PENDING"|"REFUNDED";reason:string};
+type CustomerReturn = {id:string;return_number:string;customer_name:string;return_date:string;created_at:string;refund_amount:number|string;refund_status:"PENDING"|"REFUNDED";reason:string};
 type RefundTarget = {kind:"SUPPLIER";row:SupplierReturn}|{kind:"CUSTOMER";row:CustomerReturn};
 const money=(value:number|string)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value)||0);
 const date=(value:string)=>new Intl.DateTimeFormat("id-ID",{dateStyle:"medium",timeStyle:"medium",hourCycle:"h23",timeZone:"Asia/Jakarta"}).format(new Date(value));
@@ -31,8 +31,6 @@ export default function ReturPage(){
  const [notes,setNotes]=useState("");
  const [customerName,setCustomerName]=useState("");
  const [customerAmount,setCustomerAmount]=useState("");
- const [customerSubsidyEnabled,setCustomerSubsidyEnabled]=useState(false);
- const [customerSubsidyAmount,setCustomerSubsidyAmount]=useState("");
  const [customerReason,setCustomerReason]=useState("");
  const [refundReceived,setRefundReceived]=useState(false);
  const [refundAccount,setRefundAccount]=useState<"1000">("1000");
@@ -54,7 +52,7 @@ export default function ReturPage(){
    db.from("inventory_units").select("id,identifier,identifier_type,unit_sku,acquisition_cost,source_receipt_id,products(name,brand),product_variants(sku),stock_receipts!inner(receipt_number,source_type,source_name,funding_source,funding_account_code)").eq("status","AVAILABLE").eq("is_present",true).eq("stock_receipts.source_type","SUPPLIER").order("received_at",{ascending:false}),
    db.from("supplier_returns").select("id,return_number,supplier_name,return_date,created_at,total_value,refund_status,refund_account_code,refund_receivable_amount,notes").order("created_at",{ascending:false}),
    db.from("sales_transaction_items").select("id,inventory_unit_id,identifier,sale_price,inventory_units!inner(id,identifier,identifier_type,unit_sku,acquisition_cost,status,is_present,products(name,brand),product_variants(sku)),sales_transactions!inner(transaction_number,customer_name)").eq("inventory_units.status","SOLD").eq("inventory_units.is_present",false).order("created_at",{ascending:false}),
-   db.from("customer_returns").select("id,return_number,customer_name,return_date,created_at,refund_amount,margin_subsidy,refund_status,reason").order("created_at",{ascending:false})
+   db.from("customer_returns").select("id,return_number,customer_name,return_date,created_at,refund_amount,refund_status,reason").order("created_at",{ascending:false})
   ]);
   if(supplierUnitResult.error)setError(supplierUnitResult.error.message);else {const supplierRows=(supplierUnitResult.data??[]) as any[];const receiptIds=[...new Set(supplierRows.map(u=>u.source_receipt_id).filter(Boolean))];const [receiptItems,fundingRows]=await Promise.all([receiptIds.length?db.from("stock_receipt_items").select("receipt_id,identifier,identifier_type,unit_cost").in("receipt_id",receiptIds):Promise.resolve({data:[],error:null}),db.from("inventory_unit_purchase_funding").select("inventory_unit_id,purchase_cost,paid_amount,outstanding_amount").in("inventory_unit_id",supplierRows.map(u=>u.id))]);if(receiptItems.error)setError(receiptItems.error.message);if(fundingRows.error)setError(fundingRows.error.message);const purchaseCosts=new Map((receiptItems.data??[]).map((item:any)=>[item.receipt_id+"|"+item.identifier_type+"|"+item.identifier,Number(item.unit_cost)]));const fundingByUnit=new Map((fundingRows.data??[]).map((row:any)=>[row.inventory_unit_id,row]));setSupplierUnits(supplierRows.map(u=>{const funding=fundingByUnit.get(u.id) as any;return {...u,purchase_cost:funding?.purchase_cost??purchaseCosts.get(u.source_receipt_id+"|"+u.identifier_type+"|"+u.identifier)??null,purchase_paid:Number(funding?.paid_amount??0),purchase_outstanding:Number(funding?.outstanding_amount??0)}}));}
 
