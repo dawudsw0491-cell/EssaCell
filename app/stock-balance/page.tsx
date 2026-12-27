@@ -70,7 +70,7 @@ export default function StockBalancePage() {
         const variant = variantMap.get(unit.variant_id);
         const customerReturn = customerReturnMap.get(unit.id);
         const receipt = customerReturn
-          ? { id: "", receipt_number: customerReturn.return_number, source_type: "CUSTOMER_BUYBACK", source_name: customerReturn.customer_name, funding_source: "", funding_account_code: null }
+          ? { id: "", receipt_number: customerReturn.return_number, source_type: "CUSTOMER_RETURN", source_name: customerReturn.customer_name, funding_source: "", funding_account_code: null }
           : unit.source_receipt_id ? receiptMap.get(unit.source_receipt_id) ?? null : null;
         return product && variant ? [{ product, variant, unit, receipt }] : [];
       }));
@@ -223,7 +223,7 @@ export default function StockBalancePage() {
                 <tr key={row.unit.id}>
                   <td style={{ textAlign: "left" }}><strong>{row.product.name}</strong><span className="balance-subtext">{row.product.brand}</span></td>
                   <td style={{ textAlign: "left" }}><button type="button" className="stock-balance-sku-link" onClick={() => openDetail(row)}>{row.unit.unit_sku}</button><span className="balance-subtext">{specs(row.variant)}</span></td>
-                  <td style={{ textAlign: "left" }}><strong>{row.receipt ? (row.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : row.receipt.source_type === "SUPPLIER" ? "Supplier" : "Lainnya") : "Tidak tercatat"}</strong><span className="balance-subtext">{row.receipt?.source_name || "Sumber belum tersedia"}{row.receipt?.receipt_number ? " · " + row.receipt.receipt_number : ""}</span></td>
+                  <td style={{ textAlign: "left" }}><strong>{row.receipt ? (row.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : row.receipt.source_type === "CUSTOMER_RETURN" ? "Retur dari pelanggan" : row.receipt.source_type === "SUPPLIER" ? "Pembelian dari supplier" : "Lainnya") : "Tidak tercatat"}</strong><span className="balance-subtext">{row.receipt?.source_name || "Sumber belum tersedia"}{row.receipt?.receipt_number ? " · " + row.receipt.receipt_number : ""}</span></td>
                   <td><strong>{row.unit.identifier}</strong></td>
                   <td>1</td>
                   <td>{money(Number(row.unit.acquisition_cost))}</td>
@@ -254,7 +254,7 @@ export default function StockBalancePage() {
                   <div><dt className="panel-copy">Harga modal</dt><dd style={{ margin: 0, textAlign: "left" }}>{money(Number(detail.unit.acquisition_cost))}</dd></div>
                   <div><dt className="panel-copy">Qty</dt><dd style={{ margin: 0, textAlign: "left" }}>1</dd></div>
                   <div><dt className="panel-copy">Diterima</dt><dd style={{ margin: 0, textAlign: "left" }}>{date(detail.unit.received_at)}</dd></div>
-                  <div><dt className="panel-copy">Sumber barang</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : detail.receipt.source_type === "SUPPLIER" ? "Supplier" : "Lainnya") + " · " + detail.receipt.source_name : "Tidak tercatat pada data penerimaan"}</dd></div>
+                  <div><dt className="panel-copy">Sumber barang</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.source_type === "CUSTOMER_BUYBACK" ? "Pembelian dari pelanggan" : detail.receipt.source_type === "CUSTOMER_RETURN" ? "Retur dari pelanggan" : detail.receipt.source_type === "SUPPLIER" ? "Pembelian dari supplier" : "Lainnya") + " · " + detail.receipt.source_name : "Tidak tercatat pada data penerimaan"}</dd></div>
                   <div><dt className="panel-copy">Sumber pendanaan</dt><dd style={{ margin: 0, textAlign: "left" }}>{detail.receipt ? (detail.receipt.funding_source === "OPENING_STOCK" ? "Stok awal toko" : detail.receipt.funding_source === "STORE_CASH" ? "Kas toko" : detail.receipt.funding_source === "STORE_BANK" ? "Bank toko" : detail.receipt.funding_source === "OWNER_CASH" ? "Kas Owner" : detail.receipt.funding_source === "OWNER_BANK" ? "Bank Owner" : detail.receipt.funding_source) : "Tidak tercatat pada data penerimaan"}</dd></div>
                 </dl>
                 <section style={{ margin: "4px 0 18px", borderTop: "1px solid #d8e2ed", paddingTop: 14 }}>
