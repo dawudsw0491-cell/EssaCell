@@ -874,7 +874,6 @@ export default function AppFrame({ children }: { children: ReactNode }) {
                 </div>
               )}
             </div>
-            <Link href="/ganti-kata-sandi" className="user-profile">Ganti Kata Sandi</Link>
             <button
               type="button"
               className="user-profile user-profile-logout"
