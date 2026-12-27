@@ -222,7 +222,6 @@ export default function HomePage(){
    <div className="summary-card-heading"><span className="summary-label">Dana Hari Ini</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.todayCashMovement)}</strong>
   </article>
-  {/* REVENUE_CARD_REMOVED */}
 
   <article className="dashboard-summary-card dashboard-summary-dual" tabIndex={0} aria-describedby="dashboard-margin-detail" onMouseEnter={()=>setActiveSummaryCard("margin")} onMouseLeave={()=>setActiveSummaryCard(null)} onFocus={()=>setActiveSummaryCard("margin")} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveSummaryCard(null);}} style={{position:"relative",overflow:"visible",zIndex:activeSummaryCard==="margin"?20:1}}>
    <div className="summary-card-heading"><span className="summary-label">Margin</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 9 13l3 3 8-9"/><path d="M15 7h5v5"/><path d="M4 21h16"/></svg></span></div>
