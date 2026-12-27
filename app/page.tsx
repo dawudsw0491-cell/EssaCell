@@ -49,20 +49,31 @@ export default function HomePage(){
    const todayStart=Date.UTC(jakartaNow.getUTCFullYear(),jakartaNow.getUTCMonth(),jakartaNow.getUTCDate())-JAKARTA_OFFSET_MS;
    const start=new Date(todayStart-(chartRange-1)*DAY_MS);
    const end=new Date(todayStart+DAY_MS);
-   const {data,error}=await db.from("sales_transactions").select("created_at,total_amount").gte("created_at",start.toISOString()).lt("created_at",end.toISOString()).order("created_at",{ascending:true});
+   const startDate=new Date(start.getTime()+JAKARTA_OFFSET_MS).toISOString().slice(0,10);
+   const endDate=new Date(end.getTime()+JAKARTA_OFFSET_MS).toISOString().slice(0,10);
+   const [transactionsResult,returnsResult]=await Promise.all([
+    db.from("sales_transactions").select("created_at,total_amount").gte("created_at",start.toISOString()).lt("created_at",end.toISOString()).order("created_at",{ascending:true}),
+    db.from("customer_returns").select("return_date,refund_amount").gte("return_date",startDate).lt("return_date",endDate)
+   ]);
    if(!active)return;
-   if(error){setSalesChartError(error.message);setSalesSeries([]);setSalesChartLoading(false);return;}
+   if(transactionsResult.error||returnsResult.error){setSalesChartError(transactionsResult.error?.message||returnsResult.error?.message||"Gagal memuat ringkasan penjualan.");setSalesSeries([]);setSalesChartLoading(false);return;}
+   const transactions=transactionsResult.data??[];
+   const returns=returnsResult.data??[];
    const daily=new Map<string,{revenue:number;transactionCount:number}>();
    for(let offset=0;offset<chartRange;offset++){
     const day=new Date(start.getTime()+offset*DAY_MS+JAKARTA_OFFSET_MS);
     const key=[day.getUTCFullYear(),String(day.getUTCMonth()+1).padStart(2,"0"),String(day.getUTCDate()).padStart(2,"0")].join("-");
     daily.set(key,{revenue:0,transactionCount:0});
    }
-   for(const row of data??[]){
+   for(const row of transactions){
     const date=new Date(new Date(row.created_at).getTime()+JAKARTA_OFFSET_MS);
     const key=[date.getUTCFullYear(),String(date.getUTCMonth()+1).padStart(2,"0"),String(date.getUTCDate()).padStart(2,"0")].join("-");
     const current=daily.get(key);
     if(current){current.revenue+=Number(row.total_amount??0);current.transactionCount+=1;}
+   }
+   for(const row of returns){
+    const current=daily.get(row.return_date);
+    if(current)current.revenue-=Number(row.refund_amount??0);
    }
    setSalesSeries(Array.from(daily,([date,value])=>({date,...value})));
    setSalesChartLoading(false);
@@ -79,15 +90,28 @@ export default function HomePage(){
   let active=true;
   async function loadDashboardPanels(){
    setOverviewLoading(true);
-   const [payments,units,tradeins]=await Promise.all([
-    db.from("sales_payment_lines").select("method,amount,created_at").order("created_at",{ascending:false}),
+   const [payments,units,tradeins,returns]=await Promise.all([
+    db.from("sales_payment_lines").select("transaction_id,method,amount,created_at").order("created_at",{ascending:false}),
     db.from("inventory_units").select("id,product_id,variant_id,identifier_type,identifier,acquisition_cost").eq("status","AVAILABLE").eq("is_present",true),
-    db.from("sales_tradeins").select("trade_in_value,transaction_id,sales_transactions!inner(total_amount,created_at)").order("created_at",{ascending:false})
+    db.from("sales_tradeins").select("trade_in_value,transaction_id,sales_transactions!inner(total_amount,created_at)").order("created_at",{ascending:false}),
+    db.from("customer_returns").select("sales_transaction_id,refund_amount,refund_status").eq("refund_status","REFUNDED")
    ]);
    if(!active)return;
    setMonitorUnits((units.data??[]) as MonitorUnit[]);
    const mix=new Map<string,number>();
-   for(const row of payments.data??[]){const method=String(row.method||"Lainnya");mix.set(method,(mix.get(method)||0)+Number(row.amount||0));}
+   const paymentRows=payments.data??[];
+   for(const row of paymentRows){const method=String(row.method||"Lainnya");mix.set(method,(mix.get(method)||0)+Number(row.amount||0));}
+   for(const returned of returns.data??[]){
+    const originalPayments=paymentRows.filter(row=>row.transaction_id===returned.sales_transaction_id);
+    const originalTotal=originalPayments.reduce((sum,row)=>sum+Number(row.amount||0),0);
+    if(originalTotal<=0)continue;
+    const refund=Math.min(Number(returned.refund_amount||0),originalTotal);
+    for(const payment of originalPayments){
+     const method=String(payment.method||"Lainnya");
+     const deduction=refund*Number(payment.amount||0)/originalTotal;
+     mix.set(method,Math.max(0,(mix.get(method)||0)-deduction));
+    }
+   }
    for(const row of tradeins.data??[]){const transactionTotal=Number((row as any).sales_transactions?.total_amount??0);const appliedTradeIn=Math.min(Number(row.trade_in_value||0),transactionTotal);mix.set("Trade-in",(mix.get("Trade-in")||0)+appliedTradeIn);}
    setPaymentMix(Array.from(mix,([method,amount])=>({method,amount})).sort((a,b)=>b.amount-a.amount));
    setOverviewLoading(false);
@@ -96,6 +120,7 @@ export default function HomePage(){
   const channel=db.channel("dashboard-payment-mix-live")
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_payment_lines"},()=>{void loadDashboardPanels();})
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_tradeins"},()=>{void loadDashboardPanels();})
+   .on("postgres_changes",{event:"*",schema:"public",table:"customer_returns"},()=>{void loadDashboardPanels();})
    .subscribe();
   return()=>{active=false;void db.removeChannel(channel);};
  },[db]);
@@ -141,7 +166,6 @@ export default function HomePage(){
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_payment_lines"},scheduleRealtimeRefresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"sales_tradeins"},scheduleRealtimeRefresh)
    .on("postgres_changes",{event:"*",schema:"public",table:"accounting_journals"},scheduleRealtimeRefresh)
-   .on("postgres_changes",{event:"*",schema:"public",table:"accounting_profit_withdrawals"},scheduleRealtimeRefresh)
    .subscribe();
   return()=>{
    active=false;
