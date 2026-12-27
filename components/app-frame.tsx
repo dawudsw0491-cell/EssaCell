@@ -256,9 +256,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       setAuthUserId(data.user?.id ?? null);
       setIdentity(data.user?.user_metadata?.role_id ?? "Pengguna");
       setAuthChecked(true);
-      const needsPasswordChange = valid && Number(data.user?.app_metadata?.password_policy_version ?? 0) < 2;
       if (!valid && pathnameRef.current !== "/login" && pathnameRef.current !== "/setup") router.replace("/login");
-      else if (needsPasswordChange && pathnameRef.current !== "/ganti-kata-sandi") router.replace("/ganti-kata-sandi");
     }
 
     void load();
@@ -268,9 +266,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       setSignedIn(valid);
       setAuthUserId(session?.user?.id ?? null);
       setIdentity(session?.user?.user_metadata?.role_id ?? "Pengguna");
-      const needsPasswordChange = valid && Number(session?.user?.app_metadata?.password_policy_version ?? 0) < 2;
       if (!valid && pathname !== "/login" && pathname !== "/setup") router.replace("/login");
-      else if (needsPasswordChange && pathname !== "/ganti-kata-sandi") router.replace("/ganti-kata-sandi");
     });
 
     return () => {
