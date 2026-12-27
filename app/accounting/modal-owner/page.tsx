@@ -15,10 +15,10 @@ export default function ModalOwnerPage(){
  const [openingNotes,setOpeningNotes]=useState("");
  const [ownerTransferAmount,setOwnerTransferAmount]=useState("");
  const [ownerTransferDescription,setOwnerTransferDescription]=useState("");
- const ownerTransferDescriptionHistory=useMemo(()=>Array.from(new Set(ownerTransfers.map((row:any)=>String(row.description??"").trim().toLocaleUpperCase("id-ID")).filter(Boolean))),[ownerTransfers]);
  const [ownerTransferBankId,setOwnerTransferBankId]=useState("");
  const [ownerBankAccounts,setOwnerBankAccounts]=useState<any[]>([]);
  const [ownerTransfers,setOwnerTransfers]=useState<any[]>([]);
+ const ownerTransferDescriptionHistory=useMemo(()=>Array.from(new Set(ownerTransfers.map((row:any)=>String(row.description??"").trim().toLocaleUpperCase("id-ID")).filter(Boolean))),[ownerTransfers]);
  const [openingHistory,setOpeningHistory]=useState<any[]>([]);
  const [newBankName,setNewBankName]=useState("");
  const [newBankNumber,setNewBankNumber]=useState("");
