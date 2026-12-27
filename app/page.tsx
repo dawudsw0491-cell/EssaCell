@@ -29,7 +29,7 @@ export default function HomePage(){
  const db=useMemo(()=>createClient(),[]);
  const systemNow=useSystemClock();
  const systemDate=formatJakartaDate(systemNow);
- const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0});
+ const [stats,setStats]=useState({todayRevenue:0,todayProfit:0,totalRevenue:0,totalProfit:0,stockUnits:0,totalAssets:0,ownerFunds:0,storeFunds:0,physicalAssets:0,capital:0,stockValuationDifference:0,unpaidUnitPurchase:0});
  const [monitor,setMonitor]=useState<Monitoring>({fast_moving:[],slow_moving:[],unsold_five_days:[],as_of:""});
  const [monitorUnits,setMonitorUnits]=useState<MonitorUnit[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
@@ -146,7 +146,7 @@ export default function HomePage(){
    const failures=[today.error,total.error,stock.error,monitoring.error,accounting.error].filter(Boolean);
    if(failures.length)setError(failures.map(x=>x!.message).join(" · "));
    const t=today.data as any||{},a=total.data as any||{},units=(stock.data??[]) as any[],financial=accounting.data as any||{},actualStoreFunds=Number(financial.store_cash??0)+Number(financial.store_bank??0),unpaidUnitPurchases=Number(financial.unpaid_unit_purchase??0),storeFunds=actualStoreFunds-unpaidUnitPurchases,physicalInventory=units.reduce((sum,unit)=>sum+Number(unit.acquisition_cost??0),0);
-   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??a.profit??0),stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory});
+   setStats({todayRevenue:Number(t.revenue??0),todayProfit:Number(t.margin??t.profit??0),totalRevenue:Number(a.revenue??0),totalProfit:Number(a.margin??a.profit??0),stockUnits:units.length,totalAssets:storeFunds+physicalInventory,ownerFunds:storeFunds,storeFunds,physicalAssets:physicalInventory,capital:storeFunds,stockValuationDifference:Number(financial.inventory??0)-physicalInventory,unpaidUnitPurchase});
    if(monitoring.data)setMonitor(monitoring.data as Monitoring);
    setLoading(false);
   }
@@ -194,15 +194,13 @@ export default function HomePage(){
    <div className="summary-card-heading"><span className="summary-label">Modal &amp; Nilai Stok</span><span className="summary-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10h18M7 15h3M17 4v3.5"/></svg></span></div>
    <strong className="summary-value">{loading?"Memuat...":money(stats.totalAssets)}</strong>
    <div><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
-   <div><span>Nilai Stok</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
-   <div id="dashboard-asset-detail" role="tooltip" style={{display:showAssetDetail?"block":"none",position:"absolute",top:"calc(100% + 8px)",left:0,width:"min(360px, calc(100vw - 40px))",padding:16,borderRadius:12,background:"#102b48",border:"1px solid #527da3",boxShadow:"0 14px 32px rgba(0,0,0,.3)",color:"#f4f8fc",zIndex:50,whiteSpace:"normal",fontSize:12,lineHeight:1.5}}>
-    <strong style={{display:"block",fontSize:13,marginBottom:10}}>Rincian Modal &amp; Nilai Stok</strong>
-    <div style={{display:"flex",justifyContent:"space-between",gap:12,paddingBottom:7,borderBottom:"1px solid rgba(211,230,250,.2)"}}><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
-    <p style={{margin:"5px 0 10px",color:"#c9ddef"}}>Dana toko yang tercatat dari penerimaan dan pengeluaran transaksi. Angka ini bukan omzet.</p>
-    <div style={{display:"flex",justifyContent:"space-between",gap:12,paddingBottom:7,borderBottom:"1px solid rgba(211,230,250,.2)"}}><span>Nilai Stok Tersedia</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
-    <p style={{margin:"5px 0 10px",color:"#c9ddef"}}>Jumlah harga modal unit yang masih berstatus tersedia dan tercatat ada secara fisik. Bukan harga jual.</p>
-    <div style={{display:"flex",justifyContent:"space-between",gap:12,paddingTop:8,borderTop:"1px solid rgba(211,230,250,.25)",fontSize:13}}><strong>Total gabungan</strong><strong>{loading?"Memuat...":money(stats.totalAssets)}</strong></div>
-    <p style={{margin:"8px 0 0",color:"#c9ddef"}}>Perhitungan: Kas/Bank Toko + Nilai Stok Tersedia. Modal awal adalah sumber dana, bukan angka yang ditambahkan lagi ke total ini.</p>
+   <div><span>Nilai Stok</span><strong>{loading?"Memuat...":mone   <div id="dashboard-asset-detail" role="tooltip" style={{display:showAssetDetail?"block":"none",position:"absolute",top:"calc(100% + 6px)",left:0,width:"min(270px, calc(100vw - 32px))",padding:"10px 11px",borderRadius:9,background:"#ffffff",border:"1px solid #dbe3ec",boxShadow:"0 8px 20px rgba(15,35,60,.14)",color:"#23364b",zIndex:50,whiteSpace:"normal",fontSize:10,lineHeight:1.4,fontStyle:"italic",fontWeight:600}}>
+    <strong style={{display:"block",fontSize:11,fontWeight:700,marginBottom:7}}>Rincian Modal &amp; Nilai Stok</strong>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span>Kas/Bank Toko</span><strong>{loading?"Memuat...":money(stats.ownerFunds)}</strong></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span>Nilai Stok Tersedia</span><strong>{loading?"Memuat...":money(stats.physicalAssets)}</strong></div>
+    {stats.unpaidUnitPurchase>0&&<div style={{display:"flex",justifyContent:"space-between",gap:8,padding:"4px 0",borderBottom:"1px solid #e8edf2"}}><span>Utang Pembelian Unit</span><strong>{money(stats.unpaidUnitPurchase)}</strong></div>}
+    <div style={{display:"flex",justifyContent:"space-between",gap:8,paddingTop:7,marginTop:3,borderTop:"1px solid #dbe3ec",fontSize:11,fontWeight:700}}><strong>Total Gabungan</strong><strong>{loading?"Memuat...":money(stats.totalAssets)}</strong></div>
+    <p style={{margin:"5px 0 0",color:"#65758a",fontSize:9,fontWeight:600}}>Utang pembelian unit sudah dikurangkan dari kas toko.</p>
    </div>
   </article>
   <article className="dashboard-summary-card">
