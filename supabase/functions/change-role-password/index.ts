@@ -22,7 +22,7 @@ Deno.serve(async(req:Request)=>{
   const url=Deno.env.get("SUPABASE_URL"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anonKey=Deno.env.get("SUPABASE_ANON_KEY");
   if(!url||!serviceKey||!anonKey)return reply({error:"Konfigurasi autentikasi server belum lengkap."},500);
   const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  const auth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const auth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}});\n  const userAuth=createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:`Bearer ${token}`}}});
   const {data:identity,error:identityError}=await auth.auth.getUser(token);
   if(identityError||!identity.user)return reply({error:"Sesi login tidak valid. Silakan login kembali."},401);
   const {data:profile,error:profileError}=await admin.from("user_profiles").select("role_id,auth_email,is_active").eq("user_id",identity.user.id).maybeSingle();
