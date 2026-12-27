@@ -261,15 +261,15 @@ export default function StockBalancePage() {
                   <h3 className="panel-title" style={{ fontSize: 14 }}>Riwayat perubahan</h3>
                   {auditHistory.length === 0 ? <p className="panel-copy">Belum ada perubahan yang tercatat.</p> : <div className="balance-table-wrap"><table className="balance-table"><thead><tr><th>Waktu</th><th>Perubahan</th><th>Harga sebelum</th><th>Harga sesudah</th><th>Alasan</th></tr></thead><tbody>{auditHistory.map((item, index) => <tr key={item.changed_at + "-" + index}><td>{date(item.changed_at)}</td><td>{item.action === "COST_UPDATED" ? "Koreksi harga modal" : "Perubahan data unit"}</td><td>{money(Number(item.before_data?.acquisition_cost ?? 0))}</td><td>{money(Number(item.after_data?.acquisition_cost ?? 0))}</td><td>{item.reason || "—"}</td></tr>)}</tbody></table></div>}
                 </section>
-                <button className="primary-button" type="button" onClick={openEdit} style={{ padding: "8px 14px", fontSize: 13, minHeight: 36 }}>Edit</button>
+                <button className="primary-button" type="button" onClick={openEdit}>Edit</button>
                 {detail.unit.source_receipt_id && detail.unit.status === "AVAILABLE" && detail.unit.is_present && (
                   <section style={{ marginTop: 18, borderTop: "1px solid #d8e2ed", paddingTop: 14 }}>
                     <h3 className="panel-title" style={{ fontSize: 14 }}>Batalkan penerimaan unit</h3>
                     <p className="panel-copy">Hanya untuk unit Stock Input yang belum terjual dan belum memiliki pergerakan lanjutan. Nilai yang sudah dibayar dikembalikan ke Kas/Bank Toko; sisa utang pembelian dikoreksi melalui Buku Besar.</p>
-                    <label className="field" style={{ display: "grid", gap: 8, marginBottom: 16 }}>Alasan pembatalan
+                    <label className="field">Alasan pembatalan
                       <input value={cancelReason} onChange={event => setCancelReason(event.target.value)} placeholder="Contoh: salah input unit saat penerimaan" disabled={cancelling} />
                     </label>
-                    <button className="remove-button" type="button" disabled={cancelling || cancelReason.trim().length < 3} onClick={() => void cancelStockInputUnit()} style={{ padding: "8px 12px", fontSize: 12, minHeight: 34, marginTop: 2 }}>
+                    <button className="remove-button" type="button" disabled={cancelling || cancelReason.trim().length < 3} onClick={() => void cancelStockInputUnit()}>
                       {cancelling ? "Memproses pembatalan..." : "Batalkan unit Stock Input"}
                     </button>
                   </section>
