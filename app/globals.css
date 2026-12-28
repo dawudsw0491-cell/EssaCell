@@ -2066,3 +2066,18 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}input[type="
 @media(max-width:520px){.sales-identifier-input{grid-template-columns:minmax(0,1fr) auto}.sales-identifier-input .secondary-button{padding:8px;font-size:10px}}
 
 
+
+
+/* PWA install controls */
+.pwa-install-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid #a8c9e8;border-radius:10px;background:linear-gradient(135deg,#eaf5ff,#d8eaff);color:#174875;font-size:11px;font-weight:750;white-space:nowrap;box-shadow:0 4px 12px rgba(36,81,130,.10);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+.pwa-install-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pwa-install-button:active{transform:translateY(1px) scale(.97)}
+.pwa-install-backdrop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(3,12,25,.62);backdrop-filter:blur(5px)}
+.pwa-install-dialog{position:relative;width:min(420px,100%);padding:25px 24px 20px;border:1px solid #d7e5f3;border-radius:18px;background:#f7fbff;color:#1b3551;box-shadow:0 24px 70px rgba(0,0,0,.32)}
+.pwa-install-dialog h2{margin:0 28px 14px 0;font-size:19px;color:#173967}
+.pwa-install-dialog ol{display:grid;gap:10px;padding-left:22px;margin:0;font-size:13px;line-height:1.55}
+.pwa-install-dialog p{margin:15px 0 0;color:#617892;font-size:11px;line-height:1.55}
+.pwa-install-close{position:absolute;top:12px;right:13px;width:32px;height:32px;border:0;border-radius:9px;background:#e7f0fa;color:#244b72;font-size:22px;cursor:pointer}
+.login-install-control{position:absolute;top:18px;right:18px;z-index:5}
+@media(max-width:760px){.topbar-user>.pwa-install-button{min-height:34px;padding:0 8px;font-size:10px;gap:5px}.topbar-user>.pwa-install-button svg{width:13px;height:13px}.login-install-control{top:12px;right:12px}.login-install-control .pwa-install-button{min-height:34px;padding:0 9px;font-size:10px}}
+@media(max-width:420px){.topbar-user>.pwa-install-button span{font-size:0}.topbar-user>.pwa-install-button{width:35px;padding:0}.topbar-user>.pwa-install-button svg{width:16px;height:16px}}
