@@ -13,18 +13,18 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "ESA CELL | ERP Kasir & Inventory",
-  description: "ESA CELL — Sistem kasir dan manajemen inventory. Powered by HexaCore.",
-  applicationName: "ESA CELL",
+  title: "E.R.P",
+  description: "E.R.P",
+  applicationName: "E.R.P",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "ESA CELL",
+    title: "E.R.P",
   },
   icons: {
-    icon: "/icons/esa-cell.svg",
-    apple: "/icons/esa-cell.svg",
+    icon: "/icons/erp.svg",
+    apple: "/icons/erp.svg",
   },
 };
 
