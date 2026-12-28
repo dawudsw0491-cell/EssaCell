@@ -4,6 +4,7 @@ import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "re
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import PwaInstallButton from "@/components/pwa-install-button";
 
 type NavItem = { label: string; href: string; icon: string; disabled?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -813,6 +814,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
             <strong>{pageTitle(pathname)}</strong>
           </div>
           <div className="topbar-user">
+            <PwaInstallButton />
             <div className="topbar-account-group">
             <div className="notification-wrap" ref={notificationWrapRef}>
               <button
