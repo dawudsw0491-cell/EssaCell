@@ -775,10 +775,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       <div className="app-route-progress" aria-hidden="true"><span /></div>
       {mobileSidebarOpen && <button type="button" className="sidebar-backdrop" aria-label="Tutup menu" onClick={() => setMobileSidebarOpen(false)} />}
       <aside className={"sidebar" + (mobileSidebarOpen ? " is-mobile-open" : "")} aria-label="Menu utama">
-        <Link className="brand-lockup" href="/" aria-label="E.R.P — Dashboard">
+        <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
           
           <span className="brand-copy">
-            <span className="brand">E.R.P</span>
+            <span className="brand">ESA CELL</span>
             <span className="brand-workflow"><span>Interprise</span> <strong>Sistem Workflow</strong></span>
             <span className="brand-subtitle">Powered by HexaCore</span>
           </span>
@@ -818,7 +818,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <span className="sidebar-footer-label">E.R.P</span>
+          <span className="sidebar-footer-label">ESA CELL</span>
           <span className="sidebar-footer-copy">Powered by HexaCore</span>
         </div>
       </aside>
