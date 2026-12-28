@@ -41,12 +41,16 @@ export default function DatabaseResetPage() {
       if (authError || !auth.user) throw new Error("Sesi masuk tidak ditemukan. Silakan masuk kembali.");
       const { data, error: resetError } = await client.rpc("reset_operational_data");
       if (resetError) {
-        const detail = resetError.message.toLowerCase();
-        if (detail.includes("cannot truncate a table referenced in a foreign key constraint") || detail.includes("foreign key constraint")) {
-          throw new Error("Reset gagal karena masih ada data yang saling terhubung. Hubungan data perlu diperbaiki terlebih dahulu.");
-        }
-        throw new Error("Reset gagal. Periksa hubungan data atau hubungi pengelola sistem.");
-      }
+  console.error("Database reset RPC error:", resetError);
+  throw new Error(
+    [
+      resetError.message,
+      resetError.details,
+      resetError.hint,
+      resetError.code ? `Kode: ${resetError.code}` : ""
+    ].filter(Boolean).join(" | ")
+  );
+}
       if (!data?.success) throw new Error("Reset belum berhasil. Silakan coba lagi atau hubungi pengelola sistem.");
       setMessage("Reset berhasil. Data operasional pada Supabase telah dikosongkan. Akun login, role, dan struktur sistem tetap dipertahankan.");
       setConfirmation("");
