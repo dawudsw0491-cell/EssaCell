@@ -4,6 +4,7 @@ import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "re
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import PwaInstallButton from "@/components/pwa-install-button";
 
 type NavItem = { label: string; href: string; icon: string; disabled?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -168,6 +169,20 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
   const router = useRouter();
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileSidebarOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileSidebarOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileSidebarOpen]);
 
   useEffect(() => {
     pathnameRef.current = pathname;
@@ -758,7 +773,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <div className="app-route-progress" aria-hidden="true"><span /></div>
-      <aside className="sidebar">
+      {mobileSidebarOpen && <button type="button" className="sidebar-backdrop" aria-label="Tutup menu" onClick={() => setMobileSidebarOpen(false)} />}
+      <aside className={"sidebar" + (mobileSidebarOpen ? " is-mobile-open" : "")} aria-label="Menu utama">
         <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
           <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 16.2 24 7l16 9.2v7.1L24 32.5 8 23.3z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 25.2 16 9.2 16-9.2v6.2L24 40.6 8 31.4z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 16.2 8-4.6" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round"/></svg></span>
           <span className="brand-copy">
@@ -809,10 +825,14 @@ export default function AppFrame({ children }: { children: ReactNode }) {
 
       <div className="main-area">
         <header className="topbar">
+          <button type="button" className="mobile-sidebar-toggle" aria-label={mobileSidebarOpen ? "Tutup menu" : "Buka menu"} aria-expanded={mobileSidebarOpen} onClick={() => setMobileSidebarOpen((open) => !open)}>
+            <span aria-hidden="true">{mobileSidebarOpen ? "×" : "☰"}</span>
+          </button>
           <div className="topbar-heading">
             <strong>{pageTitle(pathname)}</strong>
           </div>
           <div className="topbar-user">
+            <PwaInstallButton />
             <div className="topbar-account-group">
             <div className="notification-wrap" ref={notificationWrapRef}>
               <button
