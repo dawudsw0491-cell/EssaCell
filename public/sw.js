@@ -1,9 +1,10 @@
-const CACHE_NAME = "esa-cell-static-v1";
+const CACHE_NAME = "erp-static-v2";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_URLS = [
   OFFLINE_URL,
   "/manifest.webmanifest",
-  "/icons/esa-cell.svg"
+  "/icons/erp.svg",
+  "/icons/erp-mark.svg"
 ];
 
 self.addEventListener("install", (event) => {
