@@ -13,18 +13,21 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "E.R.P",
-  description: "ESA CELL",
-  applicationName: "E.R.P",
+  title: "ERP Sistem",
+  description: "ERP Sistem ESA CELL",
+  applicationName: "ERP Sistem",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "E.R.P",
+    title: "ERP Sistem",
   },
   icons: {
-    icon: "/icons/erp.svg",
-    apple: "/icons/erp.svg",
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/icon-180.png",
   },
 };
 
