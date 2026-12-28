@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "E.R.P",
+  "short_name": "E.R.P",
+  "description": "Aplikasi E.R.P.",
+  "lang": "id-ID",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071426",
+  "theme_color": "#0b1f3a",
+  "icons": [
+    {
+      "src": "/icons/erp.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
