@@ -1,3 +1,4 @@
+
 import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
@@ -24,9 +25,10 @@ export const metadata: Metadata = {
     title: "ERP Sistem",
   },
   icons: {
-  icon: "/icons/icon-512.png",
-  apple: "/icons/icon-512.png",
-},
+    icon: "/icons/icon-512.png",
+    apple: "/icons/icon-512.png",
+  },
+};
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -34,11 +36,18 @@ export const viewport: Viewport = {
   themeColor: "#0b1f3a",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="id">
       <body className={roboto.variable}>
-  <PwaSplashScreen />
-  <PwaRegister />
-  <AppFrame>{children}</AppFrame>
-</body>
+        <PwaSplashScreen />
+        <PwaRegister />
+        <AppFrame>{children}</AppFrame>
+      </body>
+    </html>
+  );
+}
