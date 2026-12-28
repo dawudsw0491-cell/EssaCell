@@ -1,4 +1,4 @@
-const CACHE_NAME = "erp-static-v3";
+const CACHE_NAME = "erp-static-v4";
 const STATIC_ASSETS = [
   "/offline.html",
   "/manifest.webmanifest",
