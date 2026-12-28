@@ -1,10 +1,13 @@
-const CACHE_NAME = "erp-static-v2";
+
+const CACHE_NAME = "erp-static-v3";
 const OFFLINE_URL = "/offline.html";
+
 const PRECACHE_URLS = [
   OFFLINE_URL,
   "/manifest.webmanifest",
-  "/icons/erp.svg",
-  "/icons/erp-mark.svg"
+  "/icons/icon-180.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -19,7 +22,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith("esa-cell-static-") && key !== CACHE_NAME)
+        keys
+          .filter((key) => key.startsWith("erp-static-") && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -45,9 +49,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") ||
-      url.pathname === "/manifest.webmanifest" ||
-      url.pathname.startsWith("/icons/")) {
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname === "/manifest.webmanifest" ||
+    url.pathname.startsWith("/icons/")
+  ) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
