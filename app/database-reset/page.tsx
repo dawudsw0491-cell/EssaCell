@@ -31,7 +31,7 @@ export default function DatabaseResetPage() {
   const [error, setError] = useState("");
 
   async function runReset() {
-    if (confirmation.trim() !== "RESET ESA CELL" || busy) return;
+    if (normalizeConfirmation(confirmation) !== "RESET ESA CELL" || busy) return;
     setBusy(true);
     setMessage("");
     setError("");
