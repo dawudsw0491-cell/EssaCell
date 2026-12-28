@@ -13,14 +13,14 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "E.R.P",
-  description: "E.R.P",
+  title: "ESA CELL",
+  description: "ESA CELL",
   applicationName: "E.R.P",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "E.R.P",
+    title: "ESA CELL",
   },
   icons: {
     icon: "/icons/erp.svg",
