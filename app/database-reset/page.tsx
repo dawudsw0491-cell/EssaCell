@@ -111,7 +111,12 @@ export default function DatabaseResetPage() {
         {error && <p className="error-message" style={{ marginTop: 8, textAlign: "left" }}>{error}</p>}
       </section>
       <div className="submit-row" style={{ justifyContent: "flex-start", margin: "10px 0 0" }}>
-        <button className="remove-button" type="button" onClick={runReset} disabled={busy || confirmation.trim() !== "RESET ESA CELL"}>
+        <button
+  className="remove-button"
+  type="button"
+  onClick={runReset}
+  disabled={busy || normalizeConfirmation(confirmation) !== "RESET ESA CELL"}
+>
           {busy ? "Mereset database..." : "Reset"}
         </button>
       </div>
