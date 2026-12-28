@@ -49,7 +49,7 @@ export default function LoginPage(){
  }
 
  return <main className="login-shell"><div className="login-install-control"><PwaInstallButton /></div><form className="login-card" onSubmit={mustChange?updatePassword:submit}>
-  <div className="login-brand">ESA CELL</div>
+  <div className="login-brand"><img src="/icons/erp-mark.svg" alt="" />E.R.P</div>
   <div className="login-brand-tagline">Interprise Sistem Workflow</div>
   {mustChange?<div className="login-heading"><h1>Perbarui Kata Sandi</h1><p>Kata sandi akun lama harus diperbarui menjadi minimal 8 karakter sebelum masuk ke sistem.</p></div>:null}
   {!mustChange?<><label className="field">ID / Nama Pengguna<input autoComplete="username" required maxLength={32} value={roleId} onChange={e=>setRoleId(e.target.value.toUpperCase())} placeholder="Masukkan ID atau nama pengguna"/></label>
