@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ESA CELL ERP",
-  "short_name": "ESA CELL",
-  "description": "Sistem kasir dan pengelolaan persediaan ESA CELL.",
+  "name": "E.R.P",
+  "short_name": "E.R.P",
+  "description": "Aplikasi E.R.P.",
   "lang": "id-ID",
   "start_url": "/",
   "scope": "/",
