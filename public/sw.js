@@ -1,9 +1,8 @@
-const CACHE_NAME = "erp-static-v3";
+const CACHE_NAME = "erp-static-v4";
 const STATIC_ASSETS = [
   "/offline.html",
   "/manifest.webmanifest",
-  "/icons/erp.svg",
-  "/icons/icon-180.png"
+  "/icons/erp.svg"
 ];
 
 self.addEventListener("install", (event) => {
