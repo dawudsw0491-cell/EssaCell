@@ -1,0 +1,25 @@
+name: PWA build verification
+
+on:
+  push:
+    branches:
+      - feat/pwa-esa-cell-foundation-20261228
+  pull_request:
+    branches:
+      - fix/accounting-time-sync-ledger-history-20261227
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: build-placeholder-key
