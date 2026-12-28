@@ -20,6 +20,9 @@ const keepItems = [
   "Riwayat migrasi dan implementasi aplikasi"
 ];
 
+const normalizeConfirmation = (value: string) =>
+  value.replace(/\s+/g, " ").trim().toUpperCase();
+
 export default function DatabaseResetPage() {
   const router = useRouter();
   const [confirmation, setConfirmation] = useState("");
