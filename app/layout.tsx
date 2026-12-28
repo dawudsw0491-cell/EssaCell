@@ -3,6 +3,7 @@ import { Roboto } from "next/font/google";
 import "./globals.css";
 import AppFrame from "@/components/app-frame";
 import PwaRegister from "@/app/pwa-register";
+import PwaSplashScreen from "@/components/pwa-splash-screen";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -37,9 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id">
       <body className={roboto.variable}>
-        <PwaRegister />
-        <AppFrame>{children}</AppFrame>
-      </body>
-    </html>
-  );
-}
+  <PwaSplashScreen />
+  <PwaRegister />
+  <AppFrame>{children}</AppFrame>
+</body>
