@@ -12,7 +12,7 @@
   "theme_color": "#0b1f3a",
   "icons": [
     {
-      "src": "/icons/esa-cell.svg",
+      "src": "/icons/erp.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
