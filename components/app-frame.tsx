@@ -775,10 +775,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       <div className="app-route-progress" aria-hidden="true"><span /></div>
       {mobileSidebarOpen && <button type="button" className="sidebar-backdrop" aria-label="Tutup menu" onClick={() => setMobileSidebarOpen(false)} />}
       <aside className={"sidebar" + (mobileSidebarOpen ? " is-mobile-open" : "")} aria-label="Menu utama">
-        <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
-          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 16.2 24 7l16 9.2v7.1L24 32.5 8 23.3z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 25.2 16 9.2 16-9.2v6.2L24 40.6 8 31.4z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 16.2 8-4.6" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round"/></svg></span>
+        <Link className="brand-lockup" href="/" aria-label="E.R.P — Dashboard">
+          <span className="brand-mark" aria-hidden="true"><img src="/icons/erp-mark.svg" alt="" /></span>
           <span className="brand-copy">
-            <span className="brand">ESA CELL</span>
+            <span className="brand">E.R.P</span>
             <span className="brand-workflow"><span>Interprise</span> <strong>Sistem Workflow</strong></span>
             <span className="brand-subtitle">Powered by HexaCore</span>
           </span>
@@ -818,7 +818,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <span className="sidebar-footer-label">ESA CELL</span>
+          <span className="sidebar-footer-label">E.R.P</span>
           <span className="sidebar-footer-copy">Powered by HexaCore</span>
         </div>
       </aside>
