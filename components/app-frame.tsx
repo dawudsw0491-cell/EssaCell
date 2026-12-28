@@ -776,7 +776,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       {mobileSidebarOpen && <button type="button" className="sidebar-backdrop" aria-label="Tutup menu" onClick={() => setMobileSidebarOpen(false)} />}
       <aside className={"sidebar" + (mobileSidebarOpen ? " is-mobile-open" : "")} aria-label="Menu utama">
         <Link className="brand-lockup" href="/" aria-label="E.R.P — Dashboard">
-          <span className="brand-mark" aria-hidden="true"><img src="/icons/erp-mark.svg" alt="" /></span>
+          
           <span className="brand-copy">
             <span className="brand">E.R.P</span>
             <span className="brand-workflow"><span>Interprise</span> <strong>Sistem Workflow</strong></span>
