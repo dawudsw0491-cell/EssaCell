@@ -67,7 +67,7 @@ export default function PwaInstallButton() {
         }}>
           <section className="pwa-install-dialog" role="dialog" aria-modal="true" aria-labelledby="pwa-install-title">
             <button type="button" className="pwa-install-close" aria-label="Tutup" onClick={() => setHelpOpen(false)}>×</button>
-            <h2 id="pwa-install-title">Pasang ESA CELL</h2>
+            <h2 id="pwa-install-title">Pasang ERP Sistem</h2>
             {ios ? (
               <ol>
                 <li>Buka halaman ini melalui Safari.</li>
