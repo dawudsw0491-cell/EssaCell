@@ -682,7 +682,7 @@ body{font-weight:var(--font-regular)}
 }
 .brand-lockup{gap:12px;padding:2px 9px 12px}
 .brand-mark{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:0;border-radius:0;background:transparent;color:#19baff;box-shadow:none}
-.brand-mark img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,208,0,.24))}
+.brand-mark{display:none}
 .brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .brand{color:#f5f9ff;font-family:var(--font-roboto),"Roboto",Arial,sans-serif;font-size:19px;font-weight:700;letter-spacing:.025em;text-shadow:none}
 .brand-workflow{display:block;margin-top:3px;color:#b9d5f0;font-size:11px;font-weight:500;line-height:1.35;text-shadow:none}
@@ -2135,4 +2135,4 @@ input[type="number"]{-moz-appearance:textfield;appearance:textfield}input[type="
   .topbar-user>.pwa-install-button svg{width:16px;height:16px}
 }
 
-.login-brand img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(255,208,0,.16))}
+.login-brand img{display:none}
