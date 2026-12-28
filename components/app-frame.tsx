@@ -172,6 +172,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     pathnameRef.current = pathname;
+    setMobileNavOpen(false);
   }, [pathname]);
   const supabase = useMemo(() => createClient(), []);
   const [authChecked, setAuthChecked] = useState(false);
@@ -179,6 +180,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const [authUserId, setAuthUserId] = useState<string | null>(null);
   const [identity, setIdentity] = useState("Pengguna");
   const [signingOut, setSigningOut] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -759,7 +761,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <div className="app-route-progress" aria-hidden="true"><span /></div>
-      <aside className="sidebar">
+      {mobileNavOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Tutup menu navigasi" onClick={() => setMobileNavOpen(false)} />}
+      <aside className={"sidebar" + (mobileNavOpen ? " mobile-nav-open" : "")}>
         <Link className="brand-lockup" href="/" aria-label="ESA CELL — Dashboard">
           <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 16.2 24 7l16 9.2v7.1L24 32.5 8 23.3z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 25.2 16 9.2 16-9.2v6.2L24 40.6 8 31.4z" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinejoin="round"/><path d="m8 16.2 8-4.6" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round"/></svg></span>
           <span className="brand-copy">
@@ -811,6 +814,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-heading">
+            <button type="button" className="mobile-nav-toggle" aria-label={mobileNavOpen ? "Tutup menu" : "Buka menu"} aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen((open) => !open)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
             <strong>{pageTitle(pathname)}</strong>
           </div>
           <div className="topbar-user">
